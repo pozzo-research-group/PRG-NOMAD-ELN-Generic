@@ -248,7 +248,7 @@ Each phase ends with a review before the next begins.
 
 | # | Topic | Decision |
 |---|---|---|
-| D1 | ID scheme | `PRG-<PROJECT>-<NNNN>` minted by the system. Robot UUIDs, old numbers, labels, wells and file stems are aliases. |
+| D1 | ID scheme | Samples: `PRG_<PROJECT>_<descriptor>_<YYYYMMDD>`, e.g. `PRG_P3HT_RRa-01wt-150C_20230816`; the date is the day the sample was made; a `-2` suffix only if needed for uniqueness. Substances: `PRG_SUB_<substance>_<supplier>-<product>_<lot>`, e.g. `PRG_SUB_RRa-P3HT_RiekeMetals-4007`, with unknown parts omitted. Issued by the system. Robot UUIDs, old numbers, labels, wells and file stems are aliases. |
 | D2 | Granularity | Every well is a Sample (created automatically from the design table). |
 | D3 | Stock solutions | Samples with `kind: stock`. |
 | D4 | Storage | Instrument text exports and reduced data in the Oasis; detector images and multi-GB outputs on group storage with checksums. |

@@ -49,6 +49,11 @@ flowchart LR
 | Automatic `workflow2` | Runs → outputs, steps → tasks, measurements → inputs, campaign → 24 task references | verified; campaign graph fills on Oasis |
 | `results.eln` + search quantities | Names, lab IDs, methods, sections, and every custom quantity (`data.press_temperature`, …) | verified locally; search UI on Oasis |
 
+## Naming convention (since v0.5)
+
+- **Samples:** `PRG_<PROJECT>_<descriptor>_<YYYYMMDD>`, e.g. `PRG_P3HT_RRa-01wt-150C_20230816`. The legacy records hold no synthesis dates, so the ID date is the series' earliest documented date (first SAXS measurement, 2023-08-16), and each entry's description says so.
+- **Substances:** `PRG_SUB_<substance>_<supplier>-<product>_<lot>`, e.g. `PRG_SUB_RRa-P3HT_RiekeMetals-4007`. Each records its provenance (source type, supplier product, provenance note), and lot, date received and storage where known.
+
 ## Tested on central NOMAD
 
 Uploaded with the `nomad-upload` skill (`.claude/skills/nomad-upload/`) as a private, unpublished upload on central NOMAD 2.0.1. Results:
@@ -74,7 +79,7 @@ After the v0.1 review, the campaign graph showed unconnected boxes and the scatt
 | NeXus viewer: "File not found: 'saxs/150C/…nxs'" | The viewer strips a leading `raw/` from file paths, and our folder was named `raw/` | Instrument files moved to `instrument_data/` |
 | NeXus Entry card empty ("no value") | Strings written as fixed-length bytes, which pynxtools skips | UTF-8 string datasets; radiation value from the NXcanSAS enumeration (`Fixed Tube X-ray`). Entries now show as "CanSAS Experiment" |
 | "Could not resolve the url ../upload/<id>/raw/…" on references | The interface cannot resolve raw-form references | All references between entries use `../upload/archive/mainfile/<path>#data` |
-| Graph only partly connected | Pressed films were outputs of both the casting run and a press run, so press runs had no inputs | 13 **intermediate** cast-film samples (`PRG-P3HT-0018`–`0030`, `kind: intermediate`, from the published protocol). Chain: casting run → cast film → press run → pressed film (`derived_from`) → measurement → curve |
+| Graph only partly connected | Pressed films were outputs of both the casting run and a press run, so press runs had no inputs | 13 **intermediate** cast-film samples (e.g. `PRG_P3HT_RRa-01wt-150C-castfilm_20230816`, `kind: intermediate`, from the published protocol). Chain: casting run → cast film → press run → pressed film (`derived_from`) → measurement → curve |
 
 Central NOMAD upload `UOinpi6BRTWZ-34X4XpyFg`: **84/84 entries successful** (64 archive + 20 NeXus), no warnings.
 
@@ -82,11 +87,11 @@ Central NOMAD upload `UOinpi6BRTWZ-34X4XpyFg`: **84/84 entries successful** (64 
 
 The campaign's top level is the casting run plus four nested sub-workflows: **As cast**, **Pressed 110 °C**, **Pressed 150 °C** and **Pressed 250 °C**. Each is a NOMAD `Workflow` used as a task, containing that condition's press run (if any) and measurements. Each takes its films as inputs and gives its curves as outputs. The 150 °C group also holds the SIS control and the four USAXS curves.
 
-Central NOMAD upload `UjJLxTTiTsircaeoB1T39Q`: 84/84 entries successful. One substance entry first failed with a transient server-side duplicate-key error and was fixed by re-sending the file.
+Central NOMAD upload `UjJLxTTiTsircaeoB1T39Q` (deleted 2026-12-03, superseded by v0.5): 84/84 entries successful. One substance entry first failed with a transient server-side duplicate-key error and was fixed by re-sending the file.
 
 ## Findings from building it
 
-- **One film, many identities.** For example, `PRG-P3HT-0009` was SAXS table #452, USAXS table #404, `CF_RRa_1_3p_150`, `1wtp_RRa_60kDa_150_SIS` and well `Overnight_Run:C4`. All are kept as aliases of one minted ID.
+- **One film, many identities.** For example, `PRG_P3HT_RRa-01wt-150C_20230816` was SAXS table #452, USAXS table #404, `CF_RRa_1_3p_150`, `1wtp_RRa_60kDa_150_SIS` and well `Overnight_Run:C4`. All are kept as aliases of one minted ID.
 - **NOMAD 2.0.1 tabular quirks**, with workarounds:
   1. `tabular: unit:` conversion fails on scalar cells. Design quantities are stored in the template's units (°C, min).
   2. Enum values from a table are written as numpy objects into newly created entries. Design-table columns are plain `str` with the allowed values documented.

@@ -2,6 +2,7 @@
 This is a generic Electronic Laboratory Notebook for typical PRG workflows that uploads into NOMAD 
 
 ## Documents
+- [docs/STUDENT_GUIDE.md](docs/STUDENT_GUIDE.md): **introduction for students: data-management practices, uploading to NOMAD, and using NOMAD to find and reuse data, with the P3HT/SIS example.**
 - [docs/STATUS.md](docs/STATUS.md): **current status and next steps; start here when resuming.**
 - [docs/PLAN.md](docs/PLAN.md): plan (one data standard for new and translated existing data; architecture; roadmap; decisions). Draft v0.4.
 - [docs/ONTOLOGY.md](docs/ONTOLOGY.md): data model for general synthesis workflows, with NOMAD mapping (verified in the preview) and coverage of the group's recent papers. Draft v0.4.

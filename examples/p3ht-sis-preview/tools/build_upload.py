@@ -27,6 +27,25 @@ from dat_to_nxcansas import read_xsact, write_nxcansas  # noqa: E402
 
 ESI, ESI_PDF, OUT = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
 SCHEMA = '../upload/raw/schema/prg_eln.archive.yaml'
+PROJECT = 'P3HT'
+_ids = set()
+
+
+def sample_id(descriptor, date):
+    """Lab ID convention: PRG_<PROJECT>_<descriptor>_<YYYYMMDD>; a -2, -3... suffix keeps it unique."""
+    base = f'PRG_{PROJECT}_{descriptor}_{date}'
+    lab_id, k = base, 1
+    while lab_id in _ids:
+        k += 1
+        lab_id = f'{base}-{k}'
+    _ids.add(lab_id)
+    return lab_id
+
+
+def substance_id(substance, supplier, product=None, lot=None):
+    """Lab ID convention: PRG_SUB_<substance>_<supplier>-<product>_<lot>; unknown parts are omitted."""
+    src = supplier + (f'-{product}' if product else '')
+    return '_'.join(['PRG_SUB', substance, src] + ([lot] if lot else []))
 OPERATOR = 'S. C. Scheiwiller'
 SAXS_DIR = ESI / 'SAXS_solid/Radially_Aligned/RRa-P3HT'
 USAXS_DIR = ESI / 'USAXS_solid/150_RRa_P3HT'
@@ -78,10 +97,14 @@ shutil.copy(ESI_PDF, OUT / 'documents/Scheiwiller2024_ESI_d4sm00495g2.pdf')
 
 # ----------------------------------------------------------------- inventory
 SUB = {
-    'rra': write('inventory/substances/RRa-P3HT_RiekeMetals_4007.archive.yaml', {
+    'rra': write(f"inventory/substances/{substance_id('RRa-P3HT', 'RiekeMetals', '4007')}.archive.yaml", {
         'm_def': f'{SCHEMA}#PRGSubstance',
-        'name': 'RRa-P3HT (Rieke Metals 4007)',
-        'lab_id': 'PRG-SUB-0001',
+        'name': substance_id('RRa-P3HT', 'RiekeMetals', '4007'),
+        'lab_id': substance_id('RRa-P3HT', 'RiekeMetals', '4007'),
+        'source_type': 'purchased',
+        'supplier_product_name': 'Regio-random poly(3-hexylthiophene-2,5-diyl), product 4007',
+        'provenance_note': 'Supplier, product and properties from Scheiwiller et al., Soft Matter 2024 (section 2a); '
+                           'lot, date received and storage not recorded.',
         'description': 'Regio-random poly(3-hexylthiophene). Supplier GPC and NMR are in ESI Fig. S2/S3.',
         'supplier': 'Rieke Metals (Lincoln, NE, USA)',
         'catalog_number': '4007',
@@ -93,19 +116,27 @@ SUB = {
             'molecular_formula': 'C10H14S',
         },
     }),
-    'sis': write('inventory/substances/PS-PI-PS_Aldrich.archive.yaml', {
+    'sis': write(f"inventory/substances/{substance_id('PS-PI-PS', 'Aldrich')}.archive.yaml", {
         'm_def': f'{SCHEMA}#PRGSubstance',
-        'name': 'PS-PI-PS (SIS) triblock copolymer (Aldrich)',
-        'lab_id': 'PRG-SUB-0002',
+        'name': substance_id('PS-PI-PS', 'Aldrich'),
+        'lab_id': substance_id('PS-PI-PS', 'Aldrich'),
+        'source_type': 'purchased',
+        'supplier_product_name': 'Polystyrene-block-polyisoprene-block-polystyrene, 22 wt% styrene',
+        'provenance_note': 'Supplier and GPC characterization from Scheiwiller et al., Soft Matter 2024 (section 2a, ESI Fig. S1); '
+                           'catalog number, lot, date received and storage not recorded.',
         'description': '22 wt% styrene, A229-B2490-A229 triblock; Mw 217 000 Da by GPC (ESI Fig. S1).',
         'supplier': 'Aldrich Chemistry (St. Louis, MO, USA)',
         'number_average_molecular_weight': 217.0,
         'certificates': ['documents/Scheiwiller2024_ESI_d4sm00495g2.pdf'],
     }),
-    'cf': write('inventory/substances/chloroform_Fisher.archive.yaml', {
+    'cf': write(f"inventory/substances/{substance_id('chloroform', 'FisherChemical')}.archive.yaml", {
         'm_def': f'{SCHEMA}#PRGSubstance',
-        'name': 'Chloroform (Fisher Chemical)',
-        'lab_id': 'PRG-SUB-0003',
+        'name': substance_id('chloroform', 'FisherChemical'),
+        'supplier_product_name': 'Chloroform',
+        'lab_id': substance_id('chloroform', 'FisherChemical'),
+        'source_type': 'purchased',
+        'provenance_note': 'Supplier from Scheiwiller et al., Soft Matter 2024 (section 2a); '
+                           'grade, catalog number, lot, date received and storage not recorded.',
         'supplier': 'Fisher Chemical (Waltham, MA, USA)',
         'pure_substance': {
             'm_def': 'nomad.datamodel.metainfo.basesections.PubChemPureSubstanceSection',
@@ -181,6 +212,13 @@ for f in sorted(SAXS_DIR.glob('*/*.dat')):
     saxs_files[(group, well)] = (f, h)
 
 usaxs_files = {header(f)['Sample']: (f, header(f)) for f in sorted(USAXS_DIR.glob('*.dat'))}
+
+# Sample IDs carry the date the sample was made. The legacy records do not contain synthesis
+# dates, so translated samples use the series' earliest documented date (first SAXS measurement)
+# and say so in their description.
+SERIES_DATE = min(h['Date'] for _, h in saxs_files.values())[:10].replace('-', '')
+DATE_NOTE = (f'ID date {SERIES_DATE} is the earliest documented date of this series (first SAXS measurement); '
+             'the synthesis date was not recorded.')
 USAXS_NAME = {(1, 150): '1wtp_RRa_60kDa_150_SIS', (5, 150): '5wtp_RRa_60kDa_150_SIS',
               (10, 150): '10wtp_RRa_60kDa_150_SIS', (0, 150): '150_SIS'}
 USAXS_LEGACY = {(float(r['wtp']), float(r['Temperature'])): s for s, r in usaxs_tab.items() if r['CP'] in ('RRa', 'None')}
@@ -192,7 +230,7 @@ def make_sample(n, cp, wt, mode, t_c, legacy_row, group, well):
     label = f"{'RRa' if cp == 'RRa-P3HT' else 'SIS'}-{int(wt):02d}wt-{'cast' if t_c is None else f'{int(t_c)}C'}"
     if cp == 'none':
         label = f'SIS-control-{int(t_c)}C'
-    lab_id = f'PRG-P3HT-{n:04d}'
+    lab_id = sample_id(label, SERIES_DATE)
     aliases = []
     if legacy_row:
         aliases += [{'scheme': 'legacy sample number', 'value': f"SAXS table #{legacy_row['Sample']}"},
@@ -212,7 +250,7 @@ def make_sample(n, cp, wt, mode, t_c, legacy_row, group, well):
                          'system': ref(SUB['rra']), 'mass_fraction': round(wt / 100, 4)})
     d = {
         'm_def': f'{SCHEMA}#P3HTFilmSample',
-        'name': label,
+        'name': lab_id,              # displayed name follows the ID convention; descriptor in sample_label
         'lab_id': lab_id,
         'kind': 'reference/control' if cp == 'none' else 'final',
         'status': 'complete',
@@ -234,7 +272,8 @@ def make_sample(n, cp, wt, mode, t_c, legacy_row, group, well):
     if legacy_row and legacy_row.get('Align'):
         d['parameters'] = [{'name': 'Align (legacy column, meaning not documented)',
                             'value': float(legacy_row['Align']), 'role': 'observed', 'source': 'parsed'}]
-    path = write(f'samples/{lab_id}_{label}.archive.yaml', d)
+    d['description'] = DATE_NOTE
+    path = write(f'samples/{lab_id}.archive.yaml', d)
     design_rows.append({'sample_label': label, 'matrix': 'PS-PI-PS', 'solvent': 'chloroform',
                         'conjugated_polymer': cp, 'cp_weight_percent': wt, 'press_mode': mode,
                         'press_temperature_C': '' if t_c is None else t_c,
@@ -263,13 +302,14 @@ make_sample(n, 'none', 0.0, 'radial 3-press', 150.0, None, None, None)  # SIS co
 intermediates, cast_of = [], {}
 for fin in [x for x in samples if x['t'] is not None]:
     n += 1
-    lab_id, label = f'PRG-P3HT-{n:04d}', f"{fin['label']}-castfilm"
+    label = f"{fin['label']}-castfilm"
+    lab_id = sample_id(label, SERIES_DATE)
     comps = yaml.safe_load(open(OUT / fin['path']))['data']['components']
-    path = write(f'samples/{lab_id}_{label}.archive.yaml', {
+    path = write(f'samples/{lab_id}.archive.yaml', {
         'm_def': f'{SCHEMA}#P3HTFilmSample',
-        'name': label, 'lab_id': lab_id, 'kind': 'intermediate', 'status': 'complete',
+        'name': lab_id, 'lab_id': lab_id, 'kind': 'intermediate', 'status': 'complete',
         'description': f"Solution-cast film before heat pressing into {fin['lab_id']} ({fin['label']}). "
-                       'Not numbered in the legacy records; added from the published protocol.',
+                       'Not numbered in the legacy records; added from the published protocol. ' + DATE_NOTE,
         'sample_label': label, 'matrix': 'PS-PI-PS', 'solvent': 'chloroform',
         'conjugated_polymer': fin['cp'], 'cp_weight_percent': float(fin['wt']), 'press_mode': 'as cast',
         'components': comps,

@@ -87,11 +87,52 @@ definitions:
 
     # ------------------------------------------------------------- materials
     PRGSubstance:
-      description: As-received chemical or (bio)polymer, identified down to the lot.
+      description: >-
+        Source material used to make samples, identified down to the lot, with its provenance.
+        Lab ID convention: PRG_SUB_<substance>_<supplier>-<product>_<lot> (unknown parts omitted).
       base_sections:
         - nomad.datamodel.metainfo.basesections.PureSubstance
         - nomad.datamodel.data.EntryData
       quantities:
+        source_type:
+          type:
+            type_kind: Enum
+            type_data: [purchased, synthesized in-house, gift/collaborator]
+          m_annotations:
+            eln:
+              component: RadioEnumEditQuantity
+        supplier_product_name:
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        date_received:
+          type: Datetime
+          m_annotations:
+            eln:
+              component: DateTimeEditQuantity
+        received_by:
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        storage_location:
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        synthesis_run:
+          type: '#/PRGSynthesisRun'
+          description: For in-house materials, the run that made this batch.
+          m_annotations:
+            eln:
+              component: ReferenceEditQuantity
+        provenance_note:
+          type: str
+          description: Where the material and the information about it come from.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
         supplier:
           type: str
           m_annotations:
@@ -148,6 +189,7 @@ definitions:
       description: >-
         Anything made or handled in the lab (ontology "Sample"). Its kind
         distinguishes stocks, intermediates, final materials, aliquots and controls.
+        Lab ID convention: PRG_<PROJECT>_<descriptor>_<YYYYMMDD> (date the sample was made).
       base_sections:
         - nomad.datamodel.metainfo.basesections.CompositeSystem
         - nomad.datamodel.data.EntryData

@@ -18,7 +18,9 @@
 3. **Provenance backbone (PROV-O style).** Entities are generated and used by activities carried out by agents (people or robots).
 4. **Template vs. instance.** A **Protocol** describes what should happen; a **SynthesisRun** records what did.
 5. **Everything made in the lab is a Sample.** Stocks, intermediates, final materials, aliquots and controls are distinguished by `kind` and linked by `derived_from`.
-6. **The system mints identity.** Every entry has an immutable lab ID; labels, old numbers, robot UUIDs, plate + well and file stems are **aliases**.
+6. **The system mints identity.** Every entry has an immutable lab ID, and labels, old numbers, robot UUIDs, plate + well and file stems are **aliases**.
+   - **Samples:** `PRG_<PROJECT>_<descriptor>_<YYYYMMDD>`, e.g. `PRG_P3HT_RRa-01wt-150C_20230816`. The date is when the sample was made. For translated records without one, the earliest documented date is used and noted.
+   - **Substances:** `PRG_SUB_<substance>_<supplier>-<product>_<lot>`, e.g. `PRG_SUB_RRa-P3HT_RiekeMetals-4007`, omitting unknown parts. Provenance fields: source type (purchased, synthesized in-house, gift), supplier product name, lot, date received, received by, storage location, certificates, the synthesis run for in-house materials, and a provenance note.
 7. **One standard for all data.** New records and records translated from existing data use the same classes, fields and validation. Translation fills what it can; what it cannot stays blank, and conflicts are recorded as issues. Nothing is guessed.
 8. **Values carry provenance.** Each parameter records whether it was entered, parsed, robot-logged, a protocol default, or translated from existing records.
 9. **Simulations use NOMAD's own model.** The PRG schema covers laboratory work. Occasional simulation results are documented with NOMAD's computational data model and linked to the related lab entries.
