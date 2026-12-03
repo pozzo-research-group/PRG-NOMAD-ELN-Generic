@@ -1,0 +1,308 @@
+[
+ {
+  "file": "campaign/CAMPAIGN_RRa-P3HT_SIS_films.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "inventory/instruments/GeoKnight_D16_press.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "inventory/instruments/Xenocs_Xeuss3.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "inventory/instruments/hotplate.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "inventory/substances/PS-PI-PS_Aldrich.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "inventory/substances/RRa-P3HT_RiekeMetals_4007.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "inventory/substances/chloroform_Fisher.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "measurements/SAXS_PRG-P3HT-0001.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "measurements/SAXS_PRG-P3HT-0002.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "measurements/SAXS_PRG-P3HT-0003.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "measurements/SAXS_PRG-P3HT-0004.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "measurements/SAXS_PRG-P3HT-0005.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "measurements/SAXS_PRG-P3HT-0006.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "measurements/SAXS_PRG-P3HT-0007.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "measurements/SAXS_PRG-P3HT-0008.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "measurements/SAXS_PRG-P3HT-0009.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "measurements/SAXS_PRG-P3HT-0010.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "measurements/SAXS_PRG-P3HT-0011.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "measurements/SAXS_PRG-P3HT-0012.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "measurements/SAXS_PRG-P3HT-0013.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "measurements/SAXS_PRG-P3HT-0014.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "measurements/SAXS_PRG-P3HT-0015.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "measurements/SAXS_PRG-P3HT-0016.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "measurements/USAXS_PRG-P3HT-0009.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "measurements/USAXS_PRG-P3HT-0010.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "measurements/USAXS_PRG-P3HT-0011.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "measurements/USAXS_PRG-P3HT-0017.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "protocols/heat-pressed-blend-film_radial_v1.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "runs/RUN-0001_solution-cast.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "runs/RUN-0002_heat-press-110C.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "runs/RUN-0003_heat-press-150C.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "runs/RUN-0004_heat-press-250C.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG-P3HT-0001_RRa-01wt-cast.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG-P3HT-0002_RRa-05wt-cast.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG-P3HT-0003_RRa-10wt-cast.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG-P3HT-0004_RRa-15wt-cast.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG-P3HT-0005_RRa-01wt-110C.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG-P3HT-0006_RRa-05wt-110C.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG-P3HT-0007_RRa-10wt-110C.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG-P3HT-0008_RRa-15wt-110C.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG-P3HT-0009_RRa-01wt-150C.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG-P3HT-0010_RRa-05wt-150C.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG-P3HT-0011_RRa-10wt-150C.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG-P3HT-0012_RRa-15wt-150C.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG-P3HT-0013_RRa-01wt-250C.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG-P3HT-0014_RRa-05wt-250C.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG-P3HT-0015_RRa-10wt-250C.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG-P3HT-0016_RRa-15wt-250C.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG-P3HT-0017_SIS-control-150C.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samplesets/RRa-P3HT_SIS_series.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "schema/prg_eln.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ }
+]

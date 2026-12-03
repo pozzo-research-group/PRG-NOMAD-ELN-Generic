@@ -1,0 +1,6 @@
+# macOS
+.DS_Store
+
+# Downloaded datasets and code archives (re-downloadable; sources listed in each paper's README)
+Background Docs/*/data/
+Background Docs/*/code/

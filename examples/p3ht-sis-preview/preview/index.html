@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P3HT/SIS NOMAD preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical preview for a research group deciding how to build their ELN
+   IDEA a lab poster that is also a working entry browser over real NOMAD-processed archives
+   PICTURE the provenance map: inventory -> runs -> samples -> measurements, every node clickable
+   COLOUR oxford blue band, white panels, magenta for the selected path / result; night #070f26
+   TYPE Red Hat Display 700 for titles, Red Hat Text for body, Red Hat Mono for paths and YAML
+   LAYOUT band with finding + figures + full-width map; then browser (list | entry), search, features */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0b1424,#e8ecf6);--mute:light-dark(#4f5a6e,#a3adc2);--line:light-dark(#d9dee8,#24315a);--panel:light-dark(#f4f6fa,#0d1a3a);--blue:#0b1f4b;--band:#0b1f4b;--bandink:#ffffff;--accent:light-dark(#d10f58,#ff4d8d);--link:light-dark(#1f4fbf,#8fb2ff);--node:light-dark(#ffffff,#13234d);--c0:light-dark(#8a93a6,#7d879c);--c1:light-dark(#6aa6e8,#7fb6f2);--c2:light-dark(#2f6fd1,#4d8ff0);--c3:light-dark(#0b1f4b,#c9d6f5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.4vw,50px);text-wrap:balance;max-width:18em}
+h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:6px}
+h3{font-size:18px;letter-spacing:-.01em}
+p{margin:.4em 0}
+code,pre,.mono{font-family:"Red Hat Mono",ui-monospace,monospace;font-size:13.5px}
+code{overflow-wrap:anywhere}
+a{color:var(--link)}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:var(--bandink)}
+.top .lede{font-size:18px;max-width:46em;color:#d6def0;margin-top:14px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin:22px 0 18px;max-width:880px}
+.figs div{border-top:1px solid #3c5288;padding-top:8px}
+.figs b{display:block;font:700 clamp(28px,3.4vw,40px)/1 "Red Hat Display",sans-serif;white-space:nowrap}
+.figs span{color:#c2cce4;font-size:14px}
+.figs .ok b{color:#ff7aa8}
+.mapbox{background:#f7f9fd;color:#0b1424;border-radius:6px;padding:14px 14px 8px}
+.maphead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px}
+.maphead p{color:#4f5a6e;font-size:14px;margin:0}
+.scroll{overflow-x:auto}
+#map{display:block;width:100%;min-width:760px;height:560px}
+#map text{font:13px "Red Hat Text",sans-serif;fill:#0b1424}
+#map .col{font:700 14px "Red Hat Display",sans-serif;fill:#0b1f4b}
+#map .n rect{fill:#fff;stroke:#b9c3d8;stroke-width:1}
+#map .n{cursor:pointer}
+#map .n:hover rect{stroke:#0b1f4b}
+#map .n.on rect{stroke:#d10f58;stroke-width:2;fill:#fff0f5}
+#map .n.sel rect{fill:#d10f58;stroke:#d10f58}
+#map .n.sel text{fill:#fff;font-weight:700}
+#map path{fill:none;stroke:#c8d0e0;stroke-width:1}
+#map path.on{stroke:#d10f58;stroke-width:1.6}
+#map .n:focus-visible rect{stroke:#d10f58;stroke-width:3}
+.browser{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+.list{border:1px solid var(--line);border-radius:6px;max-height:780px;overflow:auto;position:sticky;top:12px}
+.list input{width:100%;font:16px "Red Hat Text",sans-serif;padding:11px 12px;border:0;border-bottom:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.list input:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.grp{font:700 13px "Red Hat Display",sans-serif;color:var(--mute);padding:12px 12px 4px}
+.item{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:14px/1.3 "Red Hat Text",sans-serif;padding:9px 12px;min-height:40px;cursor:pointer;border-left:3px solid transparent}
+.item small{display:block;color:var(--mute);font-size:13px}
+.item:hover{background:var(--panel)}
+.item[aria-current=true]{border-left-color:var(--accent);background:var(--panel)}
+.item:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.card{border:1px solid var(--line);border-radius:6px;padding:clamp(16px,2.2vw,26px)}
+.crumb{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--mute);font-size:14px;margin:8px 0 16px}
+.tag{display:inline-block;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:1px 7px;font-size:13px;color:var(--ink)}
+.ok{color:light-dark(#1d7a3d,#6fd394)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mute);white-space:nowrap}
+td.k{color:var(--mute);width:34%}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sub{margin-top:20px}
+.sub h3{margin-bottom:6px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--link);font:13.5px "Red Hat Text",sans-serif;border-radius:4px;padding:4px 8px;cursor:pointer;margin:2px 4px 2px 0;min-height:32px}
+.chip:hover{border-color:var(--link)}
+.chip:focus-visible{outline:2px solid var(--accent)}
+.gen{background:var(--panel);border-radius:6px;padding:14px 16px;margin-top:20px}
+.gen h3{margin-bottom:6px}
+.gen ul{margin:4px 0 0;padding-left:20px}
+.fig{position:relative;min-height:320px;margin-top:14px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:13px "Red Hat Text",sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+details{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:500;min-height:32px}
+pre{background:var(--panel);border-radius:6px;padding:12px 14px;max-height:460px;overflow:auto;margin:8px 0 0;line-height:1.45}
+.btn{font:500 14px "Red Hat Text",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;padding:8px 12px;min-height:40px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible{outline:2px solid var(--accent)}
+.alt{background:var(--panel)}
+.facets{display:flex;flex-wrap:wrap;gap:18px 28px;margin:14px 0 6px}
+.facet b{display:block;font-size:14px;color:var(--mute);font-weight:500;margin-bottom:4px}
+.tog{font:14px "Red Hat Text",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:6px 12px;margin:2px 4px 2px 0;min-height:36px;cursor:pointer}
+.tog[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+:root[data-theme=dark] .tog[aria-pressed=true]{background:#c9d6f5;color:#0b1f4b}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tog[aria-pressed=true]{background:#c9d6f5;color:#0b1f4b}}
+.tog:focus-visible{outline:2px solid var(--accent)}
+.split{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px}
+ol.steps{padding-left:22px}
+ol.steps li{margin:6px 0}
+.note{font-size:14px;color:var(--mute)}
+@media(max-width:900px){.browser,.split{grid-template-columns:minmax(0,1fr)}.list{position:static;max-height:300px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 6px 6px 0}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td::before{content:attr(data-l) ": ";color:var(--mute)}td.k{width:auto}}
+@media(prefers-reduced-motion:no-preference){#map path,#map .n rect{transition:stroke .2s,fill .2s}}
+</style>
+</head>
+<body>
+<header class="band top">
+ <div class="wrap">
+  <h1>One manual film campaign, rebuilt as 51 linked NOMAD entries</h1>
+  <p class="lede">Preview of the PRG generic ELN on NOMAD, using the RRa-P3HT / SIS film series from Scheiwiller et al., <i>Soft Matter</i> 2024. The upload was generated from the paper's ESI and processed by NOMAD 2.0.1's own parser and normalizers. Everything below is read from those processed archives.</p>
+  <div class="figs" id="figs"></div>
+  <div class="mapbox">
+   <div class="maphead"><h3>Provenance map</h3><p>Click any entry to trace what it came from and what it produced.</p></div>
+   <div class="scroll"><svg id="map" role="img" aria-label="Provenance map from inventory through runs and samples to measurements"></svg></div>
+  </div>
+ </div>
+</header>
+
+<main>
+<section class="band" id="browser">
+ <div class="wrap">
+  <h2>Each record, as NOMAD stores it</h2>
+  <p class="note">Fields in the processed archive with display units, references to other entries, what NOMAD's normalizers added, and the YAML file that produced the entry.</p>
+  <div class="browser">
+   <nav class="list" aria-label="Entries"><input id="q" type="search" placeholder="Filter by name, lab ID or file" aria-label="Filter entries"><div id="items"></div></nav>
+   <article class="card" id="card" aria-live="polite"></article>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="search">
+ <div class="wrap">
+  <h2>Search across samples, then compare their curves</h2>
+  <p class="note">On an Oasis, every quantity in the schema is searchable (for example <code>data.press_temperature</code>). These filters run the same query over the processed archives.</p>
+  <div class="facets" id="facets"></div>
+  <div class="split">
+   <div><div class="fig" id="ov" style="min-height:380px"><svg></svg></div><p class="note" id="ovnote"></p></div>
+   <div class="scroll"><table class="stack" id="hits"></table></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="features">
+ <div class="wrap">
+  <h2>NOMAD features this preview relies on</h2>
+  <p class="note">"Verified" means it ran in the local NOMAD 2.0.1 processing. "Needs Oasis" means the code path needs a running server (new-entry creation, cross-entry indexing).</p>
+  <div class="scroll"><table class="stack" id="feat"><thead><tr><th>Feature</th><th>How it is used here</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+ </div>
+</section>
+
+<section class="band alt" id="findings">
+ <div class="wrap cols">
+  <div>
+   <h2>What building it surfaced</h2>
+   <ul id="find"></ul>
+  </div>
+  <div>
+   <h2>Try it on an Oasis</h2>
+   <ol class="steps">
+    <li>Zip the folder <code>examples/p3ht-sis-preview/upload/</code> and drop it into a new upload on any NOMAD Oasis (or the central NOMAD, as a private upload).</li>
+    <li>Open the campaign entry: its workflow graph links all 4 runs and 20 measurements. Open any sample to see its history and references.</li>
+    <li>For the design-table route, upload <code>design-table-upload/</code> on its own. Saving the design-table entry creates the 17 sample entries from the CSV.</li>
+    <li>Rebuild or extend locally with <code>tools/build_upload.py</code>, then check with <code>tools/validate_upload.py</code>.</li>
+   </ol>
+   <p class="note">The scattering data are from the paper's published ESI. Run dates and step timings that the ESI does not record are left empty, not invented.</p>
+  </div>
+ </div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GROUPS=[['campaign','Campaign'],['sampleset','Sample set'],['sample','Samples'],['run','Synthesis runs'],['measurement','Measurements'],['protocol','Protocol'],['substance','Substances'],['instrument','Instruments'],['schema','Schema package']];
+const TCOL={cast:'var(--c0)',110:'var(--c1)',150:'var(--c2)',250:'var(--c3)'};
+let E=[],byId={},sel=null;
+
+const FEATURES=[
+['Schema package in YAML (<code>definitions</code>, <code>base_sections</code>)','15 sections built on NOMAD base sections: <code>PureSubstance</code>, <code>CompositeSystem</code>, <code>Collection</code>, <code>Process</code>/<code>ProcessStep</code>, <code>Measurement</code>, <code>Experiment</code>, <code>Instrument</code>, <code>Entity</code>.','Verified'],
+['Generic core + typed project extension','<code>P3HTFilmSample</code> extends <code>PRGSample</code>; <code>ScatteringCurveMeasurement</code> extends <code>PRGMeasurement</code>. New projects add an extension, not a new core.','Verified'],
+['ELN annotations','Edit components (string, number, enum, radio, reference, file, URL, rich text, bool) and display units (°C, Å) on every quantity.','Verified (form rendering needs Oasis UI)'],
+['Tabular parser on raw instrument files','Each measurement points at the XSACT <code>.dat</code> export; NOMAD reads q, I and σ (770–1000 points) straight from the file.','Verified'],
+['Plot annotation (<code>PlotSection</code>)','Log-log I(q) figure attached to every measurement entry.','Verified'],
+['Tabular parser, <code>multiple_new_entries</code>','Design-table entry: uploading the CSV creates one sample entry per row. Locally NOMAD parsed the CSV and wrote the first new sample file, then stopped where the server takes over.','Mapping and file generation verified; entry registration needs Oasis'],
+['PubChem lookup (<code>PubChemPureSubstanceSection</code>)','Chloroform: CID, CAS, InChI, formula and masses filled from the name alone.','Verified'],
+['CrossRef lookup (<code>PublicationReference</code>)','Campaign: authors, title, journal and date filled from the DOI.','Verified'],
+['Elemental composition from formula','P3HT repeat unit C10H14S → C, H, S fractions, searchable as <code>results.material.elements</code>.','Verified'],
+['Cross-entry references','Samples → substances, runs → samples/protocol/instruments, measurements → samples, set and campaign → everything. Uses <code>../upload/raw/…#/data</code>.','Verified'],
+['Automatic workflow (<code>workflow2</code>)','Runs list samples as outputs; steps become tasks. Measurements list samples as inputs. The campaign assembles all 24 activities.','Verified; campaign graph fills on Oasis'],
+['<code>lab_id</code> and <code>results.eln</code> indexing','Minted IDs (PRG-P3HT-0009) indexed with names, sections and methods for search; references also carry <code>lab_id</code>.','Verified'],
+['Search on custom quantities','<code>data.press_temperature</code>, <code>data.cp_weight_percent</code>, <code>data.technique</code> … become search quantities of the Oasis.','Reported by local processing; UI needs Oasis']];
+
+const FIND=[
+'<b>Three identities for one film.</b> Sample PRG-P3HT-0009 was "SAXS table #452", "USAXS table #404", <code>CF_RRa_1_3p_150</code>, <code>1wtp_RRa_60kDa_150_SIS</code> and well <code>Overnight_Run:C4</code>. All are now aliases of one ID.',
+'<b>Units in tabular import.</b> NOMAD 2.0.1 fails to convert units for scalar cells (<code>tabular: unit:</code>). Workaround: store the design quantities in the template\'s units (°C, min).',
+'<b>Enums in table-created entries.</b> When the design table creates new entries, NOMAD 2.0.1 writes enum values as numpy objects (<code>!!python/object</code>) into the new files. Design-table columns therefore use plain text fields with the allowed values in their description.',
+'<b>"0" used as empty.</b> The legacy table wrote 0 °C for as-cast films; the design template leaves those cells empty, so nothing false is stored.',
+'<b>A protocol conflict, made visible.</b> The table gives a 30 min rest; the paper says 60 min cooling. It is recorded as a step deviation instead of being silently resolved.',
+'<b>Composition by mass fraction</b> does not yet give the films an elemental composition (NOMAD needs component masses). Recording weighed masses would turn this on.',
+'<b>Undocumented legacy column.</b> "Align" (e.g. 36.17) is kept as a parameter labelled "meaning not documented" until someone explains it.'];
+
+function fmt(v){
+ if(v&&typeof v==='object'&&'v' in v){return `<span class="num">${esc(+v.v.toFixed?+(+v.v).toPrecision(5):v.v)} ${esc(v.u)}</span>`}
+ if(v&&typeof v==='object'&&v.ref){const t=byId[v.ref];return `<button class="chip" data-go="${esc(v.ref)}">${esc(t?(t.lab_id||t.name):v.ref)}</button>`}
+ if(Array.isArray(v)){
+  if(v.length&&typeof v[0]==='object'&&!('v' in v[0])&&!v[0].ref)return table(v);
+  return v.map(fmt).join(' ');
+ }
+ if(v&&typeof v==='object')return kv(v);
+ if(typeof v==='number')return `<span class="num">${esc(+v.toPrecision(6))}</span>`;
+ const s=String(v??'');
+ return /<\/?(p|code|b|i)>/.test(s)?esc(s.replace(/<[^>]+>/g,'')):esc(s);
+}
+const lab=k=>esc(k.replace(/_/g,' '));
+function kv(o){return `<table><tbody>${Object.entries(o).map(([k,v])=>`<tr><td class="k">${lab(k)}</td><td>${fmt(v)}</td></tr>`).join('')}</tbody></table>`}
+function table(rows){
+ const keys=[...new Set(rows.flatMap(r=>Object.keys(r)))].filter(k=>k!=='m_def');
+ return `<div class="scroll"><table class="stack"><thead><tr>${keys.map(k=>`<th>${lab(k)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${keys.map(k=>`<td data-l="${lab(k)}">${r[k]===undefined?'':fmt(r[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function label(e){
+ if(e.group==='measurement')return `${e.data.technique} · ${e.name.replace(/^(SAXS|USAXS) /,'')}`;
+ return e.name;
+}
+function tempOf(e){const t=e.data.press_temperature;return t?String(Math.round(t.v??t)):'cast'}
+
+function renderList(){
+ const f=$('#q').value.trim().toLowerCase();
+ $('#items').innerHTML=GROUPS.map(([g,t])=>{
+  const xs=E.filter(e=>e.group===g&&(!f||(e.name+' '+(e.lab_id||'')+' '+e.id).toLowerCase().includes(f)));
+  if(!xs.length)return'';
+  return `<div class="grp">${esc(t)} (${xs.length})</div>`+xs.map(e=>`<button class="item" data-go="${esc(e.id)}" aria-current="${e.id===sel}">${esc(label(e))}<small>${esc(e.lab_id||e.id)}</small></button>`).join('');
+ }).join('')||'<p class="grp">No entries match.</p>';
+}
+
+function renderCard(e){
+ const d={...e.data};const subs={},main={};
+ for(const k of ['name','lab_id','datetime'])delete d[k];
+ for(const[k,v]of Object.entries(d)){if(Array.isArray(v)&&v.length&&typeof v[0]==='object'&&!('v' in v[0])&&!v[0].ref)subs[k]=v;else if(v&&typeof v==='object'&&!Array.isArray(v)&&!('v' in v)&&!v.ref)subs[k]=v;else main[k]=v}
+ const gen=[];
+ if(e.eln){if(e.eln.lab_ids)gen.push(`Indexed lab ID: <code>${esc(e.eln.lab_ids.join(', '))}</code>`);if(e.eln.methods)gen.push(`Method facet: ${esc(e.eln.methods.join(', '))}`);gen.push(`Entry type facet: ${esc((e.eln.sections||[]).join(', '))}`)}
+ if(e.elements)gen.push(`Elements (searchable): ${esc(e.elements.join(', '))}`);
+ if(e.workflow){if(e.workflow.inputs.filter(Boolean).length)gen.push(`Workflow inputs: ${e.workflow.inputs.filter(Boolean).map(r=>fmt({ref:r})).join('')}`);if(e.workflow.outputs.filter(Boolean).length)gen.push(`Workflow outputs: ${e.workflow.outputs.filter(Boolean).map(r=>fmt({ref:r})).join('')}`);if(e.workflow.tasks)gen.push(`Workflow tasks: ${e.workflow.tasks}`)}
+ if(e.id.includes('chloroform'))gen.push('PubChem section filled from the name "chloroform".');
+ if(e.group==='campaign')gen.push('Publication metadata filled from CrossRef using the DOI.');
+ if(e.n_points)gen.push(`Tabular parser read ${e.n_points} points of q, I, σ from <code>${esc(e.data.data_file)}</code>.`);
+ const back=E.filter(x=>x!==e&&JSON.stringify(x.data).includes(`"ref":"${e.id}"`));
+ $('#card').innerHTML=`
+  <h2>${esc(e.name)}</h2>
+  <div class="crumb"><span class="tag">${esc(e.section)}</span>${e.lab_id?`<span class="mono">${esc(e.lab_id)}</span>`:''}<span class="mono">${esc(e.id)}</span><span class="ok">${e.status==='ok'?'processed, 0 errors':esc(e.status)}</span></div>
+  ${e.curve?'<div class="fig" id="one"><svg></svg></div>':''}
+  ${e.sections?`<p>Sections defined: ${e.sections.map(s=>`<span class="tag">${esc(s)}</span>`).join(' ')}</p>`:''}
+  ${Object.keys(main).length?kv(main):''}
+  ${Object.entries(subs).map(([k,v])=>`<div class="sub"><h3>${lab(k)}</h3>${Array.isArray(v)?table(v):kv(v)}</div>`).join('')}
+  ${gen.length?`<div class="gen"><h3>Added by NOMAD on processing</h3><ul>${gen.map(g=>`<li>${g}</li>`).join('')}</ul></div>`:''}
+  ${back.length?`<div class="sub"><h3>Referenced by</h3>${back.map(x=>fmt({ref:x.id})).join('')}</div>`:''}
+  <details><summary>YAML source (the file in the upload)</summary><button class="btn" id="cp">Copy YAML</button><pre><code>${esc(e.yaml)}</code></pre></details>`;
+ $('#cp').onclick=()=>navigator.clipboard.writeText(e.yaml).then(()=>{$('#cp').textContent='Copied'},()=>{$('#cp').textContent='Copy not allowed here'});
+ if(e.curve)plot($('#one svg'),[{pts:e.curve,col:'var(--accent)',name:e.data.technique}]);
+}
+
+function select(id,scroll){
+ if(!byId[id])return;sel=id;renderList();renderCard(byId[id]);mark();
+ if(scroll)$('#browser').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-go]');if(b){select(b.dataset.go,!!b.closest('#map'));}});
+$('#q').addEventListener('input',renderList);
+
+/* ---------- provenance map ---------- */
+let NODES=[],EDGES=[];
+function buildGraph(){
+ const g=x=>E.filter(e=>e.group===x);
+ const inv=[...g('substance'),...g('protocol'),...g('instrument')];
+ const runs=g('run'),samples=g('sample'),meas=g('measurement');
+ const cols=[[inv,'Inventory & protocol'],[runs,'Synthesis runs'],[samples,'Samples'],[meas,'Measurements']];
+ NODES=[];cols.forEach(([xs,t],c)=>xs.forEach((e,i)=>NODES.push({e,c,i,n:xs.length})));
+ EDGES=[];
+ for(const e of [...runs,...meas,...samples])for(const r of JSON.stringify(e.data).matchAll(/"ref":"([^"]+)"/g)){
+  const t=byId[r[1]];if(!t)continue;
+  if(e.group==='sample'&&t.group==='substance')continue;
+  if(e.group==='run'&&['substance','protocol','instrument','sample'].includes(t.group))EDGES.push(t.group==='sample'?[e.id,t.id]:[t.id,e.id]);
+  if(e.group==='measurement'&&t.group==='sample')EDGES.push([t.id,e.id]);
+  if(e.group==='measurement'&&t.group==='instrument')continue;
+ }
+ return cols.map(c=>c[1]);
+}
+function short(e){
+ if(e.group==='sample')return `${e.lab_id.slice(-4)} ${e.name}`;
+ if(e.group==='measurement')return `${e.data.technique} ${e.id.match(/(\d{4})\.archive/)[1]}`;
+ if(e.group==='run')return e.name.replace('Solution casting of RRa-P3HT/SIS and SIS-only films','Solution casting (all 17)');
+ return e.name.replace(/ \(.*\)$/,'').replace(' Digital Combo Swing-Away Press',' press');
+}
+let COLT=[];
+function drawMap(){
+ const s=$('#map'),W=s.clientWidth,H=s.clientHeight,top=34,colW=W/4,gap=14;
+ const pos={};
+ NODES.forEach(nd=>{const rowH=(H-top-6)/Math.max(nd.n,7);const h=Math.min(26,rowH-4);const span=nd.n*rowH;const y0=top+((H-top)-span)/2;pos[nd.e.id]={x:nd.c*colW+gap/2,y:y0+nd.i*rowH+(rowH-h)/2,w:colW-gap,h}});
+ const ed=EDGES.map(([a,b])=>{const p=pos[a],q=pos[b];if(!p||!q)return'';const x1=p.x+p.w,y1=p.y+p.h/2,x2=q.x,y2=q.y+q.h/2,m=(x1+x2)/2;return `<path data-a="${esc(a)}" data-b="${esc(b)}" d="M${x1},${y1}C${m},${y1} ${m},${y2} ${x2},${y2}"/>`}).join('');
+ const nd=NODES.map(n=>{const p=pos[n.e.id];const max=Math.floor((p.w-12)/7.1);let t=short(n.e);if(t.length>max)t=t.slice(0,max-1)+'…';return `<g class="n" tabindex="0" role="button" data-go="${esc(n.e.id)}" aria-label="${esc(n.e.name)}"><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="4"/><text x="${p.x+7}" y="${p.y+p.h/2+4.5}">${esc(t)}</text></g>`}).join('');
+ s.innerHTML=COLT.map((t,i)=>`<text class="col" x="${i*colW+gap/2}" y="18">${esc(t)}</text>`).join('')+ed+nd;
+ mark();
+}
+function mark(){
+ const up=new Set(),down=new Set();
+ if(sel){const walk=(id,dir,set)=>{for(const[a,b]of EDGES){const[from,to]=dir?[a,b]:[b,a];if(from===id&&!set.has(to)){set.add(to);walk(to,dir,set)}}};walk(sel,1,down);walk(sel,0,up)}
+ const on=new Set([sel,...up,...down]);
+ document.querySelectorAll('#map .n').forEach(n=>{n.classList.toggle('sel',n.dataset.go===sel);n.classList.toggle('on',on.has(n.dataset.go)&&n.dataset.go!==sel)});
+ document.querySelectorAll('#map path').forEach(p=>p.classList.toggle('on',on.has(p.dataset.a)&&on.has(p.dataset.b)&&(up.has(p.dataset.a)||p.dataset.a===sel||down.has(p.dataset.b)||p.dataset.b===sel)));
+}
+$('#map').addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.dataset.go){ev.preventDefault();select(ev.target.dataset.go,true)}});
+
+/* ---------- log-log plot ---------- */
+function plot(s,series){
+ const draw=()=>{
+  const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const L=58,R=W<520?16:96,T=12,B=40;
+  const all=series.flatMap(x=>x.pts);if(!all.length){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">No curves match these filters</text>`;return}
+  const lx=Math.log10,qs=all.map(p=>lx(p[0])),is=all.map(p=>lx(p[1]));
+  const x0=Math.floor(Math.min(...qs)),x1=Math.ceil(Math.max(...qs)),y0=Math.floor(Math.min(...is)),y1=Math.ceil(Math.max(...is));
+  const X=v=>L+(lx(v)-x0)/(x1-x0)*(W-L-R),Y=v=>T+(y1-lx(v))/(y1-y0)*(H-T-B);
+  let g='';
+  for(let k=x0;k<=x1;k++){const x=L+(k-x0)/(x1-x0)*(W-L-R);g+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" stroke="var(--line)"/><text x="${x}" y="${H-B+18}" text-anchor="middle">10${sup(k)}</text>`}
+  const ys=y1-y0>6?2:1;
+  for(let k=y0;k<=y1;k+=ys){const y=T+(y1-k)/(y1-y0)*(H-T-B);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-8}" y="${y+4}" text-anchor="end">10${sup(k)}</text>`}
+  g+=`<text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle">q (1/Å)</text><text transform="translate(14 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle">I (a.u.)</text>`;
+  const lines=series.map(x=>`<path fill="none" stroke="${x.col}" stroke-width="${x.w||2}" d="${x.pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('')}"/>`).join('');
+  const lab=W<520?'':series.map(x=>{const p=x.pts[x.pts.length-1];return `<text x="${X(p[0])+6}" y="${Y(p[1])+4}" style="fill:${x.col}">${esc(x.name)}</text>`}).join('');
+  s.innerHTML=g+lines+lab;
+ };
+ if(s._ro)s._ro.disconnect();s._ro=new ResizeObserver(draw);s._ro.observe(s);draw();
+}
+const sup=k=>String(k).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)]||(c==='-'?'⁻':c)).join('');
+
+/* ---------- search ---------- */
+const F={technique:'SAXS',temp:new Set(['cast','110','150','250']),wt:new Set(['10'])};
+function renderFacets(){
+ const opt=(key,vals,lbl)=>`<div class="facet"><b>${lbl}</b>${vals.map(([v,t])=>`<button class="tog" data-f="${key}" data-v="${v}" aria-pressed="${key==='technique'?F.technique===v:F[key].has(v)}">${t}</button>`).join('')}</div>`;
+ $('#facets').innerHTML=opt('technique',[['SAXS','SAXS'],['USAXS','USAXS']],'data.technique')+opt('temp',[['cast','as cast'],['110','110 °C'],['150','150 °C'],['250','250 °C']],'data.press_temperature')+opt('wt',[['0','0 %'],['1','1 %'],['5','5 %'],['10','10 %'],['15','15 %']],'data.cp_weight_percent');
+}
+$('#facets').addEventListener('click',ev=>{const b=ev.target.closest('.tog');if(!b)return;const{f,v}=b.dataset;if(f==='technique')F.technique=v;else{F[f].has(v)?F[f].delete(v):F[f].add(v)}renderFacets();runSearch()});
+function runSearch(){
+ const hits=E.filter(e=>e.group==='measurement'&&e.data.technique===F.technique).map(m=>{const s=byId[m.data.samples[0].reference.ref];return{m,s}}).filter(({s})=>F.temp.has(tempOf(s))&&F.wt.has(String(Math.round(s.data.cp_weight_percent))));
+ hits.sort((a,b)=>(a.s.data.press_temperature?.v??0)-(b.s.data.press_temperature?.v??0)||a.s.data.cp_weight_percent-b.s.data.cp_weight_percent);
+ const multiWt=new Set(hits.map(h=>h.s.data.cp_weight_percent)).size>1;
+ plot($('#ov svg'),hits.map(({m,s})=>({pts:m.curve,col:TCOL[tempOf(s)],name:(tempOf(s)==='cast'?'as cast':tempOf(s)+' °C')+(multiWt?` · ${s.data.cp_weight_percent}%`:''),w:2})));
+ $('#ovnote').textContent=`${hits.length} curve${hits.length===1?'':'s'} matching ${F.technique}. Colour shows press temperature; data plotted from the arrays NOMAD parsed.`;
+ $('#hits').innerHTML=`<thead><tr><th>Sample</th><th>Lab ID</th><th class="num">wt %</th><th class="num">Press °C</th><th>Measurement</th></tr></thead><tbody>${hits.map(({m,s})=>`<tr><td data-l="Sample">${esc(s.name)}</td><td data-l="Lab ID">${fmt({ref:s.id})}</td><td data-l="wt %" class="num">${esc(s.data.cp_weight_percent)}</td><td data-l="Press °C" class="num">${esc(tempOf(s))}</td><td data-l="Measurement">${fmt({ref:m.id})}</td></tr>`).join('')||'<tr><td colspan="5">No entries match. Widen a filter.</td></tr>'}</tbody>`;
+}
+
+function boot(data){
+ E=data.entries;byId=Object.fromEntries(E.map(e=>[e.id,e]));
+ const c=g=>E.filter(e=>e.group===g).length,ok=E.filter(e=>e.status==='ok').length;
+ $('#figs').innerHTML=[[c('sample'),'samples (16 films + 1 control)'],[c('run'),'synthesis runs'],[c('measurement'),'scattering curves'],[`${ok}/${E.length}`,'entries processed, 0 errors','ok']].map(([n,t,k])=>`<div class="${k||''}"><b>${esc(n)}</b><span>${esc(t)}</span></div>`).join('');
+ $('#feat tbody').innerHTML=FEATURES.map(f=>`<tr><td data-l="Feature">${f[0]}</td><td data-l="How">${f[1]}</td><td data-l="Status">${f[2]}</td></tr>`).join('');
+ $('#find').innerHTML=FIND.map(f=>`<li>${f}</li>`).join('');
+ COLT=buildGraph();new ResizeObserver(drawMap).observe($('#map'));
+ renderFacets();runSearch();
+ select(E.find(e=>e.lab_id==='PRG-P3HT-0009').id,false);
+}
+$('#card').innerHTML='<p class="note">Loading the processed archives…</p>';
+fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(boot).catch(err=>{$('#card').innerHTML=`<p>Could not load data.json (${esc(err.message)}).</p>`});
+}
+</script>
+</body>
+</html>
