@@ -51,12 +51,12 @@ Each practice below lists what to do, why it matters, and how the tools make it 
 | 1b | **Name every source material and record where it came from**: `PRG_SUB_<substance>_<supplier>-<product>_<lot>` (e.g. `PRG_SUB_RRa-P3HT_RiekeMetals-4007`), plus supplier, product, lot, date received, storage and certificates. For materials made in the lab, link the run that made them. | A sample is only as well defined as its ingredients. Different lots of the same polymer can differ in molecular weight, dispersity or purity. Recording the exact source lets you, and others, explain differences between batches and reproduce your work. | Substance entries link to every sample made from them; PubChem fills chemical identifiers automatically. |
 | 2 | **Plan in a design table**: one row per sample, one column per variable, units in the column name, blank when a value does not apply or is unknown. | The design table becomes the samples in NOMAD automatically. Units in headers make numbers unambiguous. Blanks (never 0 or "n/a") keep searches and statistics honest: a "0 °C" would show up in every temperature plot. | A per-project template; NOMAD creates one sample entry per row. |
 | 3 | **Record the process as it happens**: protocol and version, operator, date, each step, and any deviation. | Recipes are what make results reproducible and comparable. Small deviations often explain surprising results months later. | Robots log steps automatically; forms timestamp manual steps; protocol templates pre-fill defaults. |
-| 4 | **Record what you actually weighed and dispensed**, not only target fractions. | Real amounts allow error propagation and let NOMAD compute compositions and elements, which then become searchable. | Template columns for masses and volumes. |
+| 4 | **Record what you actually weighed and dispensed**, not only target fractions, and say whether a number is planned or measured. Prepared stock solutions are samples too, made from registered substances. | Real amounts allow error propagation and let NOMAD compute compositions and elements, which then become searchable. A planned volume and a dispensed volume are different facts. | Each ingredient of a sample records its mass or volume and where that number came from; robots log volumes. |
 | 5 | **Make each processing stage its own sample, derived from the previous one** (e.g. cast film → pressed film). | Provenance becomes a clear chain that NOMAD can draw and that analyses can follow ("all films derived from this stock"). | `derived_from` links, filled by templates or scripts. |
 | 6 | **Put the lab ID into the instrument** (sample-name field, header or file name). | The ID in the file is what lets the data link itself to the right sample, with no manual matching. | Instrument parsers read it and attach the file to the sample. |
-| 7 | **Keep instrument files as produced, and add the community standard format.** For reduced SAXS/SANS this is **NeXus NXcanSAS**. | Raw files preserve everything. Standard formats can be opened by any tool (NOMAD, SasView, DAWN, Mantid) and by anyone, now and in ten years. | Converters (e.g. `tools/dat_to_nxcansas.py`) run automatically. |
+| 7 | **Keep instrument files as produced, and add the community standard format.** For reduced SAXS/SANS this is **NeXus NXcanSAS**. | Raw files preserve everything. Standard formats can be opened by any tool (NOMAD, SasView, DAWN, Mantid) and by anyone, now and in ten years. | Converters ([`tools/prg_eln/nxcansas.py`](../tools/prg_eln/nxcansas.py)) run automatically. |
 | 8 | **Link everything**: sample → substances, run → samples, measurement → sample, campaign → all of them. | Links turn files into a database: you can ask "what made this curve?" and "what was measured on this sample?" | The build tools write the links; NOMAD draws the workflow graph. |
-| 9 | **Use the group's shared schema** (data model) and its project extensions. | When everyone uses the same entry types and fields, data from all projects are searchable and comparable together. | The schema package in this repository. |
+| 9 | **Use the group's shared schema** (data model) and add only your project's design variables. | When everyone uses the same entry types and fields, data from all projects are searchable and comparable together. | One core schema and toolkit for all projects; [NEW_PROJECT.md](NEW_PROJECT.md) shows how a project plugs in. |
 | 10 | **Upload as you go**: after each run, measurement session or beamtime. | Data are organized while you still remember the details, and coauthors see results immediately. | One command (section 4). |
 | 11 | **Share early, publish with the paper.** | Collaborators work from the same records. Published data with a DOI earn citations and replace "available on request". | NOMAD sharing, datasets and DOIs. |
 | 12 | **Write down open questions and conflicts** instead of silently choosing one value. | Transparency is part of data quality; a documented uncertainty is useful information. | Issue notes and step deviations in the ELN. |
@@ -99,7 +99,8 @@ Open any film, for example `PRG_P3HT_RRa-01wt-150C_20230816` (1 wt % RRa-P3HT, p
 
 ```
 my-project/
-├── schema/prg_eln.archive.yaml          ← the group's data model
+├── schema/prg_eln.archive.yaml          ← the group's data model (shared core)
+├── schema/prg_<project>.archive.yaml    ← your project's design variables
 ├── inventory/substances/PRG_SUB_… ← source materials with provenance
 ├── inventory/instruments/ …             ← instruments used
 ├── protocols/ …                         ← versioned procedures
@@ -111,7 +112,7 @@ my-project/
 └── campaign/ …                          ← the study, its graph and DOI
 ```
 
-You rarely write these files by hand: templates, robot logs and scripts generate them (see [`tools/build_upload.py`](../examples/p3ht-sis-preview/tools/build_upload.py) for the example).
+You rarely write these files by hand: templates, robot logs and scripts generate them with the group toolkit ([`tools/prg_eln/`](../tools/prg_eln/)). Two complete examples: a manual project ([P3HT](../examples/p3ht-sis-preview/tools/build_upload.py)) and a robotic one ([SILICA](../examples/silica-solgel/tools/build_upload.py)). To set up your own project, follow [NEW_PROJECT.md](NEW_PROJECT.md).
 
 ### 4.3 Uploading
 
@@ -332,7 +333,7 @@ for d in r["data"]:
 | **App** | A NOMAD search page specialized for a kind of data (e.g. Solar Cells, NeXus, ELN). |
 | **Upload / project** | A container of files and entries; private until published. |
 | **Entry** | One record (sample, run, measurement…) created from a file in an upload. |
-| **Schema** | The definition of entry types and fields; ours is in `schema/prg_eln.archive.yaml`. |
+| **Schema** | The definition of entry types and fields; the group's core is `schema/prg_eln.archive.yaml`, and each project adds a small `prg_<project>.archive.yaml`. |
 | **Lab ID / alias** | The permanent ID of a sample (`PRG_P3HT_RRa-01wt-150C_20230816`) / any other name for it. |
 | **Reference** | A link from one entry to another (measurement → sample). |
 | **Workflow graph** | NOMAD's drawing of inputs → steps → outputs for a run or a whole study. |

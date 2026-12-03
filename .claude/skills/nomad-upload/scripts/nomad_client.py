@@ -21,6 +21,7 @@ Credentials are never printed. Uploads are never published by this script.
 import argparse
 import io
 import json
+import re
 import os
 import sys
 import time
@@ -121,7 +122,16 @@ def multipart(field, filename, payload):
 
 
 # ---------------------------------------------------------------- helpers
+# Copies made by file-sync services (iCloud, Dropbox, OneDrive) when a folder is rewritten quickly:
+# 'name 2.dat', 'name (1).dat', 'name (conflicted copy).dat'. They would become extra entries.
+SYNC_COPY = re.compile(r'( \d+| \(\d+\)|conflicted copy)(\.[^/]*)?$')
+
+
 def zip_dir(src: Path) -> bytes:
+    copies = [p for p in src.rglob('*') if p.is_file() and SYNC_COPY.search(p.name)]
+    if copies:
+        sys.exit(f'refusing to upload: {len(copies)} file-sync duplicate(s) such as {copies[0].relative_to(src)}. '
+                 'Rebuild the folder (the PRG builder removes them) or delete them, then retry.')
     buf = io.BytesIO()
     n = 0
     with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as z:

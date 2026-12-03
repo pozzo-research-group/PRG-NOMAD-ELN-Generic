@@ -1,0 +1,18 @@
+# Registered project codes: the <PROJECT> part of PRG lab IDs (tools/prg_eln/ids.py checks it).
+#
+# Rules for a code: 2-8 capital letters or digits, no separators; never reused or renamed once
+# entries exist. Register a new project here (one pull request) before minting its first IDs.
+# `schema` is the project's extension schema file, if it has one; projects without typed
+# fields use the core sections directly.
+
+P3HT:
+  title: Conjugated polymer / elastomer blend films (RRa-P3HT in PS-PI-PS)
+  lead: S. C. Scheiwiller
+  papers: [10.1039/d4sm00495g]
+  schema: examples/p3ht-sis-preview/schema/prg_p3ht.archive.yaml
+
+SILICA:
+  title: Automated sol-gel synthesis of mesoporous silica with integrated SAXS
+  lead: B. Pelkie
+  papers: [10.1039/d5dd00274e]
+  schema: examples/silica-solgel/schema/prg_silica.archive.yaml

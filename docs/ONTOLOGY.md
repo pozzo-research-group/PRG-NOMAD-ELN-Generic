@@ -1,8 +1,10 @@
-# PRG Generic Synthesis-Workflow Ontology (draft v0.4)
+# PRG Generic Synthesis-Workflow Ontology (draft v0.5)
 
 > **Status:** draft for discussion. Small enough to iterate on, and general enough to describe every paper in [`Background Docs/`](../Background%20Docs/README.md).
 > **Companion documents:** [PLAN.md](PLAN.md) · [DATA_RULES.md](DATA_RULES.md).
-> **Reference implementation:** [`examples/p3ht-sis-preview/schema/prg_eln.archive.yaml`](../examples/p3ht-sis-preview/schema/prg_eln.archive.yaml) (NOMAD 2.0.1; §6 lists what this version adds).
+> **Reference implementation:** the shared core schema [`schema/prg_eln.archive.yaml`](../schema/prg_eln.archive.yaml) with one small extension per project ([P3HT](../examples/p3ht-sis-preview/schema/prg_p3ht.archive.yaml), [SILICA](../examples/silica-solgel/schema/prg_silica.archive.yaml)); NOMAD 2.0.1, §6.
+>
+> **What changed in v0.5:** the model is now implemented once for all projects and exercised by a manual and a robotic campaign. Issue, value provenance and Component amounts are implemented (§6.9); IDs cover every entry type (design choice 6).
 >
 > **What changed in v0.3–v0.4:**
 > - **One standard.** Translated data use the same classes and validation as new data; there is no legacy status (§1).
@@ -20,7 +22,8 @@
 5. **Everything made in the lab is a Sample.** Stocks, intermediates, final materials, aliquots and controls are distinguished by `kind` and linked by `derived_from`.
 6. **The system mints identity.** Every entry has an immutable lab ID, and labels, old numbers, robot UUIDs, plate + well and file stems are **aliases**.
    - **Samples:** `PRG_<PROJECT>_<descriptor>_<YYYYMMDD>`, e.g. `PRG_P3HT_RRa-01wt-150C_20230816`. The date is when the sample was made. For translated records without one, the earliest documented date is used and noted.
-   - **Substances:** `PRG_SUB_<substance>_<supplier>-<product>_<lot>`, e.g. `PRG_SUB_RRa-P3HT_RiekeMetals-4007`, omitting unknown parts. Provenance fields: source type (purchased, synthesized in-house, gift), supplier product name, lot, date received, received by, storage location, certificates, the synthesis run for in-house materials, and a provenance note.
+   - **Substances:** `PRG_SUB_<substance>_<supplier>-<product>_<lot>`, e.g. `PRG_SUB_RRa-P3HT_RiekeMetals-4007`, omitting unknown parts. Provenance fields: source type (purchased, synthesized in-house, gift, made on site), supplier product name, lot, grade, date received, received by, storage location, certificates, the synthesis run for in-house materials, and a provenance note.
+   - **Other entries:** runs `PRG_<PROJECT>_RUN_<descriptor>_<YYYYMMDD>`, measurements `PRG_<PROJECT>_<TECHNIQUE>_<descriptor>_<YYYYMMDD>`, sample sets `PRG_<PROJECT>_SET_<descriptor>`, campaigns `PRG_<PROJECT>_CAMP_<descriptor>`; group-wide instruments `PRG_INS_<descriptor>` and protocols `PRG_PROT_<descriptor>_v<version>` (full table: [DATA_RULES.md](DATA_RULES.md)). Project codes are registered in [`schema/projects.yaml`](../schema/projects.yaml).
 7. **One standard for all data.** New records and records translated from existing data use the same classes, fields and validation. Translation fills what it can; what it cannot stays blank, and conflicts are recorded as issues. Nothing is guessed.
 8. **Values carry provenance.** Each parameter records whether it was entered, parsed, robot-logged, a protocol default, or translated from existing records.
 9. **Simulations use NOMAD's own model.** The PRG schema covers laboratory work. Occasional simulation results are documented with NOMAD's computational data model and linked to the related lab entries.
@@ -206,11 +209,16 @@ External alignment (later): PROV-O, CHMO, ChEBI/PubChem, NeXus/NXcanSAS, QUDT.
    - `Process` fills only outputs, so the inputs of a synthesis run go in the entry's `workflow2.inputs`.
    - Measurement outputs come from `results`.
    - The campaign is an `Entity` with a hand-written `workflow2`, in which every task lists its inputs and outputs. This is because NOMAD's `Experiment` normalizer replaces the tasks with bare references, and the graph then shows unconnected boxes (seen on central NOMAD).
-9. **Additions since the preview schema** (not yet implemented):
-   - Issue subsection
-   - the `translated from existing records` value source
-   - a description note for unknown dates
-   - a reference field on Campaign for related simulation entries
+9. **Core and project schemas (since v0.5).** One core file holds every generic section; each project adds a small file whose sections extend core ones across files: `base_sections: ['../upload/raw/schema/prg_eln.archive.yaml#PRGSample']`. Both files go into every upload. Generic pieces added to the core while translating the second project:
+   - `PRGIssue` (kind, description, affects, status, resolution) on substances, samples, runs, measurements and campaigns;
+   - `PRGComponent`: a `SystemComponent` with volume, volume fraction, mass concentration and `amount_source` (planned, dispensed, weighed, measured volume, derived, translated);
+   - `translated from existing records` as a value source; `made on site` as a substance source;
+   - measurements: aliases, background (name and file), data reduction, sample environment;
+   - runs: `code_version` and `run_files`; sample sets: `design_files`; instruments: facility and time zone; campaigns: project code and `related_data` (DOIs/URLs of datasets, code and related simulations).
+10. **Upload folders.**
+    - One folder per measurement when NOMAD parses its files (NXcanSAS): NOMAD warns "many aux files in its directory" when dozens of parsed files share a folder.
+    - Build uploads outside synced folders, or sync into them in place: deleting and recreating a folder in iCloud Drive or Dropbox makes "name 2.ext" copies, which become extra entries. The toolkit's builder and the upload client handle both.
+11. **Offline validation limits.** Two things only a server does: resolving a reference whose target itself references other entries (e.g. sample → stock → substance) and creating entries from a design table. The validator reports these as offline-only.
 
 ---
 
@@ -226,7 +234,7 @@ External alignment (later): PROV-O, CHMO, ChEBI/PubChem, NeXus/NXcanSAS, QUDT.
 | **Scheiwiller 2024, P3HT/SIS** (in the preview) | manual | 17-film series | dissolve, cast, dry, press ×3, cut/stack, cool | SAXS, USAXS (preview); SANS, TGA, DSC (not yet) | SasView/bumps | — |
 | Hilburg 2025, TR-SANS LNPs | manual | LNP formulations (H/D) | formulate, mix in situ | SAXS, SANS, TR-SANS, DLS | kinetic fits | — |
 | Vaddi 2025, gold phase mapping | robotic | iterative plates | dispense, wait | UV-Vis, TEM | neural processes, BoTorch | — |
-| Pelkie 2025, sol–gel silica | robotic (Jubilee + AFL) | vial/capillary series | dispense, mix, age, load | SAXS, USAXS, DLS, TEM | SasView, SHAP | — |
+| **Pelkie 2025, sol–gel silica** (translated) | robotic/hybrid (Jubilee + AFL) | 68 vials, cartridges, well plate | prepare stocks, dispense, mix, age, load | SAXS, USAXS (translated); DLS, TEM (not yet) | SasView, SHAP | — |
 | Chiang 2025, DNA bonds | hybrid | derivation chain | coat, functionalize, add bridge DNA, wait | SAXS, DLS, SEM-STEM | — | HOOMD-blue, MC-DFM |
 | Benstead 2026, membrane diffusion | hybrid | H-cells → aliquot plates | irradiate, load, aliquot every Δt, dilute | plate-reader UV-Vis, SAXS | diffusion fits | — |
 
@@ -238,10 +246,12 @@ External alignment (later): PROV-O, CHMO, ChEBI/PubChem, NeXus/NXcanSAS, QUDT.
 - measurement-choice decisions
 - isotopic contrast
 
-**Shown in the preview:**
-- supplier characterization attached to Substances
-- multi-step manual processing
-- identity reconciliation during translation
+**Shown in the translations:**
+- supplier characterization attached to Substances (P3HT/SIS)
+- multi-step manual processing with intermediates (P3HT/SIS)
+- identity reconciliation during translation (both)
+- stocks as samples made by a preparation run, robotic hybrid runs, lot-level substances, planned amounts (silica)
+- lab and facility instruments in one campaign; header-linked vs table-linked files (silica)
 
 ---
 

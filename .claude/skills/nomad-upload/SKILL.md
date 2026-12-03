@@ -5,7 +5,7 @@ description: Validate and upload a PRG ELN data folder (NOMAD .archive.yaml entr
 
 # nomad-upload
 
-Uploads a folder that follows the PRG ELN layout (see `examples/p3ht-sis-preview/upload/`) to NOMAD as a **new, unpublished upload** ("project" in the NOMAD GUI) owned by the user, and reports how every entry processed.
+Uploads a folder that follows the PRG ELN layout to NOMAD as a **new, unpublished upload** ("project" in the NOMAD GUI) owned by the user, and reports how every entry processed. Works for any project: the folder holds the shared core schema plus the project's schema (see `examples/p3ht-sis-preview/upload/` and `examples/silica-solgel/upload/`, both written by the toolkit in `tools/prg_eln/`; how to add a project: `docs/NEW_PROJECT.md`).
 
 ## Resuming work
 
@@ -35,9 +35,12 @@ Run commands from the repository root. The client uses only the Python standard 
 
 3. **Validate locally first (recommended)** when `nomad-lab` is available. This catches schema and reference errors before anything is sent:
    ```bash
-   python examples/p3ht-sis-preview/tools/validate_upload.py <upload-dir> <tmp-out-dir>
+   python tools/validate_upload.py <upload-dir> <tmp-out-dir>
    ```
-   The folder must contain its schema (e.g. `schema/prg_eln.archive.yaml`), because entries reference it as `../upload/raw/schema/prg_eln.archive.yaml#Section`.
+   - **Lint** must report 0 problems: lab IDs follow the conventions, every reference points to a file in the folder, no `raw/` folder, no file-sync duplicates (`name 2.ext`).
+   - **Processing** must report 0 errors. "Offline-only" errors (a reference two levels deep, entry creation from a design table) are resolved on the server and do not block.
+   - **Other files claimed by a parser** become extra entries on the server; expect none unless intended.
+   - The folder must contain its schema files (`schema/prg_eln.archive.yaml` and the project's `schema/prg_<project>.archive.yaml`), because entries reference them as `../upload/raw/schema/<file>#Section`.
    If `nomad-lab` is not installed, set it up as described in `docs/STATUS.md` → Environment: a virtualenv with `nomad-lab`, plus `libmagic`. Run it with `DYLD_FALLBACK_LIBRARY_PATH` pointing at libmagic if it comes from conda. If validation is not possible, say so and rely on the server's processing report.
 
 4. **Upload and wait for processing**
@@ -45,7 +48,7 @@ Run commands from the repository root. The client uses only the Python standard 
    python3 .claude/skills/nomad-upload/scripts/nomad_client.py upload <upload-dir> \
        --name "<descriptive name, e.g. PRG ELN test – P3HT/SIS (date)>" --report <report.json>
    ```
-   Keep the report file out of git (for example in `/tmp` or a git-ignored folder).
+   Keep the report file out of git (for example in `/tmp` or the git-ignored `nomad_reports/`). Large uploads (hundreds of entries) take more than 10 minutes to process; run the command in the background and wait for it to finish. The client refuses folders that contain file-sync duplicates.
 
 5. **Report to the user:**
    - upload ID and GUI link
@@ -53,7 +56,7 @@ Run commands from the repository root. The client uses only the Python standard 
    - every entry with errors or warnings, with the message
    - anything that differs from local validation
 
-   Expected for the preview upload: 51 entries processed with the `parsers/archive` parser, plus one entry per `.dat` file only if a parser matches them (otherwise they stay plain raw files).
+   Expected: one entry per `.archive.yaml` file (including the schema files) plus one per `.nxs` file; nothing else unless local validation listed it. P3HT: 85 entries; SILICA: 359.
 
 6. **Follow-ups**
    ```bash
@@ -85,5 +88,9 @@ A personal access token needs the scopes `uploads:read`, `uploads:write`, `entri
 - To update many files in an existing upload, send them together as one zip (`PUT /uploads/<id>/raw/` with a zip). NOMAD unpacks and reprocesses once; single-file updates sent back-to-back fail with "The upload is currently blocked by another process".
 - Workflows can nest: a task with `m_def: nomad.datamodel.metainfo.workflow.Workflow` and its own `tasks` is shown as a group (used to split the campaign by condition).
 - Central NOMAD sometimes drops connections on archive reads; the client retries GET requests automatically. `POST /uploads` must send `Accept: application/json`, or the reply is plain text.
+- **File-sync duplicates.** In a folder synced by iCloud Drive (the repository is in `~/Documents`), Dropbox or OneDrive, deleting and recreating files quickly makes copies named `name 2.ext`; uploaded, each `.nxs` copy became an extra entry (silica v0.1). The toolkit builds in a staging folder and syncs in place; the validator and client refuse such copies.
+- **Many parsed files in one folder** trigger the warning "This entry has many aux files in its directory". Put each measurement's files in their own folder.
+- **Cross-file schemas work**: a project section can extend a core section with `base_sections: ['../upload/raw/schema/prg_eln.archive.yaml#PRGSample']`.
+- Local validation prints Python `SyntaxWarning: … is not derived from its definition` because all entries share one process; they are harmless (the same entries process cleanly on the server).
 - Design-table entries (`TableData`, `multiple_new_entries`) create new entries during processing. Expect more entries than files, named `<label>_<n>.<Section>.archive.yaml`.
 - Tabular-parser quirks: store values in template units, and use `str` rather than `Enum` for table-filled fields (see `docs/ONTOLOGY.md` §6).

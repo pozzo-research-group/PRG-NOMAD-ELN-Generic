@@ -1,8 +1,13 @@
-# PRG Generic ELN for NOMAD Oasis: Plan (draft v0.4)
+# PRG Generic ELN for NOMAD Oasis: Plan (draft v0.5)
 
 > **Status:** draft for discussion and iteration.
 > **Companion documents:** [ONTOLOGY.md](ONTOLOGY.md) (data model) · [DATA_RULES.md](DATA_RULES.md) (the group's data standard).
-> **Evidence base:** the 11 recent group papers in [`Background Docs/`](../Background%20Docs/README.md), and the working NOMAD preview in [`examples/p3ht-sis-preview/`](../examples/p3ht-sis-preview/README.md).
+> **Evidence base:** the 11 recent group papers in [`Background Docs/`](../Background%20Docs/README.md), and two campaigns translated and processed on NOMAD: a manual one ([`examples/p3ht-sis-preview/`](../examples/p3ht-sis-preview/README.md)) and a robotic one ([`examples/silica-solgel/`](../examples/silica-solgel/README.md)).
+>
+> **What changed in v0.5:**
+> - **Made generic across projects** (§3.3). One shared core schema and Python toolkit for every project ([`schema/`](../schema/), [`tools/prg_eln/`](../tools/prg_eln/)); each project adds only a small schema extension and a translator or client. Adding a project: [NEW_PROJECT.md](NEW_PROJECT.md).
+> - **IDs for every entry type** (D1), and a registry of project codes ([`schema/projects.yaml`](../schema/projects.yaml)).
+> - **Issues and value provenance implemented** (ontology v0.4): open questions in the records are stored as issues on the entry, and amounts say whether they were planned, dispensed, weighed or translated.
 >
 > **What changed in v0.3–v0.4:**
 > - **One standard for all data.** The two-track approach of v0.2 is dropped. Existing data are translated into the same standard as new data, as far as possible (§2).
@@ -29,7 +34,7 @@ Out of scope for now: replacing instrument software or data-reduction pipelines,
 There is a single, preferred way to record data: the model in [ONTOLOGY.md](ONTOLOGY.md) and the rules in [DATA_RULES.md](DATA_RULES.md).
 
 - **New work** is recorded to this standard as it happens, using templates, the Python client and instrument parsers, so most of the standard is met without extra typing.
-- **Existing work** is **translated** into the same standard by converter scripts (pattern: [`tools/build_upload.py`](../examples/p3ht-sis-preview/tools/build_upload.py)). Translated entries use the same classes, fields, IDs and validation as new ones. Nothing is kept in a separate "legacy" format.
+- **Existing work** is **translated** into the same standard by converter scripts built on the shared toolkit (examples: [P3HT](../examples/p3ht-sis-preview/tools/build_upload.py), [SILICA](../examples/silica-solgel/tools/build_upload.py)). Translated entries use the same classes, fields, IDs and validation as new ones. Nothing is kept in a separate "legacy" format.
 
 **When something cannot be recovered**, the translation does not guess:
 
@@ -92,6 +97,22 @@ The preview ([`examples/p3ht-sis-preview/`](../examples/p3ht-sis-preview/README.
 - search apps
 
 **Dates.** NOMAD stamps entry-creation time when no date is given. Translated entries say in their description that the original date is unknown, so the stamp is not mistaken for the synthesis date.
+
+### 3.3 From the second translation: robotic sol–gel silica (generality)
+
+The automated silica campaign (Pelkie 2025) was translated with the same rules, core schema and toolkit as the manual P3HT/SIS films: 359 entries, from 6 substances (with lots) and 3 stock solutions to 68 robot-made samples, 68 synchrotron USAXS and 67 laboratory SAXS curves. Only two things had to be project-specific: six searchable design variables (a 70-line schema file) and the translator that knows where the records are. What the second project changed in the generic parts:
+
+| Found with the silica data | Generic change |
+|---|---|
+| The same Xeuss, hot plate and supplier materials appear in both projects | Group-wide IDs for instruments, substances and protocols (`PRG_INS_…`, `PRG_SUB_…`, `PRG_PROT_…`); project-scoped IDs for runs, measurements, sets and campaigns (D1) |
+| Robots dispense volumes; the robot table holds planned volumes, the (unarchived) log the dispensed ones | Components record volumes and say where an amount comes from: planned, dispensed, weighed, translated |
+| Stocks (TEOS in ethanol, CTAB and F127 solutions) are made before the robot run | Stock = sample of `kind: stock` made by its own preparation run (D3, now exercised) |
+| The robot notebook asks a person to re-home the robot and swap warm CTAB stock | `hybrid` mode is real and common |
+| Paper and run-time record disagree (ammonia supplier) | The run-time record wins for the ID; the conflict becomes an issue |
+| Lab SAXS headers carried the robot UUID; the beamline files only a cartridge well | R2 works where the lab ID reaches the instrument; facility data need the mapping captured at the beamline (Q11) |
+| Instrument clocks in Seattle and Chicago | Each instrument records its time zone; timestamps are converted when read |
+| Control-notebook, constants and design files explain the run | Runs and sample sets carry these files as produced (`run_files`, `design_files`) with the code version (R9) |
+| Custom fields are searchable only within one upload (schema entry ID in the field name) | Cross-project search needs one shared schema: the Python plugin moves up in priority (Phase 2) |
 
 ---
 
@@ -205,17 +226,16 @@ Each phase ends with a review before the next begins.
 - Review this plan, the ontology and the data rules with 3–4 group members spanning robotic, manual, beamline and computational work.
 
 ### Phase 1: Validate on an Oasis and translate three campaigns
-- **Done:** P3HT/SIS translation, 51 entries. They validated offline and processed 51/51 on central NOMAD, with search indexing, plots and workflow links confirmed. Campaign steps now use processed-archive references.
-- Next: update the preview to ontology v0.4 (issues, translated-value provenance, notes on unknown dates).
-- Still to confirm in the interface: forms, the campaign workflow graph and the design-table route.
-- Translate two more campaigns:
-  - CdSe (Politi 2023): hybrid; 625-sample library.
-  - Silver nanoplates (Chiang 2024): autonomous iterations and decisions.
+- **Done:** P3HT/SIS translation (manual), now 85 entries with NXcanSAS curves and a campaign workflow split by condition; processed on central NOMAD.
+- **Done:** sol–gel silica translation (robotic, lab + synchrotron), 359 entries, on the shared core schema and toolkit (§3.3).
+- **Done:** ontology v0.4 in the schema: issues, translated-value provenance, amounts with their source.
+- Still to confirm in the interface: forms, the campaign workflow graphs and the design-table route.
+- Translate one more campaign with iterations and decisions: silver nanoplates (Chiang 2024) or CdSe (Politi 2023, hybrid, 625-sample library).
 - Report the two tabular-parser issues to FAIRmat.
 - Exit: each campaign's figures can be traced from data back to samples and protocol inside NOMAD.
 
 ### Phase 2: Tools and pilot
-- Python plugin v0: ID minting, validation, Xeuss parser (header ID → sample link).
+- Python plugin v0, starting from [`tools/prg_eln/`](../tools/prg_eln/) and [`schema/prg_eln.archive.yaml`](../schema/prg_eln.archive.yaml): one installed schema for all projects (cross-project search), ID minting, validation, Xeuss parser (header ID → sample link).
 - Design-table templates for the pilot projects; label printing.
 - Python client with an OT-2 integration example.
 - Pilot with one active project (robotic + manual users) from its adoption point; measure burden.
@@ -248,7 +268,7 @@ Each phase ends with a review before the next begins.
 
 | # | Topic | Decision |
 |---|---|---|
-| D1 | ID scheme | Samples: `PRG_<PROJECT>_<descriptor>_<YYYYMMDD>`, e.g. `PRG_P3HT_RRa-01wt-150C_20230816`; the date is the day the sample was made; a `-2` suffix only if needed for uniqueness. Substances: `PRG_SUB_<substance>_<supplier>-<product>_<lot>`, e.g. `PRG_SUB_RRa-P3HT_RiekeMetals-4007`, with unknown parts omitted. Issued by the system. Robot UUIDs, old numbers, labels, wells and file stems are aliases. |
+| D1 | ID scheme | Samples: `PRG_<PROJECT>_<descriptor>_<YYYYMMDD>`, e.g. `PRG_P3HT_RRa-01wt-150C_20230816`; the date is the day the sample was made; a `-2` suffix only if needed for uniqueness. Substances: `PRG_SUB_<substance>_<supplier>-<product>_<lot>`, e.g. `PRG_SUB_TEOS_Aldrich_WXBC2231V`, with unknown parts omitted. The same pattern covers every entry type (runs, measurements, sets, campaigns per project; instruments and protocols group-wide), listed in [DATA_RULES.md](DATA_RULES.md) R1. `<PROJECT>` is registered in [`schema/projects.yaml`](../schema/projects.yaml). Issued by the system. Robot UUIDs, old numbers, labels, wells and file stems are aliases. |
 | D2 | Granularity | Every well is a Sample (created automatically from the design table). |
 | D3 | Stock solutions | Samples with `kind: stock`. |
 | D4 | Storage | Instrument text exports and reduced data in the Oasis; detector images and multi-GB outputs on group storage with checksums. |

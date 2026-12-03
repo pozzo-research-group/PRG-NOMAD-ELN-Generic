@@ -2,20 +2,22 @@
 
 A working preview of the PRG generic ELN ([docs/PLAN.md](../../docs/PLAN.md), [docs/ONTOLOGY.md](../../docs/ONTOLOGY.md)) built for one real workflow: the RRa-P3HT / SIS heat-pressed film series from Scheiwiller, Mata & Pozzo, *Soft Matter* 2024 ([10.1039/d4sm00495g](https://doi.org/10.1039/d4sm00495g)). This workflow is manual synthesis followed by lab SAXS and USAXS.
 
-In the terms of the plan, this is a **translation** example: an existing, published campaign brought into the group's single data standard as far as the old records allow. Legacy identifiers are kept as aliases and nothing is invented. The problems it surfaced are the reasons for the rules in [docs/DATA_RULES.md](../../docs/DATA_RULES.md). Still to do to match ontology v0.4: issues for the rest-time conflict and the "Align" column, the `translated from existing records` value source, and a description note that synthesis dates are unknown.
+In the terms of the plan, this is a **translation** example: an existing, published campaign brought into the group's single data standard as far as the old records allow. Legacy identifiers are kept as aliases and nothing is invented; what the records leave open is stored as **issues** on the entries (rest-time conflict, undocumented "Align" column, unknown synthesis dates). The problems it surfaced are the reasons for the rules in [docs/DATA_RULES.md](../../docs/DATA_RULES.md).
 
-The data product is a **NOMAD upload**. Every entry was processed by NOMAD's own parser and normalizers (`nomad-lab` 2.0.1): **51/51 entries, 0 errors, 0 warnings** ([validation_summary.json](validation_summary.json)).
+It shares the core schema ([`schema/prg_eln.archive.yaml`](../../schema/prg_eln.archive.yaml)) and toolkit ([`tools/prg_eln/`](../../tools/prg_eln/)) with every other project; a robotic project built the same way is [examples/silica-solgel](../silica-solgel/README.md).
+
+The data product is a **NOMAD upload**. Every entry was processed by NOMAD's own parser and normalizers (`nomad-lab` 2.0.1): **85/85 entries, 0 errors, 0 warnings** ([validation_summary.json](validation_summary.json)).
 
 ## What is here
 
 | Path | What it is |
 |---|---|
-| [`schema/prg_eln.archive.yaml`](schema/prg_eln.archive.yaml) | Schema package. The generic core (`PRGSubstance`, `PRGSample`, `PRGSampleSet`, `PRGProtocol`, `PRGSynthesisRun` + `PRGProcessStep`, `PRGMeasurement`, `PRGCampaign`, `PRGInstrument`) plus a project extension (`P3HTFilmSample`, `ScatteringCurveMeasurement`, `P3HTFilmDesignTable`). |
+| [`schema/prg_p3ht.archive.yaml`](schema/prg_p3ht.archive.yaml) | Project schema: `P3HTFilmSample` (extends the core `PRGSample` with the design variables) and `P3HTFilmDesignTable`. Everything else comes from the shared core. |
 | [`schema/design_table_template.csv`](schema/design_table_template.csv) | Header row of the design-table template for this project. |
-| [`upload/`](upload/) | **The NOMAD upload**: 3 substances, 3 instruments, 1 protocol, 17 samples, 1 sample set, 4 synthesis runs, 20 SAXS/USAXS measurements (with the instrument `.dat` files), 1 campaign. Zip it and drop it into any Oasis. |
-| [`design-table-upload/`](design-table-upload/) | Alternative route: a design-table entry plus its CSV. On an Oasis, NOMAD's tabular parser creates the 17 sample entries itself. |
-| [`tools/build_upload.py`](tools/build_upload.py) | Prototype of the planned Python client. It normalizes the legacy ESI tables into the design template, mints lab IDs, keeps legacy IDs as aliases, links each instrument file to its sample from the file header, and writes all entries. |
-| [`tools/validate_upload.py`](tools/validate_upload.py) | Runs NOMAD parsing and normalization on every entry and saves the processed archives. |
+| [`upload/`](upload/) | **The NOMAD upload**: 3 substances, 3 instruments, 1 protocol, 17 samples + 13 intermediate cast films, 1 sample set, 4 synthesis runs, 20 SAXS/USAXS measurements with their `.dat` files and NXcanSAS curves, 1 campaign, 2 schema files. |
+| [`design-table-upload/`](design-table-upload/) | Alternative route: a design-table entry plus its CSV. On an Oasis, NOMAD's tabular parser creates the 17 sample entries itself (cannot be checked offline). |
+| [`tools/build_upload.py`](tools/build_upload.py) | Translator: normalizes the legacy ESI tables, mints lab IDs, keeps legacy IDs as aliases, links each instrument file to its sample from the file header, records issues, and writes all entries with the shared toolkit. |
+| [`../../tools/validate_upload.py`](../../tools/validate_upload.py) | Shared validator: lint (IDs, references, folder names), NOMAD processing of every entry, parser check for other files. |
 | [`tools/export_preview_data.py`](tools/export_preview_data.py), [`preview/`](preview/) | Builds the visual preview (`preview/index.html` + `data.json`) from the processed archives. |
 
 ## How the ontology maps onto this workflow
@@ -49,6 +51,17 @@ flowchart LR
 | Automatic `workflow2` | Runs → outputs, steps → tasks, measurements → inputs, campaign → 24 task references | verified; campaign graph fills on Oasis |
 | `results.eln` + search quantities | Names, lab IDs, methods, sections, and every custom quantity (`data.press_temperature`, …) | verified locally; search UI on Oasis |
 
+## v0.6: shared core and toolkit (2026-12-03)
+
+Rebuilt on the shared core schema and toolkit used by all projects (no change to what the entries say):
+
+- The schema is split into the shared core and this project's `prg_p3ht.archive.yaml`.
+- Every entry type has an ID: runs `PRG_P3HT_RUN_heat-press-150C_20230816`, measurements `PRG_P3HT_SAXS_RRa-01wt-150C_20230816`, set `PRG_P3HT_SET_RRa-P3HT-SIS-series`, campaign `PRG_P3HT_CAMP_RRa-P3HT-SIS-films`, instruments `PRG_INS_Xeuss-3.0`, protocol `PRG_PROT_heat-pressed-blend-film-radial_v1.0`.
+- Issues are recorded on entries; components say their amounts were translated from existing records.
+- Measurement times are converted from the Xeuss clock (Seattle) to UTC; v0.5 had treated them as UTC.
+
+Validated offline (85/85). Central NOMAD upload `rnmTjDs9QTyEGOgeOEffaQ`: **85/85 entries successful**, no warnings. v0.5 (`Wfmj0XRAQ_eL8I6g087mnw`) is superseded.
+
 ## Naming convention (since v0.5)
 
 - **Samples:** `PRG_<PROJECT>_<descriptor>_<YYYYMMDD>`, e.g. `PRG_P3HT_RRa-01wt-150C_20230816`. The legacy records hold no synthesis dates, so the ID date is the series' earliest documented date (first SAXS measurement, 2023-08-16), and each entry's description says so.
@@ -68,7 +81,7 @@ Uploaded with the `nomad-upload` skill (`.claude/skills/nomad-upload/`) as a pri
 
 After the v0.1 review, the campaign graph showed unconnected boxes and the scattering curves did not display well. v0.2 changes:
 
-- **Scattering data in the NeXus standard.** Each XSACT `.dat` is converted to **NXcanSAS** (`tools/dat_to_nxcansas.py`, written with h5py). NOMAD parses these files with its NeXus parser (pynxtools 0.16.0 on central NOMAD) as 20 additional entries and shows them in the H5Web viewer. Each ELN measurement keeps sample, instrument and settings, and its result (`ScatteringCurveResult`) links to the NXcanSAS entry. The `.dat` is kept as produced.
+- **Scattering data in the NeXus standard.** Each XSACT `.dat` is converted to **NXcanSAS** (now [`tools/prg_eln/nxcansas.py`](../../tools/prg_eln/nxcansas.py), written with h5py). NOMAD parses these files with its NeXus parser (pynxtools 0.16.0 on central NOMAD) as 20 additional entries and shows them in the H5Web viewer. Each ELN measurement keeps sample, instrument and settings, and its result (`ScatteringCurveResult`) links to the NXcanSAS entry. The `.dat` is kept as produced.
 - **Explicit workflow.** The campaign is now an `Entity` with a hand-written `workflow2`: substances → casting run → samples → measurements → curves, 24 tasks each with inputs and outputs. The casting run also lists its substances as inputs.
 - **Result:** central NOMAD upload `qWIwOmBfSISYGdNPSip_bw`, **71/71 entries successful** (51 archive + 20 NeXus), with all workflow links resolved. v0.1 (`7Rd1JOr0Qc2pfVoaq3GKzQ`) is kept for comparison.
 
@@ -99,16 +112,15 @@ Central NOMAD upload `UjJLxTTiTsircaeoB1T39Q` (deleted 2026-12-03, superseded by
 - **Composition from mass fractions** does not produce a film's elemental composition (NOMAD needs component masses). Recording weighed masses, or a small Python normalizer, would enable it.
 - **Unknown dates are left empty.** The ESI has no synthesis dates, so NOMAD stamps entry-creation time on runs and samples. Measurement times come from the instrument headers.
 - **Local vs Oasis paths.** `nomad parse` resolves `../upload/raw/` relative to each file's own folder, while an Oasis resolves it from the upload root. `validate_upload.py` pins the context to the upload root to match the Oasis.
-- **Not verified offline:** whether table-created entries with `m_def: PRG generic ELN (preview).P3HTFilmSample` resolve to the schema on an Oasis. Check this first when trying the design-table route.
+- **Not verified offline:** whether table-created entries resolve to the project schema on an Oasis. Check this first when trying the design-table route.
 
 ## Reproduce
 
 ```bash
-python -m venv nomadenv && nomadenv/bin/pip install nomad-lab        # tested with 2.0.1
-# libmagic is required (macOS: `brew install libmagic`, or conda-forge `libmagic` + DYLD_FALLBACK_LIBRARY_PATH)
+# environment: nomad-lab 2.0.1 + pynxtools 0.16.0 + libmagic (see docs/STATUS.md)
 ESI="../../Background Docs/2024_SoftMatter_Scheiwiller_P3HT-SIS-Elastomer-Blends"
 python tools/build_upload.py "$ESI/data/RSC-ESI-d4sm00495g1_RawData" "$ESI/supplementary/Scheiwiller2024_ESI_d4sm00495g2.pdf" upload
-nomadenv/bin/python tools/validate_upload.py upload /tmp/processed
+python ../../tools/validate_upload.py upload /tmp/processed
 python tools/export_preview_data.py upload /tmp/processed preview/data.json
 ```
 
@@ -120,4 +132,4 @@ python tools/export_preview_data.py upload /tmp/processed preview/data.json
    - normalizers that mint `PRG-…` lab IDs and compute composition from fractions;
    - a custom search app (dashboard) for samples and measurements.
 3. **Export reduced scattering data as NeXus NXcanSAS** (`pynxtools`) for interoperability.
-4. **Apply the same core to a robotic workflow** (e.g., CdSe on OT-2/Jubilee), with the client logging steps from the robot.
+4. **Apply the same core to a robotic workflow:** done for the sol–gel silica campaign ([examples/silica-solgel](../silica-solgel/README.md)); next, a client that logs steps from the robot while it runs.

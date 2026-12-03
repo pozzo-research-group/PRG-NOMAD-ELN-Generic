@@ -13,7 +13,7 @@ upload, processed, out = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
 
 GROUP = {
     'PRGSubstance': 'substance', 'PRGInstrument': 'instrument', 'PRGProtocol': 'protocol',
-    'PRGSampleSet': 'sampleset', 'P3HTFilmSample': 'sample', 'PRGSynthesisRun': 'run',
+    'PRGSampleSet': 'sampleset', 'P3HTFilmSample': 'sample', 'PRGSample': 'sample', 'PRGSynthesisRun': 'run',
     'ScatteringCurveMeasurement': 'measurement', 'PRGCampaign': 'campaign',
 }
 # display conversions for stored SI / schema units
@@ -65,7 +65,8 @@ def downsample(q, i, n=140):
 
 
 entries = []
-summary = {s['file']: s for s in json.loads((processed / '_validation_summary.json').read_text())}
+_summary = json.loads((processed / '_validation_summary.json').read_text())
+summary = {s['file']: s for s in (_summary['entries'] if isinstance(_summary, dict) else _summary)}
 for f in sorted(processed.glob('*.json')):
     if f.name.startswith('_') or '.nxs.' in f.name:
         continue
@@ -96,8 +97,8 @@ for f in sorted(processed.glob('*.json')):
         e['curve'] = downsample(data['q'], data['intensity'])
         e['n_points'] = len(data['q'])
     elif data.get('data_file', '').endswith('.dat'):  # v0.2+: curve lives in NXcanSAS; read the export
-        sys.path.insert(0, str(Path(__file__).resolve().parent))
-        from dat_to_nxcansas import read_xsact
+        sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'tools'))
+        from prg_eln.nxcansas import read_xsact
         _, _, q, i, _ = read_xsact(upload / data['data_file'])
         e['curve'] = downsample(list(q), list(i))
         e['n_points'] = len(q)
