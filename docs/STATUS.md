@@ -12,7 +12,7 @@
 | P3HT/SIS preview | `examples/p3ht-sis-preview/`: YAML schema, 51-entry upload, tools and preview page. Local validation passes 51/51 (nomad-lab 2.0.1). |
 | `nomad-upload` skill | `.claude/skills/nomad-upload/` (SKILL.md + `scripts/nomad_client.py`). Tested against central NOMAD: login, upload, processing report, single-file replacement. |
 | Central NOMAD test upload v0.4 (current) | **ID `UjJLxTTiTsircaeoB1T39Q`**, private and unpublished: [open](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/UjJLxTTiTsircaeoB1T39Q). 84/84 entries succeeded. The campaign workflow is split into sub-workflows: As cast / Pressed 110 / 150 / 250 °C ([campaign](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/UjJLxTTiTsircaeoB1T39Q/entry/id/wue4tMrLXYNXuVNdG5uH0xK8ocW8)). Waiting for the user's review. |
-| GitHub | PR [#1](https://github.com/LiloUW/PRG-NOMAD-ELN-Generic/pull/1) on branch `eln-plan-and-preview` (commit `ccddf8d`). **Not yet in the PR:** the skill, `.env.example`, `.gitignore` additions, this file, and today's fixes (campaign reference form, validator, client retries, docs). |
+| GitHub | PR [#1](https://github.com/LiloUW/PRG-NOMAD-ELN-Generic/pull/1) (plan, ontology, rules, first preview) was merged into `main` on 2026-12-03. Follow-up PR [#2](https://github.com/LiloUW/PRG-NOMAD-ELN-Generic/pull/2), on branch `eln-plan-and-preview`, has the upload skill, NXcanSAS data, connected workflows and this file. It is open and awaiting merge. |
 
 ## Next steps (in order)
 
@@ -28,7 +28,7 @@
    - the SAXS ELN record linking to it: [measurement](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/qWIwOmBfSISYGdNPSip_bw/entry/id/oT3Jox4YphXOibUIek2L_p1NH89Z).
 
    If OK, ask whether to delete v0.1. (Earlier v0.1 note, kept for reference: **Check the campaign workflow graph in the NOMAD interface** (user).) Campaign entry: [link](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/7Rd1JOr0Qc2pfVoaq3GKzQ/entry/id/1Rb7fiTnpUdWZ02r00nmS8EyxcGM) → Overview (workflow graph card), or Data → `workflow2` → `tasks`. Also look at the 150 °C run ([link](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/7Rd1JOr0Qc2pfVoaq3GKzQ/entry/id/qViIuofUxW1c6EDtQO0_58lj57iY)) and sample PRG-P3HT-0009 ([link](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/7Rd1JOr0Qc2pfVoaq3GKzQ/entry/id/IjwTyQVerRMmgwHd3EZU7CJ8iezf)). If the campaign graph shows empty boxes, write task names and inputs/outputs explicitly into the campaign's `workflow2`.
-2. **Commit and push** today's changes to PR #1.
+2. **Merge PR #2** (user), after reviewing v0.4.
 3. **Test the design-table route** as a separate small upload of `examples/p3ht-sis-preview/design-table-upload/`. Expect 17 sample entries to be created from the CSV. Check that their `m_def` resolves to the schema.
 4. **Bring the preview to ontology v0.4:** Issue subsection (rest-time conflict, "Align" column), `translated from existing records` value source, description notes for unknown synthesis dates, Campaign reference field for related simulations. Then rebuild, validate and upload as a new test upload. Delete the old one only if the user asks.
 5. **Local NOMAD Oasis (Docker)** for testing without touching central NOMAD (see Environment below).
