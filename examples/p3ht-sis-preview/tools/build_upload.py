@@ -26,7 +26,7 @@ from prg_eln.ids import Minter, instrument_id, protocol_id, substance_id  # noqa
 from prg_eln.nxcansas import read_xsact, xsact_to_nxcansas  # noqa: E402
 
 ESI, ESI_PDF, OUT = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
-B = UploadBuilder(OUT, project_schema=HERE.parent / 'schema/prg_p3ht.archive.yaml',
+B = UploadBuilder(OUT, project_schema=HERE.parent / 'schema/prg_p3ht.archive.yaml', readme=HERE.parent / 'project/README.md',
                   generated_by='examples/p3ht-sis-preview/tools/build_upload.py from the Scheiwiller 2024 ESI.')
 ID = Minter('P3HT')
 core, proj = B.core, B.proj
@@ -387,11 +387,10 @@ CAMP_ID = ID.campaign('RRa-P3HT-SIS-films')
 CAMP_NAME = 'Morphology of RRa-P3HT / SIS heat-pressed films'
 B.write(f'campaign/{CAMP_ID}.archive.yaml', {
     'm_def': core('PRGCampaign'),
-    'name': CAMP_NAME, 'lab_id': CAMP_ID, 'project': 'P3HT',
+    'name': CAMP_NAME, 'lab_id': CAMP_ID, 'project': 'P3HT', 'readme': B.readme,
     'goal': '<p>Determine how regio-random P3HT loading and press temperature change the '
             'nanostructure of PS-PI-PS elastomer films (SAXS and USAXS).</p>',
     'sample_sets': [ref(SET)],
-    'activities': [ref(p) for p in runs + meas],
     'publications': [{'DOI_number': '10.1039/d4sm00495g'}],
     'issues': [DATE_ISSUE, REST_ISSUE],
 }, workflow=workflow(CAMP_NAME, sub_links, curve_links, tasks))

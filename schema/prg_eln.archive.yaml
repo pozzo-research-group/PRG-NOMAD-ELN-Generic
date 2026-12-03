@@ -717,6 +717,14 @@ definitions:
           m_annotations:
             eln:
               component: StringEditQuantity
+        readme:
+          type: str
+          description: The project README (overview, goals, approach, naming legend), README.md at the upload root.
+          m_annotations:
+            eln:
+              component: FileEditQuantity
+            browser:
+              adaptor: RawFileAdaptor
         goal:
           type: str
           m_annotations:
@@ -731,7 +739,10 @@ definitions:
         activities:
           type: nomad.datamodel.metainfo.basesections.Activity
           shape: ['*']
-          description: Runs, measurements and analyses that belong to this campaign.
+          description: >-
+            Runs, measurements and analyses that belong to this campaign. Optional: the campaign's
+            workflow2 already links them; a long list here pushes the workflow graph far down the
+            entry's overview page.
           m_annotations:
             eln:
               component: ReferenceEditQuantity

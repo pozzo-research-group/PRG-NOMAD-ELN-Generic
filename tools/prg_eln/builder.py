@@ -31,7 +31,7 @@ class UploadBuilder:
     (iCloud Drive, Dropbox, OneDrive) makes the sync service add 'name 2.ext' copies, which
     would then be uploaded as extra entries."""
 
-    def __init__(self, out, project_schema=None, generated_by=''):
+    def __init__(self, out, project_schema=None, generated_by='', readme=None):
         self.target = Path(out)
         o = self.target.resolve()
         if o == REPO or o in REPO.parents or o == Path.home() or (o / '.git').exists():
@@ -44,6 +44,12 @@ class UploadBuilder:
             shutil.copy(project_schema, self.out / 'schema' / self.project_schema)
         self.generated_by = generated_by
         self.files = []
+        # The project README (overview, goals, naming legend) goes to the upload root, where the
+        # campaign entry links it (`readme: README.md`).
+        self.readme = None
+        if readme:
+            shutil.copy(readme, self.out / 'README.md')
+            self.readme = 'README.md'
 
     def finish(self):
         """Sync the staged build into the target folder; returns (written, unchanged, removed)."""

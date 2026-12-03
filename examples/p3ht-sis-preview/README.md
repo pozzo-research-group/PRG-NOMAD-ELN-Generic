@@ -12,6 +12,7 @@ The data product is a **NOMAD upload**. Every entry was processed by NOMAD's own
 
 | Path | What it is |
 |---|---|
+| [`project/README.md`](project/README.md) | **The project introduction** (overview, goals, approach, design space, sample-name legend, known issues). Copied to `README.md` at the root of the upload and linked from the campaign entry. |
 | [`schema/prg_p3ht.archive.yaml`](schema/prg_p3ht.archive.yaml) | Project schema: `P3HTFilmSample` (extends the core `PRGSample` with the design variables) and `P3HTFilmDesignTable`. Everything else comes from the shared core. |
 | [`schema/design_table_template.csv`](schema/design_table_template.csv) | Header row of the design-table template for this project. |
 | [`upload/`](upload/) | **The NOMAD upload**: 3 substances, 3 instruments, 1 protocol, 17 samples + 13 intermediate cast films, 1 sample set, 4 synthesis runs, 20 SAXS/USAXS measurements with their `.dat` files and NXcanSAS curves, 1 campaign, 2 schema files. |
@@ -60,7 +61,7 @@ Rebuilt on the shared core schema and toolkit used by all projects (no change to
 - Issues are recorded on entries; components say their amounts were translated from existing records.
 - Measurement times are converted from the Xeuss clock (Seattle) to UTC; v0.5 had treated them as UTC.
 
-Validated offline (85/85). Central NOMAD upload `rnmTjDs9QTyEGOgeOEffaQ`: **85/85 entries successful**, no warnings. v0.5 (`Wfmj0XRAQ_eL8I6g087mnw`) is superseded.
+Validated offline (85/85). Central NOMAD upload `rnmTjDs9QTyEGOgeOEffaQ`: **85/85 entries successful**, no warnings. Superseded since by v0.7 (`SCae7mfrS02QjOTpa7FbWQ`: project README, slimmer campaign entry); v0.5 and v0.6 were deleted.
 
 ## Naming convention (since v0.5)
 

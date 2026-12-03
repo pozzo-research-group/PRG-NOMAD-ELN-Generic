@@ -218,7 +218,8 @@ External alignment (later): PROV-O, CHMO, ChEBI/PubChem, NeXus/NXcanSAS, QUDT.
 10. **Upload folders.**
     - One folder per measurement when NOMAD parses its files (NXcanSAS): NOMAD warns "many aux files in its directory" when dozens of parsed files share a folder.
     - Build uploads outside synced folders, or sync into them in place: deleting and recreating a folder in iCloud Drive or Dropbox makes "name 2.ext" copies, which become extra entries. The toolkit's builder and the upload client handle both.
-11. **Offline validation limits.** Two things only a server does: resolving a reference whose target itself references other entries (e.g. sample → stock → substance) and creating entries from a design table. The validator reports these as offline-only.
+11. **Campaign entry layout.** The NOMAD overview page shows the entry's data card before the workflow graph. Keep the campaign's data short (goal, project, README link, sample sets, publications, issues) and let `workflow2` carry the links to runs and measurements; a list of 137 activities hid the silica graph below the fold.
+12. **Offline validation limits.** Two things only a server does: resolving a reference whose target itself references other entries (e.g. sample → stock → substance) and creating entries from a design table. The validator reports these as offline-only.
 
 ---
 

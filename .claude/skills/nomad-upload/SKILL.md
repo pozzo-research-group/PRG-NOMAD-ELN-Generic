@@ -37,7 +37,7 @@ Run commands from the repository root. The client uses only the Python standard 
    ```bash
    python tools/validate_upload.py <upload-dir> <tmp-out-dir>
    ```
-   - **Lint** must report 0 problems: lab IDs follow the conventions, every reference points to a file in the folder, no `raw/` folder, no file-sync duplicates (`name 2.ext`).
+   - **Lint** must report 0 problems: lab IDs follow the conventions, every reference points to a file in the folder, no `raw/` folder, no file-sync duplicates (`name 2.ext`), a project `README.md` at the root.
    - **Processing** must report 0 errors. "Offline-only" errors (a reference two levels deep, entry creation from a design table) are resolved on the server and do not block.
    - **Other files claimed by a parser** become extra entries on the server; expect none unless intended.
    - The folder must contain its schema files (`schema/prg_eln.archive.yaml` and the project's `schema/prg_<project>.archive.yaml`), because entries reference them as `../upload/raw/schema/<file>#Section`.
@@ -90,6 +90,7 @@ A personal access token needs the scopes `uploads:read`, `uploads:write`, `entri
 - Central NOMAD sometimes drops connections on archive reads; the client retries GET requests automatically. `POST /uploads` must send `Accept: application/json`, or the reply is plain text.
 - **File-sync duplicates.** In a folder synced by iCloud Drive (the repository is in `~/Documents`), Dropbox or OneDrive, deleting and recreating files quickly makes copies named `name 2.ext`; uploaded, each `.nxs` copy became an extra entry (silica v0.1). The toolkit builds in a staging folder and syncs in place; the validator and client refuse such copies.
 - **Many parsed files in one folder** trigger the warning "This entry has many aux files in its directory". Put each measurement's files in their own folder.
+- **Workflow graph placement:** the entry overview shows the data card before the Workflow Graph card. A campaign that also lists every activity (137 references for silica v0.2) pushes the graph far down the page; keep campaign data short and let `workflow2` carry the links.
 - **Cross-file schemas work**: a project section can extend a core section with `base_sections: ['../upload/raw/schema/prg_eln.archive.yaml#PRGSample']`.
 - Local validation prints Python `SyntaxWarning: … is not derived from its definition` because all entries share one process; they are harmless (the same entries process cleanly on the server).
 - Design-table entries (`TableData`, `multiple_new_entries`) create new entries during processing. Expect more entries than files, named `<label>_<n>.<Section>.archive.yaml`.

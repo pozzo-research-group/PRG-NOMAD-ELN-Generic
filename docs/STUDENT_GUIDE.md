@@ -47,7 +47,7 @@ Each practice below lists what to do, why it matters, and how the tools make it 
 
 | # | Practice | Why it matters | How the tools help |
 |---|---|---|---|
-| 1 | **Get a unique ID for every sample (and container) before you make it**, in the form `PRG_<PROJECT>_<descriptor>_<YYYYMMDD>`, e.g. `PRG_P3HT_RRa-01wt-150C_20230816`. Never reuse or renumber. | Each part tells you something at a glance: the group, the project, what the sample is, and when it was made. Because the ID never changes, anyone (and any software) can connect the sample with every measurement and analysis of it, across years and projects. Your own labels are still welcome; NOMAD keeps them as **aliases**. | IDs are minted from the design table; labels can be printed. |
+| 1 | **Get a unique ID for every sample (and container) before you make it**, in the form `PRG_<PROJECT>_<descriptor>_<YYYYMMDD>`, e.g. `PRG_P3HT_RRa-01wt-150C_20230816`. Never reuse or renumber. | Each part tells you something at a glance: the group, the project, what the sample is (the descriptor encodes its composition or processing, never a batch counter), and when it was made. Because the ID never changes, anyone (and any software) can connect the sample with every measurement and analysis of it, across years and projects. Your own labels are still welcome; NOMAD keeps them as **aliases**. | IDs are minted from the design table; labels can be printed. |
 | 1b | **Name every source material and record where it came from**: `PRG_SUB_<substance>_<supplier>-<product>_<lot>` (e.g. `PRG_SUB_RRa-P3HT_RiekeMetals-4007`), plus supplier, product, lot, date received, storage and certificates. For materials made in the lab, link the run that made them. | A sample is only as well defined as its ingredients. Different lots of the same polymer can differ in molecular weight, dispersity or purity. Recording the exact source lets you, and others, explain differences between batches and reproduce your work. | Substance entries link to every sample made from them; PubChem fills chemical identifiers automatically. |
 | 2 | **Plan in a design table**: one row per sample, one column per variable, units in the column name, blank when a value does not apply or is unknown. | The design table becomes the samples in NOMAD automatically. Units in headers make numbers unambiguous. Blanks (never 0 or "n/a") keep searches and statistics honest: a "0 °C" would show up in every temperature plot. | A per-project template; NOMAD creates one sample entry per row. |
 | 3 | **Record the process as it happens**: protocol and version, operator, date, each step, and any deviation. | Recipes are what make results reproducible and comparable. Small deviations often explain surprising results months later. | Robots log steps automatically; forms timestamp manual steps; protocol templates pre-fill defaults. |
@@ -60,6 +60,7 @@ Each practice below lists what to do, why it matters, and how the tools make it 
 | 10 | **Upload as you go**: after each run, measurement session or beamtime. | Data are organized while you still remember the details, and coauthors see results immediately. | One command (section 4). |
 | 11 | **Share early, publish with the paper.** | Collaborators work from the same records. Published data with a DOI earn citations and replace "available on request". | NOMAD sharing, datasets and DOIs. |
 | 12 | **Write down open questions and conflicts** instead of silently choosing one value. | Transparency is part of data quality; a documented uncertainty is useful information. | Issue notes and step deviations in the ELN. |
+| 13 | **Introduce your project in its README**: overview, goals, approach, design space and the legend of your sample names. Keep it current. | Someone opening your data in NOMAD (a new student, a reviewer, you in three years) needs the context before the numbers make sense. | A template ([PROJECT_README.md](templates/PROJECT_README.md)); the build puts it at the top of every upload and links it from the campaign. |
 
 ---
 
@@ -99,6 +100,7 @@ Open any film, for example `PRG_P3HT_RRa-01wt-150C_20230816` (1 wt % RRa-P3HT, p
 
 ```
 my-project/
+├── README.md                            ← the project introduction: overview, goals, sample-name legend
 ├── schema/prg_eln.archive.yaml          ← the group's data model (shared core)
 ├── schema/prg_<project>.archive.yaml    ← your project's design variables
 ├── inventory/substances/PRG_SUB_… ← source materials with provenance

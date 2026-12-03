@@ -96,6 +96,8 @@ for f in sorted(upload.rglob('*')):
     lab_id = data.get('lab_id') if isinstance(data, dict) else None
     if lab_id and not any(p.match(lab_id) for p in PATTERNS.values()):
         lint.append(f'{rel}: lab_id {lab_id!r} does not follow the PRG ID conventions')
+if not (upload / 'README.md').exists():
+    lint.append('README.md: no project README at the upload root (template: docs/templates/PROJECT_README.md)')
 print(f'lint: {len(lint)} problems')
 for msg in lint:
     print('   ', msg)

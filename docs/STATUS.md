@@ -14,30 +14,22 @@
 | P3HT/SIS example (project P3HT) | `examples/p3ht-sis-preview/`: project schema, upload folder (65 ELN entries + 20 NXcanSAS), translator and preview page. Rebuilt on the shared core as v0.6; local validation 85/85; uploaded as v0.6. |
 | Silica example (project SILICA) | `examples/silica-solgel/`: project schema, translator, upload folder (224 ELN entries + 135 NXcanSAS). Local validation 359/359, 0 errors. |
 | `nomad-upload` skill | `.claude/skills/nomad-upload/` (SKILL.md + `scripts/nomad_client.py`). Tested against central NOMAD: login, upload, processing report, single-file replacement. |
-| Central NOMAD, SILICA v0.2 (current) | **ID `H6NpLRbvRSyQS24qtzQWPw`**, private and unpublished: [open](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/H6NpLRbvRSyQS24qtzQWPw). **359/359 entries succeeded, 0 errors, 0 warnings** (224 ELN + 135 NXcanSAS). Stock references resolve on the server. Known gap: a sample's searchable elements (C, H, O, N) miss Si, because elements are derived only from components with masses and the TEOS reaches the sample through a stock with volumes only. |
-| Central NOMAD, P3HT v0.6 (current) | **ID `rnmTjDs9QTyEGOgeOEffaQ`**, private and unpublished: [open](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/rnmTjDs9QTyEGOgeOEffaQ). **85/85 entries succeeded, 0 errors, 0 warnings.** Built on the shared core (project schema, entity IDs, issues, Seattle time zone). SILICA v0.1 (`h0yg8FlPSdaVPdiNyAdSDw`) was deleted on 2026-12-03. |
-| Central NOMAD, P3HT v0.5 (superseded; delete on request) | **ID `Wfmj0XRAQ_eL8I6g087mnw`**, private and unpublished: [open](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/Wfmj0XRAQ_eL8I6g087mnw). 84/84 entries succeeded. Uses the naming convention: sample IDs and names `PRG_<PROJECT>_<descriptor>_<YYYYMMDD>` (e.g. `PRG_P3HT_RRa-01wt-150C_20230816`), and substance IDs `PRG_SUB_<substance>_<supplier>-<product>_<lot>` with provenance fields. The student guide's examples were tested against it. Campaign workflow split into sub-workflows As cast / Pressed 110 / 150 / 250 °C. Test uploads v0.1–v0.4 were deleted on 2026-12-03. Built with the pre-v0.6 tools (single schema file, old entity IDs). |
+| Central NOMAD, SILICA v0.3 (current) | **ID `ulsP0I3gQvutNuHFzPZasA`**, private and unpublished: [open](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/ulsP0I3gQvutNuHFzPZasA). **359/359 entries succeeded, 0 errors, 0 warnings.** Composition-based sample names (`PRG_SILICA_T0.83-N1.8-E37-C5-F6.9_20250329`), project README at the upload root linked from the campaign, slim campaign entry. Known gap: searchable elements miss Si (TEOS reaches samples through a stock with volumes only). |
+| Central NOMAD, P3HT v0.7 (current) | **ID `SCae7mfrS02QjOTpa7FbWQ`**, private and unpublished: [open](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/SCae7mfrS02QjOTpa7FbWQ). **85/85 entries succeeded, 0 errors, 0 warnings.** Project README, slim campaign entry. |
+| Deleted test uploads | All superseded test uploads were deleted on 2026-12-03 (SILICA v0.1, v0.2; P3HT v0.1–v0.6). Only the two current uploads above remain. |
 | GitHub | PR [#1](https://github.com/LiloUW/PRG-NOMAD-ELN-Generic/pull/1) (plan, ontology, rules, first preview) was merged into `main` on 2026-12-03. Follow-up PR [#2](https://github.com/LiloUW/PRG-NOMAD-ELN-Generic/pull/2), on branch `eln-plan-and-preview`, has the upload skill, NXcanSAS data, connected workflows and this file. It is open and awaiting merge. |
 
 ## Next steps (in order)
 
-1. **Review SILICA v0.2 in the NOMAD interface** (user): 
-   - [campaign graph (synthesis, USAXS, SAXS)](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/H6NpLRbvRSyQS24qtzQWPw/entry/id/FnlSP-C_vvEAFvls-EAlwkleBlMP)
-   - [sample PRG_SILICA_SobolBatch-18_20250329](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/H6NpLRbvRSyQS24qtzQWPw/entry/id/ggi3j7ofcarBdgW8uGpmtqdB47Gw) (paper sample 1)
-   - [USAXS record](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/H6NpLRbvRSyQS24qtzQWPw/entry/id/BN9vVZkcb_Tj8j4EkBiCkZt8pd4p) and [its NXcanSAS curve](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/H6NpLRbvRSyQS24qtzQWPw/entry/id/prqDJ0JcUyu5ZAFGdzu7cVdY_BoL)
-   - [SAXS record](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/H6NpLRbvRSyQS24qtzQWPw/entry/id/CoToz9URjwNU1Go1DSMAQDlOXrdO) and [its NXcanSAS curve](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/H6NpLRbvRSyQS24qtzQWPw/entry/id/W6DuNPv3DpwYOZKZ7wXJ9mOb4utW)
-
-2. **Review P3HT v0.6 in the NOMAD interface** (user): [campaign graph](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/rnmTjDs9QTyEGOgeOEffaQ/entry/id/xYG4mhVv_72lUsrWrcbX3273NG2K), [sample PRG_P3HT_RRa-01wt-150C_20230816](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/rnmTjDs9QTyEGOgeOEffaQ/entry/id/c-5v0dAUKy_rXHExJJu5nsrnZYp-), [SAXS record](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/rnmTjDs9QTyEGOgeOEffaQ/entry/id/7SmY1oAX6-Q7Uc39FO0-X90zXxFG). Then decide whether to delete P3HT v0.5. Earlier v0.5 links:
-   - [campaign graph split by temperature](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/Wfmj0XRAQ_eL8I6g087mnw/entry/id/kaxahEV-KENIVScKEem-_OaWAhSB)
-   - [NXcanSAS curve (150 °C)](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/Wfmj0XRAQ_eL8I6g087mnw/entry/id/kEq9DWQUcZT3vBLHf7_3_OqP_AcZ)
-   - [SAXS record](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/Wfmj0XRAQ_eL8I6g087mnw/entry/id/MyowRGnDmmnC-YeYdafgnvTs3G2P)
-   - [sample PRG_P3HT_RRa-01wt-150C_20230816](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/Wfmj0XRAQ_eL8I6g087mnw/entry/id/mUhF5dYY52-hatfHms8VBe_AN6hZ)
-   - naming: sample and substance entry names are the new IDs.
-3. **Merge PR #2** (user), after reviewing.
-4. **Test the design-table route** as a separate small upload of `examples/p3ht-sis-preview/design-table-upload/`. Expect 17 sample entries to be created from the CSV. Check that their `m_def` resolves to the schema.
-5. **Local NOMAD Oasis (Docker)** for testing without touching central NOMAD (see Environment below).
-6. **Decide open questions Q7–Q12** (PLAN §9) with the group.
-7. **Later (Phase 1–2):**
+1. **Review the workflow graphs in the NOMAD interface** (user). On v0.2 the silica graph was not visible on the Overview tab; v0.3 removed the 137-item activity list that pushed the Workflow Graph card far down the page. If the card is still missing, check for a "Could not render workflow card" message and compare with P3HT.
+   - SILICA: [campaign](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/ulsP0I3gQvutNuHFzPZasA/entry/id/NfU5dHoPNAk6QzRcxD7tFo0iYuFi), [sample T0.83-N1.8-E37-C5-F6.9 (paper sample 1)](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/ulsP0I3gQvutNuHFzPZasA/entry/id/rqCYHbh7Q_Qwb2eJCm6yvwI25X4D), [USAXS](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/ulsP0I3gQvutNuHFzPZasA/entry/id/Mb0UuoJTtFfyLEqKqUj8cPN4F6Tz), [SAXS](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/ulsP0I3gQvutNuHFzPZasA/entry/id/Xwc1NgMSeBKjCUzXlQqa_IYtSrqq)
+   - P3HT: [campaign](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/SCae7mfrS02QjOTpa7FbWQ/entry/id/kThOH73DjNXoGwoDHVEPh5sw6NAW), [sample RRa-01wt-150C](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/SCae7mfrS02QjOTpa7FbWQ/entry/id/JLpqWCwgMWxVmc5DsKLxGCogCtoA)
+   - Project READMEs: `README.md` in each upload's file browser; linked from the campaign's `readme` field. Students should review the drafts in `examples/<project>/project/README.md`.
+2. **Merge PR #2** (user), after reviewing.
+3. **Test the design-table route** as a separate small upload of `examples/p3ht-sis-preview/design-table-upload/`. Expect 17 sample entries to be created from the CSV. Check that their `m_def` resolves to the schema.
+4. **Local NOMAD Oasis (Docker)** for testing without touching central NOMAD (see Environment below).
+5. **Decide open questions Q7–Q12** (PLAN §9) with the group.
+6. **Later (Phase 1–2):**
    - translate a campaign with iterations and decisions: silver nanoplates (Chiang 2024) or CdSe (Politi 2023);
    - SILICA: add the SasView fits (ESI S2) as Analysis entries, and DLS/TEM if the files are found;
    - one shared schema across uploads (Python plugin) so custom fields are searchable across projects;

@@ -26,13 +26,15 @@ Every rule comes from a real problem met while reconstructing the data behind th
 
 ## Identifiers (R1)
 
-Underscores separate the parts; hyphens only appear inside a part. A `-2` suffix on the descriptor keeps an ID unique. The tools mint and check these ([`tools/prg_eln/ids.py`](../tools/prg_eln/ids.py)).
+Underscores separate the parts; hyphens only appear inside a part. A `-2` suffix on the descriptor keeps an ID unique.
+
+**The descriptor says what distinguishes the sample**: its composition or processing, in a short code that a reader can decode, never a batch or run counter. Examples: `RRa-05wt-150C` (5 wt% RRa-P3HT, pressed at 150 °C); `T2.9-N7.2-E26-C2.6-F1.4` (TEOS, ammonia and ethanol in vol%, CTAB and F127 in mg/mL). Replicates and controls get a marker such as `-ctrl1`. The legend goes in the project README (`Sample names` section). Labels like `SobolBatch_18` or a robot UUID stay as aliases. The tools mint and check these ([`tools/prg_eln/ids.py`](../tools/prg_eln/ids.py)).
 
 | Entry | Pattern | Example | Scope |
 |---|---|---|---|
-| Sample (incl. stocks) | `PRG_<PROJECT>_<descriptor>_<YYYYMMDD>` (day made) | `PRG_SILICA_SobolBatch-18_20250329` | project |
+| Sample (incl. stocks) | `PRG_<PROJECT>_<descriptor>_<YYYYMMDD>` (day made) | `PRG_SILICA_T2.9-N7.2-E26-C2.6-F1.4_20250329` | project |
 | Synthesis run | `PRG_<PROJECT>_RUN_<descriptor>_<YYYYMMDD>` (day started) | `PRG_SILICA_RUN_Jubilee-batch-synthesis_20250329` | project |
-| Measurement | `PRG_<PROJECT>_<TECHNIQUE>_<descriptor>_<YYYYMMDD>` (day measured) | `PRG_SILICA_USAXS_SobolBatch-18_20250331` | project |
+| Measurement | `PRG_<PROJECT>_<TECHNIQUE>_<descriptor>_<YYYYMMDD>` (day measured) | `PRG_P3HT_SAXS_RRa-01wt-150C_20230816` | project |
 | Sample set | `PRG_<PROJECT>_SET_<descriptor>` | `PRG_SILICA_SET_Sobol-batch-APS-2025-03` | project |
 | Campaign | `PRG_<PROJECT>_CAMP_<descriptor>` | `PRG_P3HT_CAMP_RRa-P3HT-SIS-films` | project |
 | Substance | `PRG_SUB_<substance>_<supplier>-<product>_<lot>` | `PRG_SUB_TEOS_Aldrich_WXBC2231V` | group |

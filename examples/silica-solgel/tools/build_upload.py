@@ -29,7 +29,7 @@ from prg_eln.nxcansas import read_columns, write_nxcansas, xsact_to_nxcansas  # 
 DATA, ESI_PDF, OUT = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
 BATCH = DATA / 'synthesis_experiment_files/batch_synthesis'
 SCAT = DATA / 'scattering_data'
-B = UploadBuilder(OUT, project_schema=HERE.parent / 'schema/prg_silica.archive.yaml',
+B = UploadBuilder(OUT, project_schema=HERE.parent / 'schema/prg_silica.archive.yaml', readme=HERE.parent / 'project/README.md',
                   generated_by='examples/silica-solgel/tools/build_upload.py from Zenodo 10.5281/zenodo.16994907.')
 ID = Minter('SILICA')
 core, proj = B.core, B.proj
@@ -212,10 +212,32 @@ CONTROL_NOTES = {
 }
 VOLUMES = [('ethanol_volume', 'etoh'), ('water_volume', 'water'), ('ammonia_volume', 'nh4oh'),
            ('ctab_volume', 'ctab'), ('F127_volume', 'f127'), ('teos_volume', 'teos')]
+# Sample descriptor = the composition, so names say what differs between samples:
+#   T<TEOS vol%>-N<NH4OH solution vol%>-E<ethanol vol%>-C<CTAB mg/mL>-F<F127 mg/mL>, 2 significant
+#   figures, water is the balance. Controls (one fixed composition) get -ctrl<n> in synthesis order.
+LEGEND = ('Name gives the composition: T = TEOS vol%, N = ammonium hydroxide solution vol%, E = ethanol vol%, '
+          'C = CTAB mg/mL, F = Pluronic F127 mg/mL; water is the balance.')
+
+
+def sig2(x):
+    return f'{x:.2g}'
+
+
+def composition_descriptor(row):
+    d = '-'.join([f"T{sig2(100 * float(row['TEOS volume fraction']))}",
+                  f"N{sig2(100 * float(row['Ammonium hydroxide volume fraction']))}",
+                  f"E{sig2(100 * float(row['Ethanol volume fraction']))}",
+                  f"C{sig2(float(row['CTAB concentration [mg/mL]']))}",
+                  f"F{sig2(float(row['Pluronic F127 concentration [mg/mL]']))}"])
+    if '_control_' in row['Sample Name']:
+        d += f"-ctrl{row['Sample Name'].rsplit('_', 1)[1]}"
+    return d
+
+
 samples = []
 for row in table:
     uid, name = row['Sample UUID'], row['Sample Name']
-    desc = name.replace('_', '-')
+    desc = composition_descriptor(row)
     sid = ID.sample(desc, RUN_DATE)
     order, plan = planned[uid]
     is_control = '_control_' in name
@@ -234,7 +256,7 @@ for row in table:
     path = B.write(f'samples/{sid}.archive.yaml', {
         'm_def': proj('SilicaSolGelSample'), 'name': sid, 'lab_id': sid, 'sample_label': desc,
         'kind': 'reference/control' if is_control else 'final', 'status': 'complete',
-        'description': description,
+        'description': f'{description} {LEGEND}',
         'teos_volume_fraction': float(row['TEOS volume fraction']),
         'ammonia_volume_fraction': float(row['Ammonium hydroxide volume fraction']),
         'water_volume_fraction': float(row['Water volume fraction']),
@@ -421,7 +443,7 @@ CAMP_ID = ID.campaign('mesoporous-silica-Sobol-screen')
 CAMP_NAME = 'Automated sol-gel mesoporous silica: Sobol composition screen with SAXS/USAXS'
 saxs_dates = sorted(m['lab_id'][-8:] for m in meas['SAXS'])
 B.write(f'campaign/{CAMP_ID}.archive.yaml', {
-    'm_def': core('PRGCampaign'), 'name': CAMP_NAME, 'lab_id': CAMP_ID, 'project': 'SILICA',
+    'm_def': core('PRGCampaign'), 'name': CAMP_NAME, 'lab_id': CAMP_ID, 'project': 'SILICA', 'readme': B.readme,
     'goal': '<p>Map how precursor composition (TEOS, ammonia, water, ethanol, CTAB, Pluronic F127) controls '
             'particle size, dispersity and internal mesoporous order of sol-gel silica, using an open-hardware '
             'robot with integrated X-ray scattering.</p>',
@@ -430,7 +452,6 @@ B.write(f'campaign/{CAMP_ID}.archive.yaml', {
                    '2025-03-28 (NIST-AFL loader, one sample at a time) is in the dataset as code only and is not '
                    'translated here. Model fits (SasView, ESI section S2) are not yet recorded as analyses.',
     'sample_sets': [ref(SET)],
-    'activities': [ref(p) for p in [PREP, SYN] + [m['path'] for t in meas.values() for m in t]],
     'publications': [{'DOI_number': '10.1039/d5dd00274e'}],
     'related_data': ['https://doi.org/10.5281/zenodo.16994907',
                      'https://github.com/pozzo-research-group/automated-mesoporous-silica',
