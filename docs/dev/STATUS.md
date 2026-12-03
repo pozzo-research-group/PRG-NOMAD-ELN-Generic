@@ -17,7 +17,7 @@
 | Central NOMAD, SILICA v0.3 (current) | **ID `ulsP0I3gQvutNuHFzPZasA`**, private and unpublished: [open](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA). **359/359 entries succeeded, 0 errors, 0 warnings.** Composition-based sample names (`PRG_SILICA_T0.83-N1.8-E37-C5-F6.9_20250329`), project README at the upload root linked from the campaign, slim campaign entry. Known gap: searchable elements miss Si (TEOS reaches samples through a stock with volumes only). |
 | Central NOMAD, P3HT v0.7 (current) | **ID `SCae7mfrS02QjOTpa7FbWQ`**, private and unpublished: [open](https://nomad-lab.eu/projects/SCae7mfrS02QjOTpa7FbWQ). **85/85 entries succeeded, 0 errors, 0 warnings.** Project README, slim campaign entry. |
 | Deleted test uploads | All superseded test uploads were deleted on 2026-12-03 (SILICA v0.1, v0.2; P3HT v0.1–v0.6). Only the two current uploads above remain. |
-| GitHub | PR [#1](https://github.com/LiloUW/PRG-NOMAD-ELN-Generic/pull/1) (plan, ontology, rules, first preview) was merged into `main` on 2026-12-03. Follow-up PR [#2](https://github.com/LiloUW/PRG-NOMAD-ELN-Generic/pull/2), on branch `eln-plan-and-preview`, has the upload skill, NXcanSAS data, connected workflows and this file. It is open and awaiting merge. |
+| GitHub | PRs [#1](https://github.com/LiloUW/PRG-NOMAD-ELN-Generic/pull/1) and [#2](https://github.com/LiloUW/PRG-NOMAD-ELN-Generic/pull/2) are merged into `main` (2026-12-03). Follow-up PR [#3](https://github.com/LiloUW/PRG-NOMAD-ELN-Generic/pull/3), on branch `eln-plan-and-preview`, has the shared core, the SILICA project, project READMEs and the onboarding documentation. It is open and awaiting review. |
 
 ## Review findings still open (2026-12-03)
 
@@ -36,7 +36,7 @@ The onboarding review found these issues; steps 1 (documentation by reader) and 
    - SILICA: [campaign](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA/entries/NfU5dHoPNAk6QzRcxD7tFo0iYuFi), [sample T0.83-N1.8-E37-C5-F6.9 (paper sample 1)](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA/entries/rqCYHbh7Q_Qwb2eJCm6yvwI25X4D), [USAXS](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA/entries/Mb0UuoJTtFfyLEqKqUj8cPN4F6Tz), [SAXS](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA/entries/Xwc1NgMSeBKjCUzXlQqa_IYtSrqq)
    - P3HT: [campaign](https://nomad-lab.eu/projects/SCae7mfrS02QjOTpa7FbWQ/entries/kThOH73DjNXoGwoDHVEPh5sw6NAW), [sample RRa-01wt-150C](https://nomad-lab.eu/projects/SCae7mfrS02QjOTpa7FbWQ/entries/JLpqWCwgMWxVmc5DsKLxGCogCtoA)
    - Project READMEs: `README.md` in each upload's file browser; linked from the campaign's `readme` field. Students should review the drafts in `examples/<project>/project/README.md`.
-2. **Merge PR #2** (user), after reviewing.
+2. **Merge PR #3** (user), after reviewing.
 3. **Test the design-table route** as a separate small upload of `examples/p3ht-sis-preview/design-table-upload/`. Expect 17 sample entries to be created from the CSV. Check that their `m_def` resolves to the schema.
 4. **Local NOMAD Oasis (Docker)** for testing without touching central NOMAD (see Environment below).
 5. **Decide open questions Q7–Q12** (PLAN §9) with the group.
