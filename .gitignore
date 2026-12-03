@@ -4,3 +4,10 @@
 # Downloaded datasets and code archives (re-downloadable; sources listed in each paper's README)
 Background Docs/*/data/
 Background Docs/*/code/
+
+# NOMAD credentials and local reports
+.env
+nomad_reports/
+
+# Python caches
+__pycache__/

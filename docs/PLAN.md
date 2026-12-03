@@ -199,13 +199,15 @@ Storage: reduced data and instrument text exports go into the Oasis. Very large 
 Each phase ends with a review before the next begins.
 
 ### Phase 0: Decisions and setup (current)
+- **Done:** central NOMAD (2.0.1) used as the first test server via the `nomad-upload` skill. Docker Desktop installed for a local Oasis (first-run setup pending). Current status: [STATUS.md](STATUS.md).
 - Get access to a test NOMAD Oasis; pin the NOMAD version.
 - Settle the remaining open questions (§9).
 - Review this plan, the ontology and the data rules with 3–4 group members spanning robotic, manual, beamline and computational work.
 
 ### Phase 1: Validate on an Oasis and translate three campaigns
-- **Done offline:** P3HT/SIS translation, 51 entries. Next: update it to v0.3 (issues, translated-value provenance, notes on unknown dates).
-- On the Oasis: confirm forms, search, the campaign workflow graph and the design-table route.
+- **Done:** P3HT/SIS translation, 51 entries. They validated offline and processed 51/51 on central NOMAD, with search indexing, plots and workflow links confirmed. Campaign steps now use processed-archive references.
+- Next: update the preview to ontology v0.4 (issues, translated-value provenance, notes on unknown dates).
+- Still to confirm in the interface: forms, the campaign workflow graph and the design-table route.
 - Translate two more campaigns:
   - CdSe (Politi 2023): hybrid; 625-sample library.
   - Silver nanoplates (Chiang 2024): autonomous iterations and decisions.

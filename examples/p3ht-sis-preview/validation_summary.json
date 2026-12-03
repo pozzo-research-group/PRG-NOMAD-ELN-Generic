@@ -294,6 +294,84 @@
   "warnings": []
  },
  {
+  "file": "samples/PRG-P3HT-0018_RRa-01wt-110C-castfilm.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG-P3HT-0019_RRa-05wt-110C-castfilm.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG-P3HT-0020_RRa-10wt-110C-castfilm.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG-P3HT-0021_RRa-15wt-110C-castfilm.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG-P3HT-0022_RRa-01wt-150C-castfilm.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG-P3HT-0023_RRa-05wt-150C-castfilm.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG-P3HT-0024_RRa-10wt-150C-castfilm.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG-P3HT-0025_RRa-15wt-150C-castfilm.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG-P3HT-0026_RRa-01wt-250C-castfilm.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG-P3HT-0027_RRa-05wt-250C-castfilm.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG-P3HT-0028_RRa-10wt-250C-castfilm.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG-P3HT-0029_RRa-15wt-250C-castfilm.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG-P3HT-0030_SIS-control-150C-castfilm.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
   "file": "samplesets/RRa-P3HT_SIS_series.archive.yaml",
   "status": "ok",
   "errors": [],
@@ -301,6 +379,126 @@
  },
  {
   "file": "schema/prg_eln.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/110C/Runs_0_vd_00008-00009_merged_merged_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/110C/Runs_0_vd_00010-00011_merged_merged_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/110C/Runs_0_vd_00012-00013_merged_merged_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/110C/Runs_0_vd_00030-00031_merged_merged_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/150C/Overnight_Run_0_vd_00312-00313_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/150C/Overnight_Run_0_vd_00318-00319_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/150C/Overnight_Run_0_vd_00324-00325_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/150C/Overnight_Run_0_vd_00330-00331_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/250C/Runs_0_vd_00040-00041_merged_merged_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/250C/Runs_0_vd_00042-00043_merged_merged_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/250C/Runs_0_vd_00044-00045_merged_merged_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/250C/Runs_0_vd_00062-00063_merged_merged_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/As_Cast/Overnight_Run_0_vd_00222-00223_merged_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/As_Cast/Overnight_Run_0_vd_00230-00231_merged_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/As_Cast/Overnight_Run_0_vd_00238-00239_merged_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/As_Cast/Overnight_Run_0_vd_00246-00247_merged_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/usaxs/150_RRa_P3HT/usaxs_scan_000001_subselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/usaxs/150_RRa_P3HT/usaxs_scan_000002_subselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/usaxs/150_RRa_P3HT/usaxs_scan_000003_subselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/usaxs/150_RRa_P3HT/usaxs_scan_000008_subselectrange.nxs",
   "status": "ok",
   "errors": [],
   "warnings": []

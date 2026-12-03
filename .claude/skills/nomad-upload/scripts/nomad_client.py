@@ -1,0 +1,270 @@
+#!/usr/bin/env python3
+"""Minimal NOMAD API client for the nomad-upload skill (standard library only).
+
+Commands:
+  info                                   server version and deployment (no login)
+  whoami                                 confirm credentials (needs users:read)
+  upload DIR --name NAME [--report F]    zip DIR, create a new (unpublished) upload, wait, summarize
+  status UPLOAD_ID                       processing status of an upload
+  entries UPLOAD_ID [--report F]         per-entry processing status, errors and warnings
+  reprocess UPLOAD_ID [--report F]       re-run processing of an upload (token needs uploads:process)
+  replace UPLOAD_ID FILE --root DIR      re-send one file (path relative to DIR) and reprocess it (uploads:write)
+  delete UPLOAD_ID --yes                 delete an unpublished upload (only when the user asks)
+
+Configuration (environment or a .env file found in the current dir or a parent):
+  NOMAD_URL       API base, default https://nomad-lab.eu/prod/v1/api/v1  (Oasis: http://localhost/nomad-oasis/api/v1)
+  NOMAD_TOKEN     personal access token (nomad_pat_...), preferred
+  NOMAD_USERNAME / NOMAD_PASSWORD   fallback when no token is set
+Credentials are never printed. Uploads are never published by this script.
+"""
+
+import argparse
+import io
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import uuid
+import zipfile
+from pathlib import Path
+
+DEFAULT_URL = 'https://nomad-lab.eu/prod/v1/api/v1'
+
+
+# ------------------------------------------------------------------ config
+def load_env():
+    for d in [Path.cwd(), *Path.cwd().parents]:
+        f = d / '.env'
+        if f.is_file():
+            for line in f.read_text().splitlines():
+                line = line.strip()
+                if line and not line.startswith('#') and '=' in line:
+                    k, v = line.split('=', 1)
+                    os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+            return f
+    return None
+
+
+def base_url():
+    return os.environ.get('NOMAD_URL', DEFAULT_URL).rstrip('/')
+
+
+def gui_url(upload_id):
+    api = base_url()
+    root = api[: -len('/api/v1')] if api.endswith('/api/v1') else api
+    return f'{root}/gui/user/uploads/upload/id/{upload_id}'
+
+
+# ------------------------------------------------------------------- http
+def request(method, path, token=None, data=None, headers=None, query=None, timeout=600, retries=4):
+    """HTTP request; GETs are retried on dropped connections (seen on central NOMAD)."""
+    for attempt in range(retries if method == 'GET' else 1):
+        try:
+            return _request(method, path, token, data, headers, query, timeout)
+        except (ConnectionError, TimeoutError) as e:
+            if method != 'GET' or attempt == retries - 1:
+                raise
+            print(f'  connection dropped ({type(e).__name__}); retrying…')
+            time.sleep(3 * (attempt + 1))
+
+
+def _request(method, path, token, data, headers, query, timeout):
+    url = base_url() + path
+    if query:
+        url += '?' + urllib.parse.urlencode({k: v for k, v in query.items() if v is not None})
+    h = {'Accept': 'application/json', **(headers or {})}
+    if token:
+        h['Authorization'] = f'Bearer {token}'
+    req = urllib.request.Request(url, data=data, method=method, headers=h)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            body = r.read()
+            if not body:
+                return r.status, None
+            try:
+                return r.status, json.loads(body)
+            except json.JSONDecodeError:
+                # some endpoints (POST /uploads) answer with plain text unless JSON is negotiated
+                return r.status, {'_text': body.decode(errors='replace')}
+    except urllib.error.HTTPError as e:
+        body = e.read().decode(errors='replace')
+        try:
+            detail = json.loads(body).get('detail', body)
+        except Exception:
+            detail = body
+        sys.exit(f'HTTP {e.code} on {method} {path}: {str(detail)[:500]}')
+    except urllib.error.URLError as e:
+        sys.exit(f'Cannot reach {base_url()}: {e.reason}')
+
+
+def get_token():
+    tok = os.environ.get('NOMAD_TOKEN')
+    if tok:
+        return tok
+    user, pw = os.environ.get('NOMAD_USERNAME'), os.environ.get('NOMAD_PASSWORD')
+    if not (user and pw):
+        sys.exit('No credentials: set NOMAD_TOKEN (or NOMAD_USERNAME and NOMAD_PASSWORD) in .env')
+    form = urllib.parse.urlencode({'grant_type': 'password', 'username': user, 'password': pw}).encode()
+    _, d = request('POST', '/auth/token', data=form,
+                   headers={'Content-Type': 'application/x-www-form-urlencoded'})
+    return d['access_token']
+
+
+def multipart(field, filename, payload):
+    boundary = uuid.uuid4().hex
+    head = (f'--{boundary}\r\nContent-Disposition: form-data; name="{field}"; filename="{filename}"\r\n'
+            'Content-Type: application/zip\r\n\r\n').encode()
+    return head + payload + f'\r\n--{boundary}--\r\n'.encode(), f'multipart/form-data; boundary={boundary}'
+
+
+# ---------------------------------------------------------------- helpers
+def zip_dir(src: Path) -> bytes:
+    buf = io.BytesIO()
+    n = 0
+    with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as z:
+        for p in sorted(src.rglob('*')):
+            if p.is_file() and p.name != '.DS_Store' and '__pycache__' not in p.parts:
+                z.write(p, p.relative_to(src).as_posix())
+                n += 1
+    print(f'zipped {n} files from {src} ({buf.tell() / 1e6:.1f} MB)')
+    return buf.getvalue()
+
+
+def wait(upload_id, token, every=5, limit=1800):
+    t0 = time.time()
+    while True:
+        _, d = request('GET', f'/uploads/{upload_id}', token)
+        u = d['data']
+        if not u.get('process_running'):
+            return u
+        if time.time() - t0 > limit:
+            print('still processing after time limit; check status later')
+            return u
+        print(f"  processing… {u.get('last_status_message') or u.get('current_process') or ''}")
+        time.sleep(every)
+
+
+def list_entries(upload_id, token):
+    out, after = [], None
+    while True:
+        _, d = request('GET', f'/uploads/{upload_id}/entries', token,
+                       query={'page_size': 100, 'page_after_value': after})
+        out += d.get('data', [])
+        after = (d.get('pagination') or {}).get('next_page_after_value')
+        if not after:
+            return out
+
+
+def summarize(upload, entries, report=None):
+    print(f"\nupload  {upload['upload_id']}  '{upload.get('upload_name')}'")
+    print(f"status  {upload.get('process_status')} | published={upload.get('published')} | "
+          f"entries={len(entries)} | {upload.get('last_status_message') or ''}")
+    by = {}
+    for e in entries:
+        by[e.get('process_status')] = by.get(e.get('process_status'), 0) + 1
+    print('entry status counts:', by)
+    bad = [e for e in entries if e.get('errors') or e.get('process_status') != 'SUCCESS']
+    warn = [e for e in entries if e.get('warnings')]
+    print(f'entries with errors/failures: {len(bad)}; with warnings: {len(warn)}')
+    for e in bad[:30]:
+        print(f"  ✗ {e['mainfile']} [{e.get('parser_name')}] {e.get('process_status')}: {'; '.join(e.get('errors') or [])[:300]}")
+    for e in warn[:15]:
+        print(f"  ! {e['mainfile']}: {'; '.join(e.get('warnings') or [])[:200]}")
+    print('open in GUI:', gui_url(upload['upload_id']))
+    if report:
+        Path(report).write_text(json.dumps({'upload': upload, 'entries': entries}, indent=1, default=str))
+        print('report written to', report)
+
+
+# ---------------------------------------------------------------- commands
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    sub.add_parser('info')
+    sub.add_parser('whoami')
+    p = sub.add_parser('upload')
+    p.add_argument('directory')
+    p.add_argument('--name', required=True)
+    p.add_argument('--report')
+    p.add_argument('--no-wait', action='store_true')
+    p = sub.add_parser('status')
+    p.add_argument('upload_id')
+    p = sub.add_parser('entries')
+    p.add_argument('upload_id')
+    p.add_argument('--report')
+    p = sub.add_parser('reprocess')
+    p.add_argument('upload_id')
+    p.add_argument('--report')
+    p = sub.add_parser('replace')
+    p.add_argument('upload_id')
+    p.add_argument('file')
+    p.add_argument('--root', required=True)
+    p = sub.add_parser('delete')
+    p.add_argument('upload_id')
+    p.add_argument('--yes', action='store_true')
+    a = ap.parse_args()
+
+    envf = load_env()
+    print(f'API: {base_url()}' + (f'  (config: {envf})' if envf else ''))
+
+    if a.cmd == 'info':
+        _, d = request('GET', '/info')
+        print(f"NOMAD {d.get('version')} | deployment {d.get('deployment')} | oasis={d.get('oasis')}")
+        return
+    token = get_token()
+    if a.cmd == 'whoami':
+        _, d = request('GET', '/users/me', token)
+        print(f"authenticated as {d.get('name') or d.get('username')} (user_id {d.get('user_id')})")
+    elif a.cmd == 'upload':
+        src = Path(a.directory).resolve()
+        if not src.is_dir():
+            sys.exit(f'not a directory: {src}')
+        body, ctype = multipart('file', 'upload.zip', zip_dir(src))
+        _, d = request('POST', '/uploads', token, data=body, headers={'Content-Type': ctype},
+                       query={'upload_name': a.name, 'file_name': 'upload.zip'})
+        uid = d['upload_id']
+        print(f'created upload {uid} (unpublished)')
+        if a.no_wait:
+            print('open in GUI:', gui_url(uid))
+            return
+        u = wait(uid, token)
+        summarize(u, list_entries(uid, token), a.report)
+    elif a.cmd == 'status':
+        _, d = request('GET', f'/uploads/{a.upload_id}', token)
+        u = d['data']
+        print(json.dumps({k: u.get(k) for k in ['upload_name', 'process_status', 'process_running',
+                                                 'last_status_message', 'published', 'errors']}, indent=1))
+    elif a.cmd == 'entries':
+        _, d = request('GET', f'/uploads/{a.upload_id}', token)
+        summarize(d['data'], list_entries(a.upload_id, token), a.report)
+    elif a.cmd == 'reprocess':
+        request('POST', f'/uploads/{a.upload_id}/action/process', token, timeout=120)
+        print('reprocessing', a.upload_id)
+        u = wait(a.upload_id, token, every=15)
+        summarize(u, list_entries(a.upload_id, token), a.report)
+    elif a.cmd == 'replace':
+        root, f = Path(a.root).resolve(), Path(a.file).resolve()
+        rel = f.relative_to(root).as_posix()
+        folder = rel.rsplit('/', 1)[0] if '/' in rel else ''
+        boundary = uuid.uuid4().hex
+        body = (f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{f.name}"\r\n'
+                'Content-Type: application/octet-stream\r\n\r\n').encode() + f.read_bytes() + f'\r\n--{boundary}--\r\n'.encode()
+        request('PUT', f'/uploads/{a.upload_id}/raw/{folder}', token, data=body,
+                headers={'Content-Type': f'multipart/form-data; boundary={boundary}'},
+                query={'wait_for_processing': 'false'}, timeout=300)
+        print('replaced', rel)
+        time.sleep(5)
+        u = wait(a.upload_id, token, every=10)
+        summarize(u, list_entries(a.upload_id, token))
+    elif a.cmd == 'delete':
+        if not a.yes:
+            sys.exit('refusing to delete without --yes')
+        request('DELETE', f'/uploads/{a.upload_id}', token)
+        print('deletion requested for', a.upload_id)
+
+
+if __name__ == '__main__':
+    main()

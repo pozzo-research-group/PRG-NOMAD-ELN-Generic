@@ -365,9 +365,13 @@ definitions:
               adaptor: RawFileAdaptor
 
     PRGCampaign:
-      description: Goal-directed study grouping runs, measurements and analyses (ontology "Campaign").
+      description: >-
+        Goal-directed study grouping runs, measurements and analyses (ontology "Campaign").
+        Built on Entity, not Experiment: NOMAD's Experiment normalizer replaces workflow2 tasks
+        with bare references, so the campaign's workflow2 (tasks with inputs/outputs) is written
+        explicitly in the entry file instead.
       base_sections:
-        - nomad.datamodel.metainfo.basesections.Experiment
+        - nomad.datamodel.metainfo.basesections.Entity
         - nomad.datamodel.data.EntryData
       quantities:
         goal:
@@ -378,6 +382,13 @@ definitions:
         sample_sets:
           type: '#/PRGSampleSet'
           shape: ['*']
+          m_annotations:
+            eln:
+              component: ReferenceEditQuantity
+        activities:
+          type: nomad.datamodel.metainfo.basesections.Activity
+          shape: ['*']
+          description: Runs, measurements and analyses that belong to this campaign.
           m_annotations:
             eln:
               component: ReferenceEditQuantity
@@ -497,43 +508,56 @@ definitions:
             eln:
               component: StringEditQuantity
 
+    ScatteringCurveResult:
+      description: >-
+        Reduced 1D scattering curve of a measurement. The data live in a NeXus NXcanSAS file,
+        parsed by NOMAD's NeXus parser (own entry, H5Web viewer); this result links to it.
+      base_sections:
+        - nomad.datamodel.metainfo.basesections.MeasurementResult
+      quantities:
+        nexus_entry:
+          type: nomad.datamodel.data.ArchiveSection
+          description: The NXcanSAS entry holding I(Q).
+          m_annotations:
+            eln:
+              component: ReferenceEditQuantity
+        q_min:
+          type: np.float64
+          unit: 1/angstrom
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        q_max:
+          type: np.float64
+          unit: 1/angstrom
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        n_points:
+          type: int
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+
     ScatteringCurveMeasurement:
       description: >-
-        SAXS / USAXS on the Xenocs Xeuss 3.0. The reduced 1D curve is read directly from
-        the XSACT .dat export by NOMAD's tabular parser and plotted automatically.
+        SAXS / USAXS on the Xenocs Xeuss 3.0. ELN record (sample, instrument, settings, files);
+        the reduced curve is stored as NeXus NXcanSAS (nexus_file) and linked as the result.
       base_sections:
         - '#/PRGMeasurement'
-        - nomad.parsing.tabular.TableData
-        - nomad.datamodel.metainfo.plot.PlotSection
-      m_annotations:
-        eln:
-          hide: ['fill_archive_from_datafile']
-        plotly_graph_object:
-          - label: I(q), log-log
-            index: 0
-            data:
-              x: '#q'
-              y: '#intensity'
-            layout:
-              xaxis:
-                type: log
-                title: q (1/Å)
-              yaxis:
-                type: log
-                title: I (a.u.)
       quantities:
         data_file:
           type: str
-          description: Reduced, merged 1D curve exported by XSACT (.dat).
+          description: Instrument export as produced (XSACT .dat).
           m_annotations:
-            tabular_parser:
-              parsing_options:
-                comment: '#'
-                sep: '\s+'
-              mapping_options:
-                - mapping_mode: column
-                  file_mode: current_entry
-                  sections: ['#root']
+            browser:
+              adaptor: RawFileAdaptor
+            eln:
+              component: FileEditQuantity
+        nexus_file:
+          type: str
+          description: The same curve as NeXus NXcanSAS (.nxs), the standard format NOMAD parses and plots.
+          m_annotations:
             browser:
               adaptor: RawFileAdaptor
             eln:
@@ -575,25 +599,10 @@ definitions:
           m_annotations:
             eln:
               component: StringEditQuantity
-        q:
-          type: np.float64
-          shape: ['*']
-          unit: 1/angstrom
-          m_annotations:
-            tabular:
-              name: q(A-1)
-        intensity:
-          type: np.float64
-          shape: ['*']
-          m_annotations:
-            tabular:
-              name: I_select_range(a.u.)
-        intensity_uncertainty:
-          type: np.float64
-          shape: ['*']
-          m_annotations:
-            tabular:
-              name: sigI(a.u.)
+      sub_sections:
+        results:
+          repeats: true
+          section: '#/ScatteringCurveResult'
 
     P3HTFilmDesignTable:
       description: >-
