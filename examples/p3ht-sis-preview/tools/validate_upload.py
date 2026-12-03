@@ -3,11 +3,13 @@ report errors/warnings, and save the processed archives as JSON.
 
 Usage (run from anywhere):
     python validate_upload.py <upload dir> <output dir for processed archives>
-Requires `pip install nomad-lab` (tested with 2.0.1) and libmagic.
+Requires `pip install nomad-lab pynxtools` (tested with 2.0.1 / 0.16.0, as on central NOMAD) and libmagic.
 """
 
+import io
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -56,14 +58,26 @@ class Collect:
 
 
 summary = []
-files = sorted(p for p in upload.rglob('*.archive.yaml'))
+files = sorted(p for p in upload.rglob('*.archive.yaml')) + sorted(upload.rglob('*.nxs'))
 for f in files:
     rel = f.relative_to(upload).as_posix()
     log = Collect()
     try:
+        if f.suffix == '.nxs':  # NeXus files go through NOMAD's own parser matching (pynxtools)
+            from nomad.client import parse
+            archive = parse(str(f), logger=log)[0]
+            normalize_all(archive, logger=log)
+            d = archive.m_to_dict(with_root_def=False)
+            (out / (rel.replace('/', '__') + '.json')).write_text(json.dumps(d, default=str, indent=1))
+            summary.append({'file': rel, 'status': 'ok', 'errors': [e for e in log.events if e[0] == 'error'],
+                            'warnings': [e for e in log.events if e[0] == 'warning']})
+            print(f"ok     E{len(summary[-1]['errors'])} W{len(summary[-1]['warnings'])}  {rel}")
+            continue
         archive = EntryArchive(m_context=CTX, metadata=EntryMetadata(mainfile=rel))
-        with open(f) as fh:
-            ArchiveParser().parse_file(rel, fh, archive, logger=log)
+        # ../upload/archive/mainfile/<path>#data needs processed archives on a server; offline we
+        # check the same target through its raw file instead (the file itself is not changed).
+        text = re.sub(r'\.\./upload/archive/mainfile/(\S+?)#/?data', r'../upload/raw/\1#/data', f.read_text())
+        ArchiveParser().parse_file(rel, io.StringIO(text), archive, logger=log)
         normalize_all(archive, logger=log)
         d = archive.m_to_dict(with_root_def=False)
         target = out / (rel.replace('/', '__') + '.json')

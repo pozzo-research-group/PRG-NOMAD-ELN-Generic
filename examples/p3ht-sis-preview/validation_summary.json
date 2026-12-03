@@ -24,139 +24,139 @@
   "warnings": []
  },
  {
-  "file": "inventory/substances/PS-PI-PS_Aldrich.archive.yaml",
+  "file": "inventory/substances/PRG_SUB_PS-PI-PS_Aldrich.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "inventory/substances/RRa-P3HT_RiekeMetals_4007.archive.yaml",
+  "file": "inventory/substances/PRG_SUB_RRa-P3HT_RiekeMetals-4007.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "inventory/substances/chloroform_Fisher.archive.yaml",
+  "file": "inventory/substances/PRG_SUB_chloroform_FisherChemical.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "measurements/SAXS_PRG-P3HT-0001.archive.yaml",
+  "file": "measurements/SAXS_PRG_P3HT_RRa-01wt-110C_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "measurements/SAXS_PRG-P3HT-0002.archive.yaml",
+  "file": "measurements/SAXS_PRG_P3HT_RRa-01wt-150C_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "measurements/SAXS_PRG-P3HT-0003.archive.yaml",
+  "file": "measurements/SAXS_PRG_P3HT_RRa-01wt-250C_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "measurements/SAXS_PRG-P3HT-0004.archive.yaml",
+  "file": "measurements/SAXS_PRG_P3HT_RRa-01wt-cast_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "measurements/SAXS_PRG-P3HT-0005.archive.yaml",
+  "file": "measurements/SAXS_PRG_P3HT_RRa-05wt-110C_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "measurements/SAXS_PRG-P3HT-0006.archive.yaml",
+  "file": "measurements/SAXS_PRG_P3HT_RRa-05wt-150C_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "measurements/SAXS_PRG-P3HT-0007.archive.yaml",
+  "file": "measurements/SAXS_PRG_P3HT_RRa-05wt-250C_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "measurements/SAXS_PRG-P3HT-0008.archive.yaml",
+  "file": "measurements/SAXS_PRG_P3HT_RRa-05wt-cast_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "measurements/SAXS_PRG-P3HT-0009.archive.yaml",
+  "file": "measurements/SAXS_PRG_P3HT_RRa-10wt-110C_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "measurements/SAXS_PRG-P3HT-0010.archive.yaml",
+  "file": "measurements/SAXS_PRG_P3HT_RRa-10wt-150C_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "measurements/SAXS_PRG-P3HT-0011.archive.yaml",
+  "file": "measurements/SAXS_PRG_P3HT_RRa-10wt-250C_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "measurements/SAXS_PRG-P3HT-0012.archive.yaml",
+  "file": "measurements/SAXS_PRG_P3HT_RRa-10wt-cast_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "measurements/SAXS_PRG-P3HT-0013.archive.yaml",
+  "file": "measurements/SAXS_PRG_P3HT_RRa-15wt-110C_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "measurements/SAXS_PRG-P3HT-0014.archive.yaml",
+  "file": "measurements/SAXS_PRG_P3HT_RRa-15wt-150C_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "measurements/SAXS_PRG-P3HT-0015.archive.yaml",
+  "file": "measurements/SAXS_PRG_P3HT_RRa-15wt-250C_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "measurements/SAXS_PRG-P3HT-0016.archive.yaml",
+  "file": "measurements/SAXS_PRG_P3HT_RRa-15wt-cast_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "measurements/USAXS_PRG-P3HT-0009.archive.yaml",
+  "file": "measurements/USAXS_PRG_P3HT_RRa-01wt-150C_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "measurements/USAXS_PRG-P3HT-0010.archive.yaml",
+  "file": "measurements/USAXS_PRG_P3HT_RRa-05wt-150C_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "measurements/USAXS_PRG-P3HT-0011.archive.yaml",
+  "file": "measurements/USAXS_PRG_P3HT_RRa-10wt-150C_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "measurements/USAXS_PRG-P3HT-0017.archive.yaml",
+  "file": "measurements/USAXS_PRG_P3HT_SIS-control-150C_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
@@ -192,103 +192,181 @@
   "warnings": []
  },
  {
-  "file": "samples/PRG-P3HT-0001_RRa-01wt-cast.archive.yaml",
+  "file": "samples/PRG_P3HT_RRa-01wt-110C-castfilm_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "samples/PRG-P3HT-0002_RRa-05wt-cast.archive.yaml",
+  "file": "samples/PRG_P3HT_RRa-01wt-110C_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "samples/PRG-P3HT-0003_RRa-10wt-cast.archive.yaml",
+  "file": "samples/PRG_P3HT_RRa-01wt-150C-castfilm_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "samples/PRG-P3HT-0004_RRa-15wt-cast.archive.yaml",
+  "file": "samples/PRG_P3HT_RRa-01wt-150C_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "samples/PRG-P3HT-0005_RRa-01wt-110C.archive.yaml",
+  "file": "samples/PRG_P3HT_RRa-01wt-250C-castfilm_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "samples/PRG-P3HT-0006_RRa-05wt-110C.archive.yaml",
+  "file": "samples/PRG_P3HT_RRa-01wt-250C_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "samples/PRG-P3HT-0007_RRa-10wt-110C.archive.yaml",
+  "file": "samples/PRG_P3HT_RRa-01wt-cast_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "samples/PRG-P3HT-0008_RRa-15wt-110C.archive.yaml",
+  "file": "samples/PRG_P3HT_RRa-05wt-110C-castfilm_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "samples/PRG-P3HT-0009_RRa-01wt-150C.archive.yaml",
+  "file": "samples/PRG_P3HT_RRa-05wt-110C_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "samples/PRG-P3HT-0010_RRa-05wt-150C.archive.yaml",
+  "file": "samples/PRG_P3HT_RRa-05wt-150C-castfilm_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "samples/PRG-P3HT-0011_RRa-10wt-150C.archive.yaml",
+  "file": "samples/PRG_P3HT_RRa-05wt-150C_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "samples/PRG-P3HT-0012_RRa-15wt-150C.archive.yaml",
+  "file": "samples/PRG_P3HT_RRa-05wt-250C-castfilm_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "samples/PRG-P3HT-0013_RRa-01wt-250C.archive.yaml",
+  "file": "samples/PRG_P3HT_RRa-05wt-250C_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "samples/PRG-P3HT-0014_RRa-05wt-250C.archive.yaml",
+  "file": "samples/PRG_P3HT_RRa-05wt-cast_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "samples/PRG-P3HT-0015_RRa-10wt-250C.archive.yaml",
+  "file": "samples/PRG_P3HT_RRa-10wt-110C-castfilm_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "samples/PRG-P3HT-0016_RRa-15wt-250C.archive.yaml",
+  "file": "samples/PRG_P3HT_RRa-10wt-110C_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
  },
  {
-  "file": "samples/PRG-P3HT-0017_SIS-control-150C.archive.yaml",
+  "file": "samples/PRG_P3HT_RRa-10wt-150C-castfilm_20230816.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG_P3HT_RRa-10wt-150C_20230816.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG_P3HT_RRa-10wt-250C-castfilm_20230816.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG_P3HT_RRa-10wt-250C_20230816.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG_P3HT_RRa-10wt-cast_20230816.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG_P3HT_RRa-15wt-110C-castfilm_20230816.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG_P3HT_RRa-15wt-110C_20230816.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG_P3HT_RRa-15wt-150C-castfilm_20230816.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG_P3HT_RRa-15wt-150C_20230816.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG_P3HT_RRa-15wt-250C-castfilm_20230816.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG_P3HT_RRa-15wt-250C_20230816.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG_P3HT_RRa-15wt-cast_20230816.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG_P3HT_SIS-control-150C-castfilm_20230816.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "samples/PRG_P3HT_SIS-control-150C_20230816.archive.yaml",
   "status": "ok",
   "errors": [],
   "warnings": []
@@ -301,6 +379,126 @@
  },
  {
   "file": "schema/prg_eln.archive.yaml",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/110C/Runs_0_vd_00008-00009_merged_merged_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/110C/Runs_0_vd_00010-00011_merged_merged_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/110C/Runs_0_vd_00012-00013_merged_merged_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/110C/Runs_0_vd_00030-00031_merged_merged_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/150C/Overnight_Run_0_vd_00312-00313_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/150C/Overnight_Run_0_vd_00318-00319_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/150C/Overnight_Run_0_vd_00324-00325_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/150C/Overnight_Run_0_vd_00330-00331_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/250C/Runs_0_vd_00040-00041_merged_merged_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/250C/Runs_0_vd_00042-00043_merged_merged_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/250C/Runs_0_vd_00044-00045_merged_merged_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/250C/Runs_0_vd_00062-00063_merged_merged_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/As_Cast/Overnight_Run_0_vd_00222-00223_merged_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/As_Cast/Overnight_Run_0_vd_00230-00231_merged_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/As_Cast/Overnight_Run_0_vd_00238-00239_merged_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/saxs/As_Cast/Overnight_Run_0_vd_00246-00247_merged_mergedselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/usaxs/150_RRa_P3HT/usaxs_scan_000001_subselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/usaxs/150_RRa_P3HT/usaxs_scan_000002_subselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/usaxs/150_RRa_P3HT/usaxs_scan_000003_subselectrange.nxs",
+  "status": "ok",
+  "errors": [],
+  "warnings": []
+ },
+ {
+  "file": "instrument_data/usaxs/150_RRa_P3HT/usaxs_scan_000008_subselectrange.nxs",
   "status": "ok",
   "errors": [],
   "warnings": []

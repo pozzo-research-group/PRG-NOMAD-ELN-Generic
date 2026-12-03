@@ -18,7 +18,9 @@
 3. **Provenance backbone (PROV-O style).** Entities are generated and used by activities carried out by agents (people or robots).
 4. **Template vs. instance.** A **Protocol** describes what should happen; a **SynthesisRun** records what did.
 5. **Everything made in the lab is a Sample.** Stocks, intermediates, final materials, aliquots and controls are distinguished by `kind` and linked by `derived_from`.
-6. **The system mints identity.** Every entry has an immutable lab ID; labels, old numbers, robot UUIDs, plate + well and file stems are **aliases**.
+6. **The system mints identity.** Every entry has an immutable lab ID, and labels, old numbers, robot UUIDs, plate + well and file stems are **aliases**.
+   - **Samples:** `PRG_<PROJECT>_<descriptor>_<YYYYMMDD>`, e.g. `PRG_P3HT_RRa-01wt-150C_20230816`. The date is when the sample was made. For translated records without one, the earliest documented date is used and noted.
+   - **Substances:** `PRG_SUB_<substance>_<supplier>-<product>_<lot>`, e.g. `PRG_SUB_RRa-P3HT_RiekeMetals-4007`, omitting unknown parts. Provenance fields: source type (purchased, synthesized in-house, gift), supplier product name, lot, date received, received by, storage location, certificates, the synthesis run for in-house materials, and a provenance note.
 7. **One standard for all data.** New records and records translated from existing data use the same classes, fields and validation. Translation fills what it can; what it cannot stays blank, and conflicts are recorded as issues. Nothing is guessed.
 8. **Values carry provenance.** Each parameter records whether it was entered, parsed, robot-logged, a protocol default, or translated from existing records.
 9. **Simulations use NOMAD's own model.** The PRG schema covers laboratory work. Occasional simulation results are documented with NOMAD's computational data model and linked to the related lab entries.
@@ -173,7 +175,7 @@ Group examples: metadynamics MD (Lachowski 2023), HOOMD-blue particle dynamics a
 | Container | `Entity` | planned | Preview uses text fields |
 | Protocol | `Entity` + `EntryData` | ✓ | |
 | SynthesisRun / Step | `Process` / `ProcessStep` | ✓ | Samples → workflow outputs; steps → tasks |
-| Measurement | `Measurement` (+ `TableData`, `PlotSection`) | ✓ | Tabular parser reads instrument exports |
+| Measurement | `Measurement` (ELN record: sample, instrument, settings, files) | ✓ | Its result links to a standard data entry. Scattering: **NeXus NXcanSAS** file parsed by NOMAD's NeXus parser (pynxtools), shown in H5Web. Other techniques: tabular parser on text exports until a community format exists. |
 | Analysis | `Analysis` / `AnalysisResult` | planned | |
 | Instrument | `Instrument` | ✓ | |
 | Campaign | `Experiment` | ✓ | Activities as steps; plus references to related simulation entries |
@@ -188,7 +190,8 @@ External alignment (later): PROV-O, CHMO, ChEBI/PubChem, NeXus/NXcanSAS, QUDT.
 
 ## 6. Implementation notes for NOMAD 2.0.1
 
-1. **References.** Use `../upload/raw/<path>#/data` within an upload and also store the target's `lab_id`. Schema reference: `m_def: ../upload/raw/schema/prg_eln.archive.yaml#SectionName`.
+1. **References.** Use `../upload/archive/mainfile/<path>#data` for all references between entries, and also store the target's `lab_id`. The raw form (`../upload/raw/<path>#/data`) parses, but the NOMAD interface reports "Could not resolve the url" in reference fields and workflow links stay empty (both seen on central NOMAD). Only the schema is referenced in raw form: `m_def: ../upload/raw/schema/prg_eln.archive.yaml#SectionName`.
+   - **Folder names:** do not name an upload folder `raw/`. NOMAD's NeXus viewer strips a leading `raw/` from file paths ("File not found"); the preview uses `instrument_data/`.
 2. **Design-table fields.**
    - Store values in the template's units; tabular `unit:` conversion fails on scalar cells.
    - Use `str` with documented allowed values instead of `Enum`; enum values become numpy objects in table-created entries.
@@ -197,7 +200,13 @@ External alignment (later): PROV-O, CHMO, ChEBI/PubChem, NeXus/NXcanSAS, QUDT.
 4. **Dates.** An empty `datetime` is stamped with entry-creation time. Translated entries say in their description that the original date is unknown.
 5. **Offline testing.** `nomad parse` resolves `../upload/raw/` relative to the mainfile; an Oasis resolves it from the upload root. Use `tools/validate_upload.py`. New-entry creation and cross-entry workflow assembly need a running Oasis.
 6. **YAML vs Python.** YAML covers sections, forms, plots and table import. Header-based parsing, ID minting, composition from fractions, validation and search apps need a Python plugin.
-7. **Additions since the preview schema** (not yet implemented):
+7. **Standard data formats first.** NXcanSAS files must use UTF-8 string datasets (fixed-length bytes are ignored by the parser) and enumeration values exactly as defined (e.g. radiation `Fixed Tube X-ray`).
+   Reduced SAS curves are written as **NXcanSAS** (NeXus application definition for reduced small-angle scattering data; supported by DAWN, SasView, Mantid). NOMAD parses them as their own entries with a standard viewer, and the ELN measurement's result references that entry. Raw exports stay alongside. Check `pynx inspect-appdef <NXdef>` for other techniques before inventing a custom layout.
+8. **Workflows are written explicitly where NOMAD does not build them.**
+   - `Process` fills only outputs, so the inputs of a synthesis run go in the entry's `workflow2.inputs`.
+   - Measurement outputs come from `results`.
+   - The campaign is an `Entity` with a hand-written `workflow2`, in which every task lists its inputs and outputs. This is because NOMAD's `Experiment` normalizer replaces the tasks with bare references, and the graph then shows unconnected boxes (seen on central NOMAD).
+9. **Additions since the preview schema** (not yet implemented):
    - Issue subsection
    - the `translated from existing records` value source
    - a description note for unknown dates

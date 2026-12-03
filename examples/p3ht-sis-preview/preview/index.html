@@ -190,11 +190,11 @@ const FEATURES=[
 ['Elemental composition from formula','P3HT repeat unit C10H14S → C, H, S fractions, searchable as <code>results.material.elements</code>.','Verified'],
 ['Cross-entry references','Samples → substances, runs → samples/protocol/instruments, measurements → samples, set and campaign → everything. Uses <code>../upload/raw/…#/data</code>.','Verified'],
 ['Automatic workflow (<code>workflow2</code>)','Runs list samples as outputs; steps become tasks. Measurements list samples as inputs. The campaign assembles all 24 activities.','Verified; campaign graph fills on Oasis'],
-['<code>lab_id</code> and <code>results.eln</code> indexing','Minted IDs (PRG-P3HT-0009) indexed with names, sections and methods for search; references also carry <code>lab_id</code>.','Verified'],
+['<code>lab_id</code> and <code>results.eln</code> indexing','Minted IDs (PRG_P3HT_RRa-01wt-150C_20230816) indexed with names, sections and methods for search; references also carry <code>lab_id</code>.','Verified'],
 ['Search on custom quantities','<code>data.press_temperature</code>, <code>data.cp_weight_percent</code>, <code>data.technique</code> … become search quantities of the Oasis.','Reported by local processing; UI needs Oasis']];
 
 const FIND=[
-'<b>Three identities for one film.</b> Sample PRG-P3HT-0009 was "SAXS table #452", "USAXS table #404", <code>CF_RRa_1_3p_150</code>, <code>1wtp_RRa_60kDa_150_SIS</code> and well <code>Overnight_Run:C4</code>. All are now aliases of one ID.',
+'<b>Three identities for one film.</b> Sample PRG_P3HT_RRa-01wt-150C_20230816 was "SAXS table #452", "USAXS table #404", <code>CF_RRa_1_3p_150</code>, <code>1wtp_RRa_60kDa_150_SIS</code> and well <code>Overnight_Run:C4</code>. All are now aliases of one ID.',
 '<b>Units in tabular import.</b> NOMAD 2.0.1 fails to convert units for scalar cells (<code>tabular: unit:</code>). Workaround: store the design quantities in the template\'s units (°C, min).',
 '<b>Enums in table-created entries.</b> When the design table creates new entries, NOMAD 2.0.1 writes enum values as numpy objects (<code>!!python/object</code>) into the new files. Design-table columns therefore use plain text fields with the allowed values in their description.',
 '<b>"0" used as empty.</b> The legacy table wrote 0 °C for as-cast films; the design template leaves those cells empty, so nothing false is stored.',
@@ -357,7 +357,7 @@ function boot(data){
  $('#find').innerHTML=FIND.map(f=>`<li>${f}</li>`).join('');
  COLT=buildGraph();new ResizeObserver(drawMap).observe($('#map'));
  renderFacets();runSearch();
- select(E.find(e=>e.lab_id==='PRG-P3HT-0009').id,false);
+ select((E.find(e=>e.lab_id==='PRG_P3HT_RRa-01wt-150C_20230816')||E.find(e=>e.group==='sample')).id,false);
 }
 $('#card').innerHTML='<p class="note">Loading the processed archives…</p>';
 fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(boot).catch(err=>{$('#card').innerHTML=`<p>Could not load data.json (${esc(err.message)}).</p>`});

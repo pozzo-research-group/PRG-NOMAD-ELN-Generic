@@ -67,7 +67,7 @@ def downsample(q, i, n=140):
 entries = []
 summary = {s['file']: s for s in json.loads((processed / '_validation_summary.json').read_text())}
 for f in sorted(processed.glob('*.json')):
-    if f.name.startswith('_'):
+    if f.name.startswith('_') or '.nxs.' in f.name:
         continue
     rel = f.name[:-5].replace('__', '/')
     a = json.loads(f.read_text())
@@ -95,6 +95,12 @@ for f in sorted(processed.glob('*.json')):
     if 'q' in data:
         e['curve'] = downsample(data['q'], data['intensity'])
         e['n_points'] = len(data['q'])
+    elif data.get('data_file', '').endswith('.dat'):  # v0.2+: curve lives in NXcanSAS; read the export
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from dat_to_nxcansas import read_xsact
+        _, _, q, i, _ = read_xsact(upload / data['data_file'])
+        e['curve'] = downsample(list(q), list(i))
+        e['n_points'] = len(q)
     if section == 'Schema package' or rel.startswith('schema/'):
         defs = a.get('definitions', {})
         e['sections'] = [s.get('name') for s in defs.get('section_definitions', [])]
