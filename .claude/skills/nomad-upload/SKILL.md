@@ -9,7 +9,12 @@ Uploads a folder that follows the PRG ELN layout to NOMAD as a **new, unpublishe
 
 ## Resuming work
 
-Read `docs/STATUS.md` first. It lists the current test uploads (with IDs), what is verified and the next steps. Update it when uploads are created or deleted, or when findings change.
+Read `docs/dev/STATUS.md` first. It lists the current test uploads (with IDs), what is verified and the next steps. Update it when uploads are created or deleted, or when findings change.
+
+## Living uploads vs test uploads
+
+- **A project's real data live in one upload per campaign** that grows over time. Create it once (`upload`), then add each batch with `add`. Never delete and re-create it: entry IDs change and links break. Publishing happens with the PI at paper time.
+- **Test uploads** (name containing `TEST`) are for trying tools and schema changes; delete them when the user asks.
 
 ## Rules
 
@@ -41,7 +46,7 @@ Run commands from the repository root. The client uses only the Python standard 
    - **Processing** must report 0 errors. "Offline-only" errors (a reference two levels deep, entry creation from a design table) are resolved on the server and do not block.
    - **Other files claimed by a parser** become extra entries on the server; expect none unless intended.
    - The folder must contain its schema files (`schema/prg_eln.archive.yaml` and the project's `schema/prg_<project>.archive.yaml`), because entries reference them as `../upload/raw/schema/<file>#Section`.
-   If `nomad-lab` is not installed, set it up as described in `docs/STATUS.md` → Environment: a virtualenv with `nomad-lab`, plus `libmagic`. Run it with `DYLD_FALLBACK_LIBRARY_PATH` pointing at libmagic if it comes from conda. If validation is not possible, say so and rely on the server's processing report.
+   If `nomad-lab` is not installed, set it up as described in `docs/dev/STATUS.md` → Environment: a virtualenv with `nomad-lab`, plus `libmagic`. Run it with `DYLD_FALLBACK_LIBRARY_PATH` pointing at libmagic if it comes from conda. If validation is not possible, say so and rely on the server's processing report.
 
 4. **Upload and wait for processing**
    ```bash
@@ -58,7 +63,13 @@ Run commands from the repository root. The client uses only the Python standard 
 
    Expected: one entry per `.archive.yaml` file (including the schema files) plus one per `.nxs` file; nothing else unless local validation listed it. P3HT: 85 entries; SILICA: 359.
 
-6. **Follow-ups**
+6. **Add a batch to a living upload** (the files go in at the same relative paths; same-named files are replaced; processing runs once):
+   ```bash
+   python3 .claude/skills/nomad-upload/scripts/nomad_client.py add <upload_id> <batch-folder> --report <report.json>
+   ```
+   The batch folder holds only the new or changed files, laid out like the upload (e.g. `samples/…`, `measurements/…`, `instrument_data/…`).
+
+7. **Follow-ups**
    ```bash
    python3 .claude/skills/nomad-upload/scripts/nomad_client.py status <upload_id>
    python3 .claude/skills/nomad-upload/scripts/nomad_client.py entries <upload_id> --report <file>
@@ -85,13 +96,13 @@ A personal access token needs the scopes `uploads:read`, `uploads:write`, `entri
 - `.nxs` files (NeXus, e.g. NXcanSAS scattering curves) are parsed by NOMAD's NeXus parser (`pynxtools.nomad.parsers:nexus_parser`) into their own entries, so expect one extra entry per file. For local validation, install `pynxtools` at the server's version (`info` lists plugins; central uses 0.16.0).
 - NOMAD's `Experiment` normalizer replaces a campaign's workflow tasks with bare references, so the graph shows unconnected boxes. Use an `Entity`-based campaign with an explicit `workflow2` in which every task lists its inputs and outputs.
 - A `NotUniqueError … duplicate key … package_definition` failure on one entry is a transient server-side race when NOMAD stores the schema package. Fix it with `replace` (re-send that file) or `reprocess`; the file itself is fine. Seen on central NOMAD for v0.4.
-- To update many files in an existing upload, send them together as one zip (`PUT /uploads/<id>/raw/` with a zip). NOMAD unpacks and reprocesses once; single-file updates sent back-to-back fail with "The upload is currently blocked by another process".
+- To update many files in an existing upload, send them together as one zip (`add`; `PUT /uploads/<id>/raw/` with a multipart zip). NOMAD unpacks and reprocesses once; single-file updates sent back-to-back fail with "The upload is currently blocked by another process". Central NOMAD intermittently drops the connection on these PUTs ("Remote end closed connection without response"); re-sending the same files is harmless, so the client retries them.
 - Workflows can nest: a task with `m_def: nomad.datamodel.metainfo.workflow.Workflow` and its own `tasks` is shown as a group (used to split the campaign by condition).
 - Central NOMAD sometimes drops connections on archive reads; the client retries GET requests automatically. `POST /uploads` must send `Accept: application/json`, or the reply is plain text.
 - **File-sync duplicates.** In a folder synced by iCloud Drive (the repository is in `~/Documents`), Dropbox or OneDrive, deleting and recreating files quickly makes copies named `name 2.ext`; uploaded, each `.nxs` copy became an extra entry (silica v0.1). The toolkit builds in a staging folder and syncs in place; the validator and client refuse such copies.
 - **Many parsed files in one folder** trigger the warning "This entry has many aux files in its directory". Put each measurement's files in their own folder.
-- **Workflow graph placement:** the entry overview shows the data card before the Workflow Graph card. A campaign that also lists every activity (137 references for silica v0.2) pushes the graph far down the page; keep campaign data short and let `workflow2` carry the links.
+- **Where users see the graph:** on the campaign **entry** page. Central NOMAD has two interfaces: the current one (`https://nomad-lab.eu/projects/<upload_id>/entries/<entry_id>`, used by the group) and the classic one (`/prod/v1/gui/...`, Overview tab). Give users links in the current form, to the campaign entry. In the classic interface the data card comes before the Workflow Graph card. A campaign that also lists every activity (137 references for silica v0.2) pushes the graph far down the page; keep campaign data short and let `workflow2` carry the links.
 - **Cross-file schemas work**: a project section can extend a core section with `base_sections: ['../upload/raw/schema/prg_eln.archive.yaml#PRGSample']`.
 - Local validation prints Python `SyntaxWarning: … is not derived from its definition` because all entries share one process; they are harmless (the same entries process cleanly on the server).
 - Design-table entries (`TableData`, `multiple_new_entries`) create new entries during processing. Expect more entries than files, named `<label>_<n>.<Section>.archive.yaml`.
-- Tabular-parser quirks: store values in template units, and use `str` rather than `Enum` for table-filled fields (see `docs/ONTOLOGY.md` §6).
+- Tabular-parser quirks: store values in template units, and use `str` rather than `Enum` for table-filled fields (see `docs/dev/ONTOLOGY.md` §6).

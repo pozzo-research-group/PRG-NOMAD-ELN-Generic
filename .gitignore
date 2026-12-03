@@ -11,3 +11,6 @@ nomad_reports/
 
 # Python caches
 __pycache__/
+
+# Generated NOMAD upload folders: rebuild with examples/<project>/tools/build_upload.py; the data live in NOMAD
+examples/*/upload/

@@ -1,6 +1,6 @@
 # Implementation preview: P3HT/SIS film series on NOMAD
 
-A working preview of the PRG generic ELN ([docs/PLAN.md](../../docs/PLAN.md), [docs/ONTOLOGY.md](../../docs/ONTOLOGY.md)) built for one real workflow: the RRa-P3HT / SIS heat-pressed film series from Scheiwiller, Mata & Pozzo, *Soft Matter* 2024 ([10.1039/d4sm00495g](https://doi.org/10.1039/d4sm00495g)). This workflow is manual synthesis followed by lab SAXS and USAXS.
+A working preview of the PRG generic ELN ([docs/dev/PLAN.md](../../docs/dev/PLAN.md), [docs/dev/ONTOLOGY.md](../../docs/dev/ONTOLOGY.md)) built for one real workflow: the RRa-P3HT / SIS heat-pressed film series from Scheiwiller, Mata & Pozzo, *Soft Matter* 2024 ([10.1039/d4sm00495g](https://doi.org/10.1039/d4sm00495g)). This workflow is manual synthesis followed by lab SAXS and USAXS.
 
 In the terms of the plan, this is a **translation** example: an existing, published campaign brought into the group's single data standard as far as the old records allow. Legacy identifiers are kept as aliases and nothing is invented; what the records leave open is stored as **issues** on the entries (rest-time conflict, undocumented "Align" column, unknown synthesis dates). The problems it surfaced are the reasons for the rules in [docs/DATA_RULES.md](../../docs/DATA_RULES.md).
 
@@ -15,7 +15,7 @@ The data product is a **NOMAD upload**. Every entry was processed by NOMAD's own
 | [`project/README.md`](project/README.md) | **The project introduction** (overview, goals, approach, design space, sample-name legend, known issues). Copied to `README.md` at the root of the upload and linked from the campaign entry. |
 | [`schema/prg_p3ht.archive.yaml`](schema/prg_p3ht.archive.yaml) | Project schema: `P3HTFilmSample` (extends the core `PRGSample` with the design variables) and `P3HTFilmDesignTable`. Everything else comes from the shared core. |
 | [`schema/design_table_template.csv`](schema/design_table_template.csv) | Header row of the design-table template for this project. |
-| [`upload/`](upload/) | **The NOMAD upload**: 3 substances, 3 instruments, 1 protocol, 17 samples + 13 intermediate cast films, 1 sample set, 4 synthesis runs, 20 SAXS/USAXS measurements with their `.dat` files and NXcanSAS curves, 1 campaign, 2 schema files. |
+| `upload/` (generated, not in git) | **The NOMAD upload**, written by `tools/build_upload.py` (see Reproduce): 3 substances, 3 instruments, 1 protocol, 17 samples + 13 intermediate cast films, 1 sample set, 4 synthesis runs, 20 SAXS/USAXS measurements with their `.dat` files and NXcanSAS curves, 1 campaign, 2 schema files, the project README. The current copy is in NOMAD (see [STATUS](../../docs/dev/STATUS.md)). |
 | [`design-table-upload/`](design-table-upload/) | Alternative route: a design-table entry plus its CSV. On an Oasis, NOMAD's tabular parser creates the 17 sample entries itself (cannot be checked offline). |
 | [`tools/build_upload.py`](tools/build_upload.py) | Translator: normalizes the legacy ESI tables, mints lab IDs, keeps legacy IDs as aliases, links each instrument file to its sample from the file header, records issues, and writes all entries with the shared toolkit. |
 | [`../../tools/validate_upload.py`](../../tools/validate_upload.py) | Shared validator: lint (IDs, references, folder names), NOMAD processing of every entry, parser check for other files. |
@@ -118,7 +118,7 @@ Central NOMAD upload `UjJLxTTiTsircaeoB1T39Q` (deleted 2026-12-03, superseded by
 ## Reproduce
 
 ```bash
-# environment: nomad-lab 2.0.1 + pynxtools 0.16.0 + libmagic (see docs/STATUS.md)
+# environment: nomad-lab 2.0.1 + pynxtools 0.16.0 + libmagic (see docs/dev/STATUS.md)
 ESI="../../Background Docs/2024_SoftMatter_Scheiwiller_P3HT-SIS-Elastomer-Blends"
 python tools/build_upload.py "$ESI/data/RSC-ESI-d4sm00495g1_RawData" "$ESI/supplementary/Scheiwiller2024_ESI_d4sm00495g2.pdf" upload
 python ../../tools/validate_upload.py upload /tmp/processed

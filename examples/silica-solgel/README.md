@@ -11,7 +11,7 @@ It uses the same rules ([DATA_RULES.md](../../docs/DATA_RULES.md)), core schema 
 | [`project/README.md`](project/README.md) | **The project introduction** (overview, goals, approach, design space, sample-name legend, known issues). Copied to `README.md` at the root of the upload and linked from the campaign entry. |
 | [`schema/prg_silica.archive.yaml`](schema/prg_silica.archive.yaml) | Project schema: `SilicaSolGelSample` extends the core `PRGSample` with the six design variables (TEOS, ammonia, water and ethanol volume fractions; CTAB and F127 concentrations) and the total volume. |
 | [`tools/build_upload.py`](tools/build_upload.py) | Translator: reads the published records and writes the entries with the shared toolkit. |
-| `upload/` | The generated upload folder (570 files, 36 MB), ready for NOMAD. Rebuild it rather than editing it. |
+| `upload/` (generated, not in git) | The upload folder (571 files, 36 MB) written by the build script (see Rebuild and check). The current copy is in NOMAD (see [STATUS](../../docs/dev/STATUS.md)). |
 
 ## What is in the upload (359 entries)
 
@@ -60,7 +60,7 @@ Not translated yet: the fully automated run of 2025-03-28 (code only in the data
 DATA="../../Background Docs/2025_DigitalDiscovery_Pelkie_Automated-Sol-Gel-Silica-SAXS"
 python tools/build_upload.py "$DATA/data/zenodo-16994907_automated-mesoporous-silica_data-and-code/automated-mesoporous-silica-main" \
     "$DATA/supplementary/Pelkie2025_ESI_d5dd00274e2.pdf" upload
-python ../../tools/validate_upload.py upload /tmp/silica-processed     # needs nomad-lab (see docs/STATUS.md)
+python ../../tools/validate_upload.py upload /tmp/silica-processed     # needs nomad-lab (see docs/dev/STATUS.md)
 ```
 
 The build is reproducible (a rebuild changes no files) and safe in folders synced by iCloud or Dropbox: it writes into a staging folder and then updates the upload folder in place.

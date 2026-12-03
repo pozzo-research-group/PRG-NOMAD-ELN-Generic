@@ -1,29 +1,40 @@
 # Project status and next steps
 
 > **Last updated:** 2026-12-03. Start here when resuming.
-> **Plan and decisions:** [PLAN.md](PLAN.md) (v0.5, decisions in §9) · [ONTOLOGY.md](ONTOLOGY.md) (v0.5) · [DATA_RULES.md](DATA_RULES.md) (v0.4) · adding a project: [NEW_PROJECT.md](NEW_PROJECT.md).
+> **Plan and decisions:** [PLAN.md](PLAN.md) (v0.5, decisions in §9) · [ONTOLOGY.md](ONTOLOGY.md) (v0.5) · rules and IDs: [DATA_RULES.md](../DATA_RULES.md) · students: [START_HERE.md](../START_HERE.md) · projects: [NEW_PROJECT.md](../NEW_PROJECT.md).
 
 ## Where things stand
 
 | Item | State |
 |---|---|
 | Background papers | 11 papers organized in `Background Docs/` with PDFs, supplementary files and READMEs. Downloaded Zenodo/GitHub data (~6.5 GB) are on disk but git-ignored. |
-| Student guide | `docs/STUDENT_GUIDE.md`: introductory guide for students, built on the P3HT/SIS example. Its Python search and NXcanSAS-download examples were tested on upload v0.5. |
+| Documentation (by reader) | **Students:** `docs/START_HERE.md` (10-minute intro), `docs/DATA_RULES.md` (rules + the only copy of the ID conventions), `docs/USING_NOMAD_DATA.md` (search/API examples, moved from the former student guide), `docs/GLOSSARY.md`, `docs/templates/PROJECT_README.md`. **Project setup:** `docs/NEW_PROJECT.md` (Part A no code, Part B NOMAD side). **Maintainers:** `docs/dev/` (this file, PLAN, ONTOLOGY). Tools are marked available or planned. Restructured 2026-12-03 after a review of onboarding (see "Review findings" below). |
 | Shared core | `schema/prg_eln.archive.yaml` (core schema v0.2: issues, components with amounts, measurement backgrounds, run files), `schema/projects.yaml` (project codes P3HT, SILICA), `tools/prg_eln/` (IDs, builder, NXcanSAS), `tools/validate_upload.py` (lint + processing + parser check). Each project adds `schema/prg_<project>.archive.yaml` and a build script. |
 | Plan, ontology, data rules | Agreed decisions D1–D6: IDs for every entry type (samples `PRG_<PROJECT>_<descriptor>_<YYYYMMDD>`, substances `PRG_SUB_<substance>_<supplier>-<product>_<lot>`, runs, measurements, sets, campaigns, instruments, protocols; DATA_RULES R1); every well is a Sample; stocks are `kind: stock`; storage split; one standard with blanks for unknown values; simulations follow NOMAD's computational model. Open questions Q7–Q12 remain (PLAN §9). |
-| P3HT/SIS example (project P3HT) | `examples/p3ht-sis-preview/`: project schema, upload folder (65 ELN entries + 20 NXcanSAS), translator and preview page. Rebuilt on the shared core as v0.6; local validation 85/85; uploaded as v0.6. |
-| Silica example (project SILICA) | `examples/silica-solgel/`: project schema, translator, upload folder (224 ELN entries + 135 NXcanSAS). Local validation 359/359, 0 errors. |
+| P3HT/SIS example (project P3HT) | `examples/p3ht-sis-preview/`: project README, project schema, translator, preview page. The generated `upload/` folder is not in git (rebuild with the build script). |
+| Silica example (project SILICA) | `examples/silica-solgel/`: project README, project schema, translator. The generated `upload/` folder is not in git. |
 | `nomad-upload` skill | `.claude/skills/nomad-upload/` (SKILL.md + `scripts/nomad_client.py`). Tested against central NOMAD: login, upload, processing report, single-file replacement. |
-| Central NOMAD, SILICA v0.3 (current) | **ID `ulsP0I3gQvutNuHFzPZasA`**, private and unpublished: [open](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/ulsP0I3gQvutNuHFzPZasA). **359/359 entries succeeded, 0 errors, 0 warnings.** Composition-based sample names (`PRG_SILICA_T0.83-N1.8-E37-C5-F6.9_20250329`), project README at the upload root linked from the campaign, slim campaign entry. Known gap: searchable elements miss Si (TEOS reaches samples through a stock with volumes only). |
-| Central NOMAD, P3HT v0.7 (current) | **ID `SCae7mfrS02QjOTpa7FbWQ`**, private and unpublished: [open](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/SCae7mfrS02QjOTpa7FbWQ). **85/85 entries succeeded, 0 errors, 0 warnings.** Project README, slim campaign entry. |
+| Central NOMAD, SILICA v0.3 (current) | **ID `ulsP0I3gQvutNuHFzPZasA`**, private and unpublished: [open](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA). **359/359 entries succeeded, 0 errors, 0 warnings.** Composition-based sample names (`PRG_SILICA_T0.83-N1.8-E37-C5-F6.9_20250329`), project README at the upload root linked from the campaign, slim campaign entry. Known gap: searchable elements miss Si (TEOS reaches samples through a stock with volumes only). |
+| Central NOMAD, P3HT v0.7 (current) | **ID `SCae7mfrS02QjOTpa7FbWQ`**, private and unpublished: [open](https://nomad-lab.eu/projects/SCae7mfrS02QjOTpa7FbWQ). **85/85 entries succeeded, 0 errors, 0 warnings.** Project README, slim campaign entry. |
 | Deleted test uploads | All superseded test uploads were deleted on 2026-12-03 (SILICA v0.1, v0.2; P3HT v0.1–v0.6). Only the two current uploads above remain. |
 | GitHub | PR [#1](https://github.com/LiloUW/PRG-NOMAD-ELN-Generic/pull/1) (plan, ontology, rules, first preview) was merged into `main` on 2026-12-03. Follow-up PR [#2](https://github.com/LiloUW/PRG-NOMAD-ELN-Generic/pull/2), on branch `eln-plan-and-preview`, has the upload skill, NXcanSAS data, connected workflows and this file. It is open and awaiting merge. |
 
+## Review findings still open (2026-12-03)
+
+The onboarding review found these issues; steps 1 (documentation by reader) and 2 (no generated data in git; living uploads with `nomad_client.py add`) are done.
+
+1. **No no-code path for new work yet:** a command that turns a design-table spreadsheet into an upload with IDs (next build step; uses the `tabular` names in each project schema).
+2. **Schema copied into every upload:** custom fields are not searchable across uploads, and schema edits make old uploads inconsistent. Fix: one schema installed as a plugin on a group Oasis.
+3. **Data ownership:** uploads belong to individual accounts; need co-owners, a group account or Oasis, and a hand-over rule.
+4. **Elements:** samples made from stocks with volumes only get no elements (silica lacks Si).
+5. **Pilot:** no live-workflow test with a student yet; both examples are translations.
+6. **Git history** still holds the formerly committed upload folders (~42 MB); rewriting history is optional and needs agreement.
+
 ## Next steps (in order)
 
-1. **Review the workflow graphs in the NOMAD interface** (user). On v0.2 the silica graph was not visible on the Overview tab; v0.3 removed the 137-item activity list that pushed the Workflow Graph card far down the page. If the card is still missing, check for a "Could not render workflow card" message and compare with P3HT.
-   - SILICA: [campaign](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/ulsP0I3gQvutNuHFzPZasA/entry/id/NfU5dHoPNAk6QzRcxD7tFo0iYuFi), [sample T0.83-N1.8-E37-C5-F6.9 (paper sample 1)](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/ulsP0I3gQvutNuHFzPZasA/entry/id/rqCYHbh7Q_Qwb2eJCm6yvwI25X4D), [USAXS](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/ulsP0I3gQvutNuHFzPZasA/entry/id/Mb0UuoJTtFfyLEqKqUj8cPN4F6Tz), [SAXS](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/ulsP0I3gQvutNuHFzPZasA/entry/id/Xwc1NgMSeBKjCUzXlQqa_IYtSrqq)
-   - P3HT: [campaign](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/SCae7mfrS02QjOTpa7FbWQ/entry/id/kThOH73DjNXoGwoDHVEPh5sw6NAW), [sample RRa-01wt-150C](https://nomad-lab.eu/prod/v1/gui/user/uploads/upload/id/SCae7mfrS02QjOTpa7FbWQ/entry/id/JLpqWCwgMWxVmc5DsKLxGCogCtoA)
+1. **Review the workflow graphs in the NOMAD interface** (user). Resolved 2026-12-03: in the current interface (`nomad-lab.eu/projects/<upload>/entries/<entry>`) the graph is on the **campaign entry's page**, not on the project page; the documents said "Overview tab", which belongs to the classic interface (`prod/v1/gui`). Links below use the current interface.
+   - SILICA: [campaign](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA/entries/NfU5dHoPNAk6QzRcxD7tFo0iYuFi), [sample T0.83-N1.8-E37-C5-F6.9 (paper sample 1)](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA/entries/rqCYHbh7Q_Qwb2eJCm6yvwI25X4D), [USAXS](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA/entries/Mb0UuoJTtFfyLEqKqUj8cPN4F6Tz), [SAXS](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA/entries/Xwc1NgMSeBKjCUzXlQqa_IYtSrqq)
+   - P3HT: [campaign](https://nomad-lab.eu/projects/SCae7mfrS02QjOTpa7FbWQ/entries/kThOH73DjNXoGwoDHVEPh5sw6NAW), [sample RRa-01wt-150C](https://nomad-lab.eu/projects/SCae7mfrS02QjOTpa7FbWQ/entries/JLpqWCwgMWxVmc5DsKLxGCogCtoA)
    - Project READMEs: `README.md` in each upload's file browser; linked from the campaign's `readme` field. Students should review the drafts in `examples/<project>/project/README.md`.
 2. **Merge PR #2** (user), after reviewing.
 3. **Test the design-table route** as a separate small upload of `examples/p3ht-sis-preview/design-table-upload/`. Expect 17 sample entries to be created from the CSV. Check that their `m_def` resolves to the schema.
@@ -54,7 +65,7 @@
   3. Enable the CLI tools on the system PATH (Settings → Advanced).
 
   Until then the CLI is at `/Applications/Docker.app/Contents/Resources/bin/docker`.
-- **Rebuilding the examples:** see each example's README ([P3HT](../examples/p3ht-sis-preview/README.md) → Reproduce, [SILICA](../examples/silica-solgel/README.md) → Rebuild and check). Builds are reproducible: a rebuild with no source change writes no files.
+- **Rebuilding the examples:** see each example's README ([P3HT](../../examples/p3ht-sis-preview/README.md) → Reproduce, [SILICA](../../examples/silica-solgel/README.md) → Rebuild and check). Builds are reproducible: a rebuild with no source change writes no files.
 
 ## Gotchas learned so far
 
@@ -65,6 +76,7 @@
 - Project schemas extend the core across files (`base_sections: ['../upload/raw/schema/prg_eln.archive.yaml#PRGSample']`); verified locally and on central NOMAD.
 - Offline validation cannot resolve references two levels deep (sample → stock → substance) or create entries from a design table; the validator reports these as "offline-only". Python `SyntaxWarning: … not derived from its definition` during local validation is harmless.
 - Large uploads (300+ entries) take more than 10 minutes to process on central NOMAD; run the upload in the background.
+- Central NOMAD intermittently drops connections on `PUT /uploads/<id>/raw/` (seen several times on 2026-12-03); the client retries these idempotent PUTs. `nomad_client.py add` was tested on P3HT v0.7 (re-sending unchanged files; 85/85 OK).
 - Scattering curves go in **NeXus NXcanSAS** (`tools/prg_eln/nxcansas.py`), parsed by NOMAD's NeXus parser. For local validation, install `pynxtools==0.16.0` next to `nomad-lab`.
 - The `Experiment`-based campaign gave unconnected graph boxes, so the campaign is now an `Entity` with an explicit `workflow2`.
 - All references between entries use the archive form (`../upload/archive/mainfile/<path>#data`); the raw form is not resolvable in the interface.

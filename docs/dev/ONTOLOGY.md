@@ -1,8 +1,8 @@
 # PRG Generic Synthesis-Workflow Ontology (draft v0.5)
 
-> **Status:** draft for discussion. Small enough to iterate on, and general enough to describe every paper in [`Background Docs/`](../Background%20Docs/README.md).
-> **Companion documents:** [PLAN.md](PLAN.md) · [DATA_RULES.md](DATA_RULES.md).
-> **Reference implementation:** the shared core schema [`schema/prg_eln.archive.yaml`](../schema/prg_eln.archive.yaml) with one small extension per project ([P3HT](../examples/p3ht-sis-preview/schema/prg_p3ht.archive.yaml), [SILICA](../examples/silica-solgel/schema/prg_silica.archive.yaml)); NOMAD 2.0.1, §6.
+> **Status:** draft for discussion. Small enough to iterate on, and general enough to describe every paper in [`Background Docs/`](../../Background%20Docs/README.md).
+> **Companion documents:** [PLAN.md](PLAN.md) · [DATA_RULES.md](../DATA_RULES.md).
+> **Reference implementation:** the shared core schema [`schema/prg_eln.archive.yaml`](../../schema/prg_eln.archive.yaml) with one small extension per project ([P3HT](../../examples/p3ht-sis-preview/schema/prg_p3ht.archive.yaml), [SILICA](../../examples/silica-solgel/schema/prg_silica.archive.yaml)); NOMAD 2.0.1, §6.
 >
 > **What changed in v0.5:** the model is now implemented once for all projects and exercised by a manual and a robotic campaign. Issue, value provenance and Component amounts are implemented (§6.9); IDs cover every entry type (design choice 6).
 >
@@ -20,10 +20,7 @@
 3. **Provenance backbone (PROV-O style).** Entities are generated and used by activities carried out by agents (people or robots).
 4. **Template vs. instance.** A **Protocol** describes what should happen; a **SynthesisRun** records what did.
 5. **Everything made in the lab is a Sample.** Stocks, intermediates, final materials, aliquots and controls are distinguished by `kind` and linked by `derived_from`.
-6. **The system mints identity.** Every entry has an immutable lab ID, and labels, old numbers, robot UUIDs, plate + well and file stems are **aliases**.
-   - **Samples:** `PRG_<PROJECT>_<descriptor>_<YYYYMMDD>`, e.g. `PRG_P3HT_RRa-01wt-150C_20230816`. The date is when the sample was made. For translated records without one, the earliest documented date is used and noted.
-   - **Substances:** `PRG_SUB_<substance>_<supplier>-<product>_<lot>`, e.g. `PRG_SUB_RRa-P3HT_RiekeMetals-4007`, omitting unknown parts. Provenance fields: source type (purchased, synthesized in-house, gift, made on site), supplier product name, lot, grade, date received, received by, storage location, certificates, the synthesis run for in-house materials, and a provenance note.
-   - **Other entries:** runs `PRG_<PROJECT>_RUN_<descriptor>_<YYYYMMDD>`, measurements `PRG_<PROJECT>_<TECHNIQUE>_<descriptor>_<YYYYMMDD>`, sample sets `PRG_<PROJECT>_SET_<descriptor>`, campaigns `PRG_<PROJECT>_CAMP_<descriptor>`; group-wide instruments `PRG_INS_<descriptor>` and protocols `PRG_PROT_<descriptor>_v<version>` (full table: [DATA_RULES.md](DATA_RULES.md)). Project codes are registered in [`schema/projects.yaml`](../schema/projects.yaml).
+6. **The system mints identity.** Every entry has an immutable lab ID; labels, old numbers, robot UUIDs, plate + well and file stems are **aliases**. The ID conventions are defined in [DATA_RULES.md](../DATA_RULES.md#identifiers). Substances carry provenance fields: source type (purchased, synthesized in-house, gift, made on site), supplier product name, lot, grade, date received, received by, storage location, certificates, the synthesis run for in-house materials, and a provenance note.
 7. **One standard for all data.** New records and records translated from existing data use the same classes, fields and validation. Translation fills what it can; what it cannot stays blank, and conflicts are recorded as issues. Nothing is guessed.
 8. **Values carry provenance.** Each parameter records whether it was entered, parsed, robot-logged, a protocol default, or translated from existing records.
 9. **Simulations use NOMAD's own model.** The PRG schema covers laboratory work. Occasional simulation results are documented with NOMAD's computational data model and linked to the related lab entries.
@@ -218,7 +215,7 @@ External alignment (later): PROV-O, CHMO, ChEBI/PubChem, NeXus/NXcanSAS, QUDT.
 10. **Upload folders.**
     - One folder per measurement when NOMAD parses its files (NXcanSAS): NOMAD warns "many aux files in its directory" when dozens of parsed files share a folder.
     - Build uploads outside synced folders, or sync into them in place: deleting and recreating a folder in iCloud Drive or Dropbox makes "name 2.ext" copies, which become extra entries. The toolkit's builder and the upload client handle both.
-11. **Campaign entry layout.** The NOMAD overview page shows the entry's data card before the workflow graph. Keep the campaign's data short (goal, project, README link, sample sets, publications, issues) and let `workflow2` carry the links to runs and measurements; a list of 137 activities hid the silica graph below the fold.
+11. **Campaign entry layout.** The workflow graph is on the campaign *entry's* page (current interface: `nomad-lab.eu/projects/<upload>/entries/<entry>`; classic interface: the entry's Overview tab), not on the upload/project page. In the classic interface the data card comes before the graph. Keep the campaign's data short (goal, project, README link, sample sets, publications, issues) and let `workflow2` carry the links to runs and measurements; a list of 137 activities hid the silica graph below the fold.
 12. **Offline validation limits.** Two things only a server does: resolving a reference whose target itself references other entries (e.g. sample → stock → substance) and creating entries from a design table. The validator reports these as offline-only.
 
 ---

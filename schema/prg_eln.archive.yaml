@@ -1,6 +1,6 @@
 # PRG generic ELN: core schema package (draft v0.2)
 #
-# Shared by every project. Implements the core concepts of docs/ONTOLOGY.md on top of NOMAD base
+# Shared by every project. Implements the core concepts of docs/dev/ONTOLOGY.md on top of NOMAD base
 # sections. Nothing in this file is specific to one project: project-specific, searchable fields
 # live in a small project schema file that extends these sections, e.g.
 #

@@ -1,12 +1,12 @@
 # PRG Generic ELN for NOMAD Oasis: Plan (draft v0.5)
 
 > **Status:** draft for discussion and iteration.
-> **Companion documents:** [ONTOLOGY.md](ONTOLOGY.md) (data model) · [DATA_RULES.md](DATA_RULES.md) (the group's data standard).
-> **Evidence base:** the 11 recent group papers in [`Background Docs/`](../Background%20Docs/README.md), and two campaigns translated and processed on NOMAD: a manual one ([`examples/p3ht-sis-preview/`](../examples/p3ht-sis-preview/README.md)) and a robotic one ([`examples/silica-solgel/`](../examples/silica-solgel/README.md)).
+> **Companion documents:** [ONTOLOGY.md](ONTOLOGY.md) (data model) · [DATA_RULES.md](../DATA_RULES.md) (the group's data standard).
+> **Evidence base:** the 11 recent group papers in [`Background Docs/`](../../Background%20Docs/README.md), and two campaigns translated and processed on NOMAD: a manual one ([`examples/p3ht-sis-preview/`](../../examples/p3ht-sis-preview/README.md)) and a robotic one ([`examples/silica-solgel/`](../../examples/silica-solgel/README.md)).
 >
 > **What changed in v0.5:**
-> - **Made generic across projects** (§3.3). One shared core schema and Python toolkit for every project ([`schema/`](../schema/), [`tools/prg_eln/`](../tools/prg_eln/)); each project adds only a small schema extension and a translator or client. Adding a project: [NEW_PROJECT.md](NEW_PROJECT.md).
-> - **IDs for every entry type** (D1), and a registry of project codes ([`schema/projects.yaml`](../schema/projects.yaml)).
+> - **Made generic across projects** (§3.3). One shared core schema and Python toolkit for every project ([`schema/`](../../schema/), [`tools/prg_eln/`](../../tools/prg_eln/)); each project adds only a small schema extension and a translator or client. Adding a project: [NEW_PROJECT.md](../NEW_PROJECT.md).
+> - **IDs for every entry type** (D1), and a registry of project codes ([`schema/projects.yaml`](../../schema/projects.yaml)).
 > - **Issues and value provenance implemented** (ontology v0.4): open questions in the records are stored as issues on the entry, and amounts say whether they were planned, dispensed, weighed or translated.
 >
 > **What changed in v0.3–v0.4:**
@@ -31,10 +31,10 @@ Out of scope for now: replacing instrument software or data-reduction pipelines,
 
 ## 2. One standard, applied to new and existing data
 
-There is a single, preferred way to record data: the model in [ONTOLOGY.md](ONTOLOGY.md) and the rules in [DATA_RULES.md](DATA_RULES.md).
+There is a single, preferred way to record data: the model in [ONTOLOGY.md](ONTOLOGY.md) and the rules in [DATA_RULES.md](../DATA_RULES.md).
 
 - **New work** is recorded to this standard as it happens, using templates, the Python client and instrument parsers, so most of the standard is met without extra typing.
-- **Existing work** is **translated** into the same standard by converter scripts built on the shared toolkit (examples: [P3HT](../examples/p3ht-sis-preview/tools/build_upload.py), [SILICA](../examples/silica-solgel/tools/build_upload.py)). Translated entries use the same classes, fields, IDs and validation as new ones. Nothing is kept in a separate "legacy" format.
+- **Existing work** is **translated** into the same standard by converter scripts built on the shared toolkit (examples: [P3HT](../../examples/p3ht-sis-preview/tools/build_upload.py), [SILICA](../../examples/silica-solgel/tools/build_upload.py)). Translated entries use the same classes, fields, IDs and validation as new ones. Nothing is kept in a separate "legacy" format.
 
 **When something cannot be recovered**, the translation does not guess:
 
@@ -73,7 +73,7 @@ The same skeleton recurs: substances → design table → samples in containers 
 
 ### 3.2 From the P3HT/SIS preview on NOMAD 2.0.1 (implementation)
 
-The preview ([`examples/p3ht-sis-preview/`](../examples/p3ht-sis-preview/README.md)) translated one published manual campaign into 51 entries. All 51 processed with NOMAD's own parser and normalizers, with no errors.
+The preview ([`examples/p3ht-sis-preview/`](../../examples/p3ht-sis-preview/README.md)) translated one published manual campaign into 51 entries. All 51 processed with NOMAD's own parser and normalizers, with no errors.
 
 **NOMAD already gives us a lot.**
 - The tabular parser reads instrument exports directly, and plot annotations show the curve.
@@ -128,7 +128,7 @@ The automated silica campaign (Pelkie 2025) was translated with the same rules, 
 6. **Meet people where they work:** spreadsheet template, Python/Jupyter client, NOMAD web forms, later a phone-friendly bench view.
 7. **Give value back quickly:** sample-history pages, quick-look plots, search, one-click data package.
 8. **Draft → complete,** checked at natural milestones.
-9. **Rules only with tools.** Each rule in [DATA_RULES.md](DATA_RULES.md) ships with the template, client feature, parser or converter that makes it nearly free.
+9. **Rules only with tools.** Each rule in [DATA_RULES.md](../DATA_RULES.md) ships with the template, client feature, parser or converter that makes it nearly free.
 
 ### 4.2 Best practice (FAIR) without extra typing
 
@@ -235,7 +235,7 @@ Each phase ends with a review before the next begins.
 - Exit: each campaign's figures can be traced from data back to samples and protocol inside NOMAD.
 
 ### Phase 2: Tools and pilot
-- Python plugin v0, starting from [`tools/prg_eln/`](../tools/prg_eln/) and [`schema/prg_eln.archive.yaml`](../schema/prg_eln.archive.yaml): one installed schema for all projects (cross-project search), ID minting, validation, Xeuss parser (header ID → sample link).
+- Python plugin v0, starting from [`tools/prg_eln/`](../../tools/prg_eln/) and [`schema/prg_eln.archive.yaml`](../../schema/prg_eln.archive.yaml): one installed schema for all projects (cross-project search), ID minting, validation, Xeuss parser (header ID → sample link).
 - Design-table templates for the pilot projects; label printing.
 - Python client with an OT-2 integration example.
 - Pilot with one active project (robotic + manual users) from its adoption point; measure burden.
@@ -268,7 +268,7 @@ Each phase ends with a review before the next begins.
 
 | # | Topic | Decision |
 |---|---|---|
-| D1 | ID scheme | Samples: `PRG_<PROJECT>_<descriptor>_<YYYYMMDD>`, e.g. `PRG_P3HT_RRa-01wt-150C_20230816`; the date is the day the sample was made; a `-2` suffix only if needed for uniqueness. Substances: `PRG_SUB_<substance>_<supplier>-<product>_<lot>`, e.g. `PRG_SUB_TEOS_Aldrich_WXBC2231V`, with unknown parts omitted. The same pattern covers every entry type (runs, measurements, sets, campaigns per project; instruments and protocols group-wide), listed in [DATA_RULES.md](DATA_RULES.md) R1. `<PROJECT>` is registered in [`schema/projects.yaml`](../schema/projects.yaml). Issued by the system. Robot UUIDs, old numbers, labels, wells and file stems are aliases. |
+| D1 | ID scheme | One ID convention for every entry type, issued by the system, with descriptors that encode composition or processing; old numbers, robot UUIDs, labels, wells and file stems are aliases. The convention itself is defined only in [DATA_RULES.md](../DATA_RULES.md#identifiers). |
 | D2 | Granularity | Every well is a Sample (created automatically from the design table). |
 | D3 | Stock solutions | Samples with `kind: stock`. |
 | D4 | Storage | Instrument text exports and reduced data in the Oasis; detector images and multi-GB outputs on group storage with checksums. |
@@ -284,7 +284,7 @@ Each phase ends with a review before the next begins.
 | Q9 | **Which past campaigns to translate?** Proposed criteria: data still in use, likely to be reanalyzed or combined, or needed for an upcoming paper or proposal. |
 | Q10 | **Vocabulary ownership:** who curates step actions, techniques and alias schemes? |
 | Q11 | **Facility data:** link beamline data by facility DOI or proposal number, or copy the reduced data? |
-| Q12 | **Rule rollout:** which rules in [DATA_RULES.md](DATA_RULES.md) apply at adoption, and which wait for their tool? |
+| Q12 | **Rule rollout:** which rules in [DATA_RULES.md](../DATA_RULES.md) apply at adoption, and which wait for their tool? |
 
 ---
 
