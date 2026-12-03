@@ -1,0 +1,9 @@
+# Design-table-first entry (alternative to tools/build_upload.py).
+# On a NOMAD Oasis, processing this entry reads the CSV and creates one
+# P3HTFilmSample entry per row; `created_samples` then lists references to them.
+data:
+  m_def: ../upload/raw/schema/prg_eln.archive.yaml#P3HTFilmDesignTable
+  name: RRa-P3HT / SIS film series (design table)
+  lab_id: PRG-SET-0001
+  purpose: Effect of RRa-P3HT loading and press temperature on PS-PI-PS film morphology.
+  design_table: design_table_RRa-P3HT_series.csv

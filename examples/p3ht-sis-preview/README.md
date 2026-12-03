@@ -1,0 +1,83 @@
+# Implementation preview: P3HT/SIS film series on NOMAD
+
+A working preview of the PRG generic ELN ([docs/PLAN.md](../../docs/PLAN.md), [docs/ONTOLOGY.md](../../docs/ONTOLOGY.md)) built for one real workflow: the RRa-P3HT / SIS heat-pressed film series from Scheiwiller, Mata & Pozzo, *Soft Matter* 2024 ([10.1039/d4sm00495g](https://doi.org/10.1039/d4sm00495g)). This workflow is manual synthesis followed by lab SAXS and USAXS.
+
+In the terms of the plan, this is a **translation** example: an existing, published campaign brought into the group's single data standard as far as the old records allow. Legacy identifiers are kept as aliases and nothing is invented. The problems it surfaced are the reasons for the rules in [docs/DATA_RULES.md](../../docs/DATA_RULES.md). Still to do to match ontology v0.4: issues for the rest-time conflict and the "Align" column, the `translated from existing records` value source, and a description note that synthesis dates are unknown.
+
+The data product is a **NOMAD upload**. Every entry was processed by NOMAD's own parser and normalizers (`nomad-lab` 2.0.1): **51/51 entries, 0 errors, 0 warnings** ([validation_summary.json](validation_summary.json)).
+
+## What is here
+
+| Path | What it is |
+|---|---|
+| [`schema/prg_eln.archive.yaml`](schema/prg_eln.archive.yaml) | Schema package. The generic core (`PRGSubstance`, `PRGSample`, `PRGSampleSet`, `PRGProtocol`, `PRGSynthesisRun` + `PRGProcessStep`, `PRGMeasurement`, `PRGCampaign`, `PRGInstrument`) plus a project extension (`P3HTFilmSample`, `ScatteringCurveMeasurement`, `P3HTFilmDesignTable`). |
+| [`schema/design_table_template.csv`](schema/design_table_template.csv) | Header row of the design-table template for this project. |
+| [`upload/`](upload/) | **The NOMAD upload**: 3 substances, 3 instruments, 1 protocol, 17 samples, 1 sample set, 4 synthesis runs, 20 SAXS/USAXS measurements (with the instrument `.dat` files), 1 campaign. Zip it and drop it into any Oasis. |
+| [`design-table-upload/`](design-table-upload/) | Alternative route: a design-table entry plus its CSV. On an Oasis, NOMAD's tabular parser creates the 17 sample entries itself. |
+| [`tools/build_upload.py`](tools/build_upload.py) | Prototype of the planned Python client. It normalizes the legacy ESI tables into the design template, mints lab IDs, keeps legacy IDs as aliases, links each instrument file to its sample from the file header, and writes all entries. |
+| [`tools/validate_upload.py`](tools/validate_upload.py) | Runs NOMAD parsing and normalization on every entry and saves the processed archives. |
+| [`tools/export_preview_data.py`](tools/export_preview_data.py), [`preview/`](preview/) | Builds the visual preview (`preview/index.html` + `data.json`) from the processed archives. |
+
+## How the ontology maps onto this workflow
+
+```mermaid
+flowchart LR
+  S1[RRa-P3HT<br/>PRGSubstance] --> R1
+  S2[PS-PI-PS<br/>PRGSubstance] --> R1
+  S3[Chloroform<br/>PRGSubstance + PubChem] --> R1
+  P[Protocol v1.0<br/>PRGProtocol] -.-> R1 & R2
+  R1[Solution casting<br/>PRGSynthesisRun, manual] --> X[17 film samples<br/>P3HTFilmSample]
+  R2[Radial 3-press at 110/150/250 °C<br/>3 × PRGSynthesisRun] --> X
+  X --> M[16 SAXS + 4 USAXS<br/>ScatteringCurveMeasurement]
+  I[Xeuss 3.0 / D16 press / hot plate<br/>PRGInstrument] -.-> R2 & M
+  C[Campaign<br/>PRGCampaign + DOI] -.groups.-> R1 & R2 & M
+```
+
+## NOMAD features used
+
+| Feature | Used for | Status |
+|---|---|---|
+| YAML schema package on base sections | All 15 sections extend `CompositeSystem`, `PureSubstance`, `Collection`, `Process`/`ProcessStep`, `Measurement`, `Experiment`, `Instrument`, `Entity` | verified |
+| ELN annotations | Edit components and display units (°C, Å) | verified (forms render on Oasis) |
+| Tabular parser on raw instrument files | `ScatteringCurveMeasurement.data_file` reads q, I, σ straight from the XSACT `.dat` export | verified |
+| `PlotSection` / `plotly_graph_object` | Log-log I(q) plot on every measurement | verified |
+| Tabular parser, `multiple_new_entries` | Design table → one sample entry per row | mapping and first file verified; entry registration needs Oasis |
+| `PubChemPureSubstanceSection` | Chloroform filled from its name (CID 6212, CAS, InChI, masses) | verified |
+| `PublicationReference` | Campaign publication filled from the DOI via CrossRef | verified |
+| Elemental composition | P3HT repeat unit C10H14S → searchable elements | verified |
+| References + `lab_id` | Every link uses `../upload/raw/<file>#/data` and also carries the target's `lab_id` | verified |
+| Automatic `workflow2` | Runs → outputs, steps → tasks, measurements → inputs, campaign → 24 task references | verified; campaign graph fills on Oasis |
+| `results.eln` + search quantities | Names, lab IDs, methods, sections, and every custom quantity (`data.press_temperature`, …) | verified locally; search UI on Oasis |
+
+## Findings from building it
+
+- **One film, many identities.** For example, `PRG-P3HT-0009` was SAXS table #452, USAXS table #404, `CF_RRa_1_3p_150`, `1wtp_RRa_60kDa_150_SIS` and well `Overnight_Run:C4`. All are kept as aliases of one minted ID.
+- **NOMAD 2.0.1 tabular quirks**, with workarounds:
+  1. `tabular: unit:` conversion fails on scalar cells. Design quantities are stored in the template's units (°C, min).
+  2. Enum values from a table are written as numpy objects into newly created entries. Design-table columns are plain `str` with the allowed values documented.
+- **Legacy data issues surfaced, not hidden.** The legacy table writes "0 °C" for as-cast films, which the template now leaves empty. The table's 30 min rest conflicts with the paper's 60 min cooling, so it is recorded as a step `deviation`. The undocumented "Align" column is kept as a labelled parameter.
+- **Composition from mass fractions** does not produce a film's elemental composition (NOMAD needs component masses). Recording weighed masses, or a small Python normalizer, would enable it.
+- **Unknown dates are left empty.** The ESI has no synthesis dates, so NOMAD stamps entry-creation time on runs and samples. Measurement times come from the instrument headers.
+- **Local vs Oasis paths.** `nomad parse` resolves `../upload/raw/` relative to each file's own folder, while an Oasis resolves it from the upload root. `validate_upload.py` pins the context to the upload root to match the Oasis.
+- **Not verified offline:** whether table-created entries with `m_def: PRG generic ELN (preview).P3HTFilmSample` resolve to the schema on an Oasis. Check this first when trying the design-table route.
+
+## Reproduce
+
+```bash
+python -m venv nomadenv && nomadenv/bin/pip install nomad-lab        # tested with 2.0.1
+# libmagic is required (macOS: `brew install libmagic`, or conda-forge `libmagic` + DYLD_FALLBACK_LIBRARY_PATH)
+ESI="../../Background Docs/2024_SoftMatter_Scheiwiller_P3HT-SIS-Elastomer-Blends"
+python tools/build_upload.py "$ESI/data/RSC-ESI-d4sm00495g1_RawData" "$ESI/supplementary/Scheiwiller2024_ESI_d4sm00495g2.pdf" upload
+nomadenv/bin/python tools/validate_upload.py upload /tmp/processed
+python tools/export_preview_data.py upload /tmp/processed preview/data.json
+```
+
+## Next steps toward a working system
+
+1. **Try it on a real Oasis.** Confirm forms, search, workflow graphs and the design-table route.
+2. **Move from a YAML schema to a Python plugin package**, adding:
+   - an XSACT `.dat` parser that matches files automatically and links them to samples by header (well or sample name), which removes the build step for measurements;
+   - normalizers that mint `PRG-…` lab IDs and compute composition from fractions;
+   - a custom search app (dashboard) for samples and measurements.
+3. **Export reduced scattering data as NeXus NXcanSAS** (`pynxtools`) for interoperability.
+4. **Apply the same core to a robotic workflow** (e.g., CdSe on OT-2/Jubilee), with the client logging steps from the robot.
