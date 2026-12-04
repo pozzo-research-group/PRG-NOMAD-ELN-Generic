@@ -12,6 +12,7 @@ The data product is a **NOMAD upload**. Every entry was processed by NOMAD's own
 
 | Path | What it is |
 |---|---|
+| [`workbook/P3HT_campaign.xlsx`](workbook/P3HT_campaign.xlsx) | **The campaign as a student would have recorded it**, one workbook for `tools/prg_batch.py build` ([docs/SPREADSHEET.md](../../docs/SPREADSHEET.md)); made from the published records by [`workbook/make_workbook.py`](workbook/make_workbook.py). It produces the same samples and IDs as the translator below. |
 | [`project/README.md`](project/README.md) | **The project introduction** (overview, goals, approach, design space, sample-name legend, known issues). Copied to `README.md` at the root of the upload and linked from the campaign entry. |
 | [`schema/prg_p3ht.archive.yaml`](schema/prg_p3ht.archive.yaml) | Project schema: `P3HTFilmSample` (extends the core `PRGSample` with the design variables) and `P3HTFilmDesignTable`. Everything else comes from the shared core. |
 | [`schema/design_table_template.csv`](schema/design_table_template.csv) | Header row of the design-table template for this project. |

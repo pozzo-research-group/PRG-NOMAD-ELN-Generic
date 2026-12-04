@@ -1,7 +1,17 @@
 # Project status and next steps
 
-> **Last updated:** 2026-12-03. Start here when resuming.
+> **Last updated:** 2026-12-04. Start here when resuming; read "Resume here" first.
 > **Plan and decisions:** [PLAN.md](PLAN.md) (v0.5, decisions in §9) · [ONTOLOGY.md](ONTOLOGY.md) (v0.5) · rules and IDs: [DATA_RULES.md](../DATA_RULES.md) · students: [START_HERE.md](../START_HERE.md) · projects: [NEW_PROJECT.md](../NEW_PROJECT.md).
+
+## Resume here (2026-12-04)
+
+1. **Spreadsheet route committed to PR #3 (2026-12-04):**
+   - new: `tools/prg_batch.py`, `tools/prg_eln/batch.py`, `tools/prg_eln/workbook.py`, `docs/SPREADSHEET.md`, `examples/*/workbook/` (example workbooks + `make_workbook.py`);
+   - changed: `tools/prg_eln/builder.py` (`finish(outgoing=...)` returns the written files), `schema/projects.yaml` (`sample_section`, SILICA `descriptor` template), START_HERE, DATA_RULES, NEW_PROJECT, README, SKILL.md, example READMEs, `.gitignore`.
+   - The PR #3 description does not yet mention the spreadsheet route.
+2. **Verified at end of day:** both example workbooks build and validate offline (P3HT 86/86, SILICA 359/359, 0 errors) and give the same sample IDs as the translators. Living-upload test on central NOMAD: TEST upload `tT0HgXysQKiCSiMw1c73rg` built from the P3HT workbook in two batches (38 → 86 entries, campaign entry ID unchanged). Delete it only when the user asks.
+3. **Open items for the spreadsheet route:** deleted workbook rows are not deleted in NOMAD (the build warns); USAXS reduced files have no dates (typed in the workbook); a pilot with a real student workbook; maybe a CSV/`.xlsx` export of the template per project into `examples/`.
+4. **Still open from the onboarding review:** shared schema on a group Oasis (cross-project search), data ownership policy, Si missing in silica element search, git-history cleanup (needs agreement). Details below.
 
 ## Where things stand
 
@@ -13,17 +23,19 @@
 | Plan, ontology, data rules | Agreed decisions D1–D6: IDs for every entry type (samples `PRG_<PROJECT>_<descriptor>_<YYYYMMDD>`, substances `PRG_SUB_<substance>_<supplier>-<product>_<lot>`, runs, measurements, sets, campaigns, instruments, protocols; DATA_RULES R1); every well is a Sample; stocks are `kind: stock`; storage split; one standard with blanks for unknown values; simulations follow NOMAD's computational model. Open questions Q7–Q12 remain (PLAN §9). |
 | P3HT/SIS example (project P3HT) | `examples/p3ht-sis-preview/`: project README, project schema, translator, preview page. The generated `upload/` folder is not in git (rebuild with the build script). |
 | Silica example (project SILICA) | `examples/silica-solgel/`: project README, project schema, translator. The generated `upload/` folder is not in git. |
-| `nomad-upload` skill | `.claude/skills/nomad-upload/` (SKILL.md + `scripts/nomad_client.py`). Tested against central NOMAD: login, upload, processing report, single-file replacement. |
+| Spreadsheet route | `tools/prg_batch.py` (`template`, `build`) (docs/SPREADSHEET.md): campaign workbook → upload folder + outgoing batch for `nomad_client.py add`. Example workbooks: `examples/p3ht-sis-preview/workbook/P3HT_campaign.xlsx`, `examples/silica-solgel/workbook/SILICA_campaign.xlsx` (source data paths point into `Background Docs/`, which is git-ignored). |
+| `nomad-upload` skill | `.claude/skills/nomad-upload/` (SKILL.md + `scripts/nomad_client.py`: info, whoami, upload, add, status, entries, reprocess, replace, delete). Tested against central NOMAD. |
 | Central NOMAD, SILICA v0.3 (current) | **ID `ulsP0I3gQvutNuHFzPZasA`**, private and unpublished: [open](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA). **359/359 entries succeeded, 0 errors, 0 warnings.** Composition-based sample names (`PRG_SILICA_T0.83-N1.8-E37-C5-F6.9_20250329`), project README at the upload root linked from the campaign, slim campaign entry. Known gap: searchable elements miss Si (TEOS reaches samples through a stock with volumes only). |
 | Central NOMAD, P3HT v0.7 (current) | **ID `SCae7mfrS02QjOTpa7FbWQ`**, private and unpublished: [open](https://nomad-lab.eu/projects/SCae7mfrS02QjOTpa7FbWQ). **85/85 entries succeeded, 0 errors, 0 warnings.** Project README, slim campaign entry. |
-| Deleted test uploads | All superseded test uploads were deleted on 2026-12-03 (SILICA v0.1, v0.2; P3HT v0.1–v0.6). Only the two current uploads above remain. |
+| Central NOMAD, TEST workbook route | **ID `tT0HgXysQKiCSiMw1c73rg`** ("TEST – P3HT workbook route, living upload"): built from the P3HT workbook in two batches, 86/86. Delete on request. |
+| Deleted test uploads | All superseded test uploads were deleted on 2026-12-03 (SILICA v0.1, v0.2; P3HT v0.1–v0.6). |
 | GitHub | PRs [#1](https://github.com/LiloUW/PRG-NOMAD-ELN-Generic/pull/1) and [#2](https://github.com/LiloUW/PRG-NOMAD-ELN-Generic/pull/2) are merged into `main` (2026-12-03). Follow-up PR [#3](https://github.com/LiloUW/PRG-NOMAD-ELN-Generic/pull/3), on branch `eln-plan-and-preview`, has the shared core, the SILICA project, project READMEs and the onboarding documentation. It is open and awaiting review. |
 
 ## Review findings still open (2026-12-03)
 
 The onboarding review found these issues; steps 1 (documentation by reader) and 2 (no generated data in git; living uploads with `nomad_client.py add`) are done.
 
-1. **No no-code path for new work yet:** a command that turns a design-table spreadsheet into an upload with IDs (next build step; uses the `tabular` names in each project schema).
+1. **Done 2026-12-03: no-code path for new work.** `tools/prg_batch.py` (`template`, `build`) turns a campaign workbook into an upload folder and an outgoing batch (docs/SPREADSHEET.md). Example workbooks for P3HT and SILICA reproduce the translators' entries (same sample IDs; 86/86 and 359/359 valid). Tested as a living upload on central NOMAD: TEST upload `tT0HgXysQKiCSiMw1c73rg` (P3HT), batch 1 (casting, 38 entries) then batch 2 added with `add` (86/86, campaign entry ID unchanged). Delete the TEST upload on request.
 2. **Schema copied into every upload:** custom fields are not searchable across uploads, and schema edits make old uploads inconsistent. Fix: one schema installed as a plugin on a group Oasis.
 3. **Data ownership:** uploads belong to individual accounts; need co-owners, a group account or Oasis, and a hand-over rule.
 4. **Elements:** samples made from stocks with volumes only get no elements (silica lacks Si).
@@ -32,7 +44,7 @@ The onboarding review found these issues; steps 1 (documentation by reader) and 
 
 ## Next steps (in order)
 
-1. **Review the workflow graphs in the NOMAD interface** (user). Resolved 2026-12-03: in the current interface (`nomad-lab.eu/projects/<upload>/entries/<entry>`) the graph is on the **campaign entry's page**, not on the project page; the documents said "Overview tab", which belongs to the classic interface (`prod/v1/gui`). Links below use the current interface.
+1. **Workflow graphs confirmed by the user on 2026-12-04**: they show correctly in the NOMAD interface. Resolved 2026-12-03: in the current interface (`nomad-lab.eu/projects/<upload>/entries/<entry>`) the graph is on the **campaign entry's page**, not on the project page; the documents said "Overview tab", which belongs to the classic interface (`prod/v1/gui`). Links below use the current interface.
    - SILICA: [campaign](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA/entries/NfU5dHoPNAk6QzRcxD7tFo0iYuFi), [sample T0.83-N1.8-E37-C5-F6.9 (paper sample 1)](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA/entries/rqCYHbh7Q_Qwb2eJCm6yvwI25X4D), [USAXS](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA/entries/Mb0UuoJTtFfyLEqKqUj8cPN4F6Tz), [SAXS](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA/entries/Xwc1NgMSeBKjCUzXlQqa_IYtSrqq)
    - P3HT: [campaign](https://nomad-lab.eu/projects/SCae7mfrS02QjOTpa7FbWQ/entries/kThOH73DjNXoGwoDHVEPh5sw6NAW), [sample RRa-01wt-150C](https://nomad-lab.eu/projects/SCae7mfrS02QjOTpa7FbWQ/entries/JLpqWCwgMWxVmc5DsKLxGCogCtoA)
    - Project READMEs: `README.md` in each upload's file browser; linked from the campaign's `readme` field. Students should review the drafts in `examples/<project>/project/README.md`.
@@ -58,6 +70,8 @@ The onboarding review found these issues; steps 1 (documentation by reader) and 
   conda create -y -p ~/.venvs/magic -c conda-forge libmagic
   DYLD_FALLBACK_LIBRARY_PATH=~/.venvs/magic/lib ~/.venvs/nomad/bin/python \
       tools/validate_upload.py examples/silica-solgel/upload /tmp/processed
+  # workbook route (needs openpyxl, included with nomad-lab):
+  ~/.venvs/nomad/bin/python tools/prg_batch.py build examples/silica-solgel/workbook/SILICA_campaign.xlsx --upload-dir /tmp/si/upload --outgoing /tmp/si/out
   ```
 - **Docker:** Docker Desktop is installed but has not been launched yet; there is no socket and no `docker` on the PATH. Before setting up a local Oasis:
   1. Open Docker Desktop and complete the first run.

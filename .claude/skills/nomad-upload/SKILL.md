@@ -16,6 +16,14 @@ Read `docs/dev/STATUS.md` first. It lists the current test uploads (with IDs), w
 - **A project's real data live in one upload per campaign** that grows over time. Create it once (`upload`), then add each batch with `add`. Never delete and re-create it: entry IDs change and links break. Publishing happens with the PI at paper time.
 - **Test uploads** (name containing `TEST`) are for trying tools and schema changes; delete them when the user asks.
 
+## From a campaign workbook (the usual case for students)
+
+When the user has a campaign workbook (`docs/SPREADSHEET.md`), build first, then upload or add:
+```bash
+python tools/prg_batch.py build <workbook.xlsx>        # checks it; lists problems by sheet and row
+```
+It writes `<workbook folder>/upload/` and copies new or changed files to `<workbook folder>/outgoing/<date-time>/`, and prints the next command: `upload` the first time (then record the upload ID in the project README), afterwards `add <upload_id> <outgoing folder>`. If the build reports problems, show them to the user in plain words; do not edit their workbook without asking.
+
 ## Rules
 
 - **Never publish.** The script has no publish command; do not publish through the API or GUI either. Publishing is the user's decision in the NOMAD GUI.

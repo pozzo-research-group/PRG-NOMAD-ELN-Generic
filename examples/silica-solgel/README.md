@@ -8,6 +8,7 @@ It uses the same rules ([DATA_RULES.md](../../docs/DATA_RULES.md)), core schema 
 
 | Path | What it is |
 |---|---|
+| [`workbook/SILICA_campaign.xlsx`](workbook/SILICA_campaign.xlsx) | **The campaign as a student would have recorded it**, one workbook for `tools/prg_batch.py build` ([docs/SPREADSHEET.md](../../docs/SPREADSHEET.md)); made from the published records by [`workbook/make_workbook.py`](workbook/make_workbook.py). It produces the same samples and IDs as the translator below. |
 | [`project/README.md`](project/README.md) | **The project introduction** (overview, goals, approach, design space, sample-name legend, known issues). Copied to `README.md` at the root of the upload and linked from the campaign entry. |
 | [`schema/prg_silica.archive.yaml`](schema/prg_silica.archive.yaml) | Project schema: `SilicaSolGelSample` extends the core `PRGSample` with the six design variables (TEOS, ammonia, water and ethanol volume fractions; CTAB and F127 concentrations) and the total volume. |
 | [`tools/build_upload.py`](tools/build_upload.py) | Translator: reads the published records and writes the entries with the shared toolkit. |

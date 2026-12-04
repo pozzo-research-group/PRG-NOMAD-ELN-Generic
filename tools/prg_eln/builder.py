@@ -51,10 +51,12 @@ class UploadBuilder:
             shutil.copy(readme, self.out / 'README.md')
             self.readme = 'README.md'
 
-    def finish(self):
-        """Sync the staged build into the target folder; returns (written, unchanged, removed)."""
+    def finish(self, outgoing=None):
+        """Sync the staged build into the target folder; returns (written paths, unchanged, removed).
+        With `outgoing`, the written (new or changed) files are also copied there, at the same
+        relative paths: that folder is what to add to the campaign's living upload."""
         staged = {p.relative_to(self.out) for p in self.out.rglob('*') if p.is_file()}
-        written = unchanged = removed = 0
+        written, unchanged, removed = [], 0, 0
         for rel in sorted(staged):
             src, dst = self.out / rel, self.target / rel
             if dst.is_file() and filecmp.cmp(src, dst, shallow=False):
@@ -62,7 +64,11 @@ class UploadBuilder:
                 continue
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(src, dst)
-            written += 1
+            written.append(rel.as_posix())
+            if outgoing:
+                o = Path(outgoing) / rel
+                o.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(src, o)
         if self.target.exists():
             for p in sorted(self.target.rglob('*'), reverse=True):
                 if p.is_file() and p.relative_to(self.target) not in staged:
@@ -71,7 +77,7 @@ class UploadBuilder:
                 elif p.is_dir() and not any(p.iterdir()):
                     p.rmdir()
         shutil.rmtree(self.out)
-        print(f'{self.target}: {written} files written, {unchanged} unchanged, {removed} stale files removed')
+        print(f'{self.target}: {len(written)} files written, {unchanged} unchanged, {removed} stale files removed')
         return written, unchanged, removed
 
     # ---------------------------------------------------------------- schema

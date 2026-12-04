@@ -10,23 +10,23 @@ Every project uses the same rules, core schema and tools. A project adds only a 
 1. **Get a project code** (2–8 capitals or digits, e.g. `SILICA`) and register it in [`schema/projects.yaml`](../schema/projects.yaml). It is never reused or renamed.
 2. **Write the project README** from the [template](templates/PROJECT_README.md): overview, goals, approach, design space, what your sample names mean. It goes at the top of every upload of the project, so it is what readers see first. Keep it current.
 3. **Choose the sample descriptor**: a short code for what distinguishes your samples (composition, processing), never a batch counter. Examples: `RRa-05wt-150C`; `T2.9-N7.2-E26-C2.6-F1.4`. Write its legend in the README.
-4. **Make the design-table template**: one column per design variable, units in the header (`press_temperature_C`), plus `sample_label`, `holder`, `position`. These headers become the searchable fields of your project.
+4. **Start the campaign workbook**: `python tools/prg_batch.py template <CODE> <workbook.xlsx>` (after step 6 exists for a new project). Fill the `chemicals`, `instruments`, `protocols` and `steps` sheets together; the student then adds runs, samples and measurements ([SPREADSHEET.md](SPREADSHEET.md)).
 5. **List what else you record**: chemicals (and whether they are already registered: reuse existing `PRG_SUB_…` IDs), instruments, protocols, and how each instrument file will carry the sample ID.
 
 ## Part B: the NOMAD side (mentor or Claude Code)
 
-6. **Project schema**: copy [`prg_silica.archive.yaml`](../examples/silica-solgel/schema/prg_silica.archive.yaml); one section extending the core `PRGSample` with one field per design-table column (unit, and a `tabular` name equal to the column header; `str` rather than `Enum` for text columns). Anything another project could use goes into the core schema instead (one reviewed pull request).
-7. **Build script**: copy an example's `tools/build_upload.py` and keep only what is specific to your records. The toolkit ([`tools/prg_eln/`](../tools/prg_eln/__init__.py)) does the rest:
+6. **Project schema**: copy [`prg_silica.archive.yaml`](../examples/silica-solgel/schema/prg_silica.archive.yaml); one section extending the core `PRGSample` with one field per design variable (unit, and a `tabular` name that becomes the workbook column header; `str` rather than `Enum` for text). In [`schema/projects.yaml`](../schema/projects.yaml) set `sample_section`, and optionally a `descriptor` template that makes sample labels from the design columns. Anything another project could use goes into the core schema instead (one reviewed pull request).
+7. **Translating old records only**: new work needs no script (the workbook does it). To bring in old data, either fill a workbook from them (as in `examples/*/workbook/make_workbook.py`) or write a translator: copy an example's `tools/build_upload.py` and keep only what is specific to your records. The toolkit ([`tools/prg_eln/`](../tools/prg_eln/__init__.py)) does the rest:
    - `UploadBuilder(out, project_schema=..., readme=...)` writes the folder (schemas, README) safely, also in iCloud/Dropbox folders;
    - `Minter('<CODE>')` mints IDs; `substance_id`, `instrument_id`, `protocol_id` give group-wide ones;
    - `component`, `alias`, `issue`, `step`, `local_time` record amounts, other names, open questions, steps and instrument times;
    - `write_nxcansas` / `xsact_to_nxcansas` add the standard format for scattering curves;
    - `task`, `subworkflow`, `workflow` write the campaign graph (keep the campaign entry short: no list of every activity).
 8. **Check offline** (optional): `python tools/validate_upload.py <folder> <tmp>`; lint 0 problems, 0 errors. Needs the `nomad-lab` package ([setup](dev/STATUS.md#environment-for-resuming)); otherwise a TEST upload's processing report does the same job.
-9. **Create the campaign's living upload** once: schemas, README, substances, instruments, protocol, campaign (`nomad_client.py upload <folder> --name ...`). Note its upload ID in the project README.
-10. **After every batch, add to it**: only the new and changed files (`nomad_client.py add <upload_id> <folder>`, drag-and-drop in NOMAD, or ask Claude Code). Never delete and re-upload a living upload: entries would get new IDs and links would break. Use separate uploads named TEST for trials.
+9. **Create the campaign's living upload** once, from the first build (`nomad_client.py upload <folder> --name ...`). Note its upload ID in the project README.
+10. **After every batch, add to it**: `prg_batch.py build` puts only the new and changed files in an outgoing folder; send it with `nomad_client.py add <upload_id> <outgoing>` (or ask Claude Code). Never delete and re-upload a living upload: entries would get new IDs and links would break. Use separate uploads named TEST for trials.
 
-Generated folders are not committed to git; the build script and the data in NOMAD are the record.
+Generated folders are not committed to git; the workbook, the files and the data in NOMAD are the record.
 
 ## Translating old records
 

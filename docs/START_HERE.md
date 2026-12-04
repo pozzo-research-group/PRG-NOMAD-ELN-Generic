@@ -1,7 +1,7 @@
 # Start here: research data in the Pozzo group
 
 > **For:** new students. About 10 minutes to read. No coding needed to get started.
-> **Then:** [DATA_RULES.md](DATA_RULES.md) (the rules on one page) · [USING_NOMAD_DATA.md](USING_NOMAD_DATA.md) (finding and reusing data) · [GLOSSARY.md](GLOSSARY.md).
+> **Then:** [SPREADSHEET.md](SPREADSHEET.md) (recording your work and sending it to NOMAD) · [DATA_RULES.md](DATA_RULES.md) (the rules on one page) · [USING_NOMAD_DATA.md](USING_NOMAD_DATA.md) (finding and reusing data) · [GLOSSARY.md](GLOSSARY.md).
 
 ## Why bother
 
@@ -41,7 +41,7 @@ The full rules, with the reasons for each, are in [DATA_RULES.md](DATA_RULES.md)
 2. **Look at an example** in NOMAD: open the project, then its campaign entry (named `PRG_<PROJECT>_CAMP_…`); the workflow graph is on that entry's page. Follow one sample from its chemicals to its scattering curve. Read the two project READMEs ([P3HT](../examples/p3ht-sis-preview/project/README.md), [SILICA](../examples/silica-solgel/project/README.md)).
 3. **Get your project code** (e.g. `P3HT`, `SILICA`) from Lilo. It goes into every ID.
 4. **Write your project README** from the [template](templates/PROJECT_README.md): what, why, how, and what your sample names mean.
-5. **Set up your design table** with your mentor ([NEW_PROJECT.md](NEW_PROJECT.md) describes the one-time project setup).
+5. **Start your campaign workbook** with your mentor: one spreadsheet you keep adding rows to ([SPREADSHEET.md](SPREADSHEET.md)); [NEW_PROJECT.md](NEW_PROJECT.md) describes the one-time project setup.
 
 ## Putting data into NOMAD
 
@@ -49,15 +49,15 @@ The full rules, with the reasons for each, are in [DATA_RULES.md](DATA_RULES.md)
 
 | Task | How (available now) |
 |---|---|
-| Create the campaign's upload | Your mentor sets it up once (schema files, README, campaign entry). |
-| Add a batch | Drag the batch's files into the **same** upload in the NOMAD web interface, or ask Claude Code: *"Add `batch-03/` to my SILICA upload."* |
+| Record your work | Add rows to your campaign workbook: the run, its samples, their measurements ([SPREADSHEET.md](SPREADSHEET.md)). |
+| Send it | `python tools/prg_batch.py build <workbook>` checks it and prepares only what is new; the first time `nomad_client.py upload …` creates the campaign's upload, afterwards `nomad_client.py add …` adds each batch (the build prints the exact command). Or ask Claude Code: *"Build my SILICA workbook and add the new batch."* |
 | Check it | NOMAD shows each entry's processing status; fix anything red before the next batch. |
 | Share it | Add coauthors to the upload in NOMAD. It stays private until publication. |
 | Publish | With Lilo, at paper time: publish the upload and create a dataset DOI. |
 
 Trying things out? Make a separate upload with **TEST** in its name; those can be deleted freely.
 
-**What is still planned** (ask before relying on it): a command that turns a design-table spreadsheet into sample entries with IDs, label printing, automatic step logging from robots, and instrument parsers that attach files to samples by ID. Until then your mentor or Claude Code writes the entry files from your design table and files.
+**Still planned** (ask before relying on it): label printing, automatic step logging from robots, and instrument parsers that attach files to samples by ID.
 
 ## Checklists
 

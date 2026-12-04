@@ -3,16 +3,18 @@ This is a generic Electronic Laboratory Notebook for typical PRG workflows that 
 
 ## Students: start here
 1. [docs/START_HERE.md](docs/START_HERE.md): what this is, why it matters, six habits, your first week, how data get into NOMAD (10-minute read).
-2. [docs/DATA_RULES.md](docs/DATA_RULES.md): the rules and the ID conventions on one page.
-3. [docs/templates/PROJECT_README.md](docs/templates/PROJECT_README.md): the template for your project's introduction.
-4. Later: [docs/USING_NOMAD_DATA.md](docs/USING_NOMAD_DATA.md) (finding and analyzing data, yours and public) and [docs/GLOSSARY.md](docs/GLOSSARY.md).
+2. [docs/SPREADSHEET.md](docs/SPREADSHEET.md): record your work in a campaign workbook and send it to NOMAD with one command.
+3. [docs/DATA_RULES.md](docs/DATA_RULES.md): the rules and the ID conventions on one page.
+4. [docs/templates/PROJECT_README.md](docs/templates/PROJECT_README.md): the template for your project's introduction.
+5. Later: [docs/USING_NOMAD_DATA.md](docs/USING_NOMAD_DATA.md) (finding and analyzing data, yours and public) and [docs/GLOSSARY.md](docs/GLOSSARY.md).
 
 ## Setting up a project (student with mentor)
 - [docs/NEW_PROJECT.md](docs/NEW_PROJECT.md): code, README, design table, project schema, the campaign's living upload.
-- Worked examples: **P3HT**, manual ([introduction](examples/p3ht-sis-preview/project/README.md), [build notes](examples/p3ht-sis-preview/README.md)); **SILICA**, robotic ([introduction](examples/silica-solgel/project/README.md), [build notes](examples/silica-solgel/README.md)).
+- Worked examples: **P3HT**, manual ([introduction](examples/p3ht-sis-preview/project/README.md), [workbook](examples/p3ht-sis-preview/workbook/P3HT_campaign.xlsx), [build notes](examples/p3ht-sis-preview/README.md)); **SILICA**, robotic ([introduction](examples/silica-solgel/project/README.md), [workbook](examples/silica-solgel/workbook/SILICA_campaign.xlsx), [build notes](examples/silica-solgel/README.md)).
 
 ## Shared tools
 - [schema/prg_eln.archive.yaml](schema/prg_eln.archive.yaml): core NOMAD schema for all projects; [schema/projects.yaml](schema/projects.yaml): registered project codes.
+- [tools/prg_batch.py](tools/prg_batch.py): campaign workbook → upload folder (`template`, `build`);
 - [tools/prg_eln/](tools/prg_eln/__init__.py): Python toolkit (IDs, writing upload folders, NXcanSAS); [tools/validate_upload.py](tools/validate_upload.py): offline check of an upload folder.
 - [.claude/skills/nomad-upload/](.claude/skills/nomad-upload/SKILL.md): Claude Code skill to create uploads, add batches to them and report processing. Credentials go in a git-ignored `.env` (see `.env.example`).
 
