@@ -2,7 +2,7 @@
 
 The second campaign translated into the group's data standard, and the first robotic one. Source: Pelkie, Yung, Wylie, Pozzo, *Accelerated sol–gel synthesis of nanoporous silica via integrated small angle X-ray scattering with an open-source automation platform*, Digital Discovery 2025, 4, 3018 ([10.1039/d5dd00274e](https://doi.org/10.1039/d5dd00274e)), and its dataset ([Zenodo 10.5281/zenodo.16994907](https://doi.org/10.5281/zenodo.16994907)).
 
-It uses the same rules ([DATA_RULES.md](../../docs/DATA_RULES.md)), core schema ([`schema/prg_eln.archive.yaml`](../../schema/prg_eln.archive.yaml)) and toolkit ([`tools/prg_eln/`](../../tools/prg_eln/)) as the [P3HT/SIS example](../p3ht-sis-preview/README.md). The only project-specific pieces are listed below. How to do the same for another project: [NEW_PROJECT.md](../../docs/NEW_PROJECT.md).
+It uses the same rules ([data rules](../../docs/rules/README.md)), core schema ([`schema/prg_eln.archive.yaml`](../../schema/prg_eln.archive.yaml)) and toolkit ([`tools/prg_eln/`](../../tools/prg_eln/)) as the [P3HT/SIS example](../p3ht-sis-preview/README.md). The only project-specific pieces are listed below. How to do the same for another project: [NEW_PROJECT.md](../../docs/NEW_PROJECT.md).
 
 ## Contents
 

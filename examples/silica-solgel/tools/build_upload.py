@@ -24,7 +24,7 @@ sys.path.insert(0, str(HERE.parents[2] / 'tools'))
 from prg_eln.builder import (UploadBuilder, alias, component, entry_stem, issue, link, local_time,  # noqa: E402
                              param, ref, step, subworkflow, task, workflow)
 from prg_eln.ids import Minter, instrument_id, protocol_id, substance_id  # noqa: E402
-from prg_eln.nxcansas import read_columns, write_nxcansas, xsact_to_nxcansas  # noqa: E402
+from prg_eln.nxcansas import read_columns, read_xsact, write_nxcansas, xsact_to_nxcansas  # noqa: E402
 
 DATA, ESI_PDF, OUT = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
 BATCH = DATA / 'synthesis_experiment_files/batch_synthesis'
@@ -316,7 +316,7 @@ SYN = B.write(f'runs/{SYN_ID}.archive.yaml', {
 # ------------------------------------------------------------ measurements
 # USAXS (APS): reduced curves in plain columns, unreduced fly scans as HDF5. Files are linked to
 # samples through the published table (the instrument recorded only the cartridge well, e.g. 'A3_1').
-# SAXS (Xeuss): XSACT exports whose header carries the robot UUID, so they link by header (rule R2).
+# SAXS (Xeuss): XSACT exports whose header carries the robot UUID, so they link by header (rule G2).
 meas = {'USAXS': [], 'SAXS': []}
 
 
@@ -346,6 +346,7 @@ for s in samples:
     usaxs_raw[unred] = h5
     inst_id = int(unred.rsplit('_', 1)[1].split('.')[0])
     cols, q, i, di = read_columns(B.out / dat)
+    B.add_sample_scattering(s['path'], 'USAXS', f'{mid} (cartridge cell; desmeared)', q, i)   # shown on the sample's entry
     nxs = dat[:-4] + '.nxs'
     write_nxcansas(B.out / nxs, q, i, di, sample_name=s['lab_id'], title=f'USAXS {s["label"]}', run=unred,
                    instrument='USAXS, APS 12-ID-E', radiation='Synchrotron X-ray Source', wavelength_angstrom=wl,
@@ -392,6 +393,8 @@ for f in sorted((SCAT / 'SAXS_reduced_data').glob('*.dat')):
     mid = ID.measurement('SAXS', s['label'], h['Date'][:10])
     dat = B.copy(f, f'instrument_data/saxs/{mid}/{f.name}')
     nxs = dat[:-4] + '.nxs'
+    _h, _c, _q, _i, _e = read_xsact(B.out / dat)
+    B.add_sample_scattering(s['path'], 'SAXS', f'{mid} (BioCube; merged configurations)', _q, _i)   # shown on the sample's entry
     _, q = xsact_to_nxcansas(B.out / dat, B.out / nxs, s['lab_id'], f'SAXS {s["label"]}', 'SAXS',
                              process_name='XSACT 2.10: empty-container subtracted, configurations merged',
                              include_sdd=False)

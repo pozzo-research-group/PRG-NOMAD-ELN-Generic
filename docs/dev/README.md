@@ -8,4 +8,4 @@
 | [PLAN.md](PLAN.md) | Plan, architecture, roadmap, decisions (D1–D6) and open questions. |
 | [ONTOLOGY.md](ONTOLOGY.md) | Data model, mapping to NOMAD, implementation notes, coverage of the group's papers. |
 
-Rules and ID conventions live in [../DATA_RULES.md](../DATA_RULES.md) only; these documents link to them rather than repeat them.
+Rules and ID conventions live in [../docs/rules/README.md](../rules/README.md) only; these documents link to them rather than repeat them.

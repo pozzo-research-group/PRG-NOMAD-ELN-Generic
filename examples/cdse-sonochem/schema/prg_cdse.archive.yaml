@@ -1,0 +1,114 @@
+# PRG ELN project schema: CDSE (sonochemical high-throughput CdSe nanocrystals)
+#
+# Extends the shared core (schema/prg_eln.archive.yaml, copied next to this file in every upload)
+# with this project's design variables and the optical results derived for each sample.
+# Spectra themselves are core SpectroscopyMeasurement / SpectrumResult entries.
+definitions:
+  name: PRG ELN project CDSE
+  sections:
+
+    CdSeSample:
+      description: >-
+        CdSe nanocrystals (or their precursor mixture) made by sonochemical synthesis in a 96-well
+        plate (Politi et al., Digital Discovery 2023). Design variables are concentrations in the
+        0.5 mL reaction mixture; 1-octadecene makes up the volume. Optical results are those
+        derived by the published analysis for this sample (source: derived).
+      base_sections:
+        - '../upload/raw/schema/prg_eln.archive.yaml#PRGSample'
+      more:
+        label_quantity: sample_label
+      quantities:
+        cd_acetate_concentration:
+          type: np.float64
+          unit: mol/L
+          m_annotations:
+            tabular:
+              name: cd_acetate_M
+            eln:
+              component: NumberEditQuantity
+        se_concentration:
+          type: np.float64
+          unit: mol/L
+          m_annotations:
+            tabular:
+              name: se_M
+            eln:
+              component: NumberEditQuantity
+        oleic_acid_concentration:
+          type: np.float64
+          unit: mol/L
+          m_annotations:
+            tabular:
+              name: oleic_acid_M
+            eln:
+              component: NumberEditQuantity
+        oleylamine_concentration:
+          type: np.float64
+          unit: mol/L
+          m_annotations:
+            tabular:
+              name: oleylamine_M
+            eln:
+              component: NumberEditQuantity
+        total_volume:
+          type: np.float64
+          unit: mL
+          m_annotations:
+            tabular:
+              name: total_volume_mL
+            eln:
+              component: NumberEditQuantity
+        replicate:
+          type: int
+          description: Replicate campaign (1, 2, 3); each used fresh precursor stocks.
+          m_annotations:
+            tabular:
+              name: replicate
+            eln:
+              component: NumberEditQuantity
+        sonicated:
+          type: bool
+          description: False for precursor mixtures measured before sonication.
+          m_annotations:
+            tabular:
+              name: sonicated
+            eln:
+              component: BoolEditQuantity
+        abs_peak_wavelength:
+          type: np.float64
+          unit: nm
+          description: First excitonic absorption peak (published analysis).
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        abs_peak_absorbance:
+          type: np.float64
+          description: Absorbance at the first excitonic peak (published analysis; diluted 1:10).
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        estimated_diameter:
+          type: np.float64
+          unit: nm
+          description: Diameter estimated from the first excitonic peak (published analysis).
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        pl_peak_wavelength:
+          type: np.float64
+          unit: nm
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        pl_peak_intensity:
+          type: np.float64
+          description: Photoluminescence peak intensity, arbitrary units (diluted 1:100).
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        stokes_shift:
+          type: np.float64
+          unit: nm
+          m_annotations:
+            eln:
+              component: NumberEditQuantity

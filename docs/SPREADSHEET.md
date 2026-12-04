@@ -41,17 +41,17 @@ Empty cells are fine: leave a cell empty when a value is unknown or does not app
 | **steps** | step of a protocol | `protocol`, `step`, `action` | `duration_min`, `temperature_C`, `tool`, `comment` |
 | **runs** | batch or session | `key`, `descriptor`, `date` | `protocol`, `mode` (manual/robotic/hybrid), `operator`, `instruments`, `materials` (e.g. the solvent), `files` (robot notebook, tables), `deviation`, `group`, `issue` |
 | **samples** | sample, stock or intermediate | `run`, and `sample_label` unless your project makes it from the design columns | design columns, `kind`, `derived_from`, `holder`, `position`, amounts, aliases, `amount_source`, `issue`, `notes` |
-| **measurements** | data file | `sample`, `technique`, `instrument`, `file` | `date` (if the file has none), `holder_position`, `extra_files` (raw data), `background`, `data_reduction`, `group`, `issue` |
+| **measurements** | data file | `technique`, `instrument`, `file`, and `sample` (one sample) or `container` (a plate read) | `date` (if the file has none), `holder_position`, `sample_preparation`, `dilution_factor`, `excitation_wavelength_nm`, `extra_files` (raw data), `background`, `data_reduction`, `group`, `issue` |
 
 **Samples, in more detail:**
 - **Design columns** are your project's variables, with units in the header (e.g. `press_temperature_C`, `ctab_concentration_mg_per_mL`). The template has them all.
-- **Amounts:** one column per ingredient, named `amount <chemical key or stock label> [unit]`, e.g. `amount TEOS [uL]`, `amount CTAB-aq-15mgmL [uL]`, `amount RRa-P3HT [mg]`. Units: `uL`, `mL`, `mg`, `g`, `mg/mL`, `wt%`, `vol%`, `fraction`, `volume fraction`. Write `balance` for a solvent that makes up the rest.
+- **Amounts:** one column per ingredient, named `amount <chemical key or stock label> [unit]`, e.g. `amount TEOS [uL]`, `amount CTAB-aq-15mgmL [uL]`, `amount RRa-P3HT [mg]`. Units: `uL`, `mL`, `mg`, `g`, `mg/mL`, `M`, `mM`, `wt%`, `vol%`, `fraction`, `volume fraction`. Write `balance` for a solvent that makes up the rest.
 - **`amount_source`:** `weighed`, `dispensed` (robot log), `measured`, `planned` (target, not measured) or `translated` (from old records).
 - **Stocks** are samples with `kind` = `stock`, made in their own run; other samples use them by label in their amount columns.
 - **Old names** go in columns named `alias <type>`, e.g. `alias robot uuid`, `alias lab label`, `alias plate and well`.
 - **`derived_from`** names the sample this one was made from (e.g. a pressed film from its cast film).
 
-**IDs** are made for you from the run date and the sample label (rules: [DATA_RULES.md](DATA_RULES.md#identifiers)). For SILICA the label comes from the composition columns (`T0.83-N1.8-E37-C5-F6.9`). Never change a label once it has been uploaded.
+**IDs** are made for you from the run date and the sample label (rules: [data rules](rules/README.md#identifiers)). For SILICA the label comes from the composition columns (`T0.83-N1.8-E37-C5-F6.9`). Never change a label once it has been uploaded.
 
 **Groups:** runs and measurements with the same `group` (e.g. `Pressed 150 °C`) appear together in the workflow graph; measurements without a group are grouped by technique and instrument.
 
@@ -73,6 +73,8 @@ Then open the project in NOMAD (`nomad-lab.eu/projects/<upload ID>`), check that
 
 ## Good to know
 
-- **SAXS/SANS files** are converted to the standard NXcanSAS format automatically. Xenocs XSACT `.dat` files are read with their header (date, wavelength, sample name); plain three-column files (q in 1/Å, I, error) need a `date`.
+- **UV-Vis and PL plate reads**: one row per read. Put the plate in `container` and give your samples `holder` (the same plate name) and `position` (well); the file's columns can then be the wells (A1, A2, …) or your sample labels. BioTek Gen5 exports are read with their date and plate type. Each read becomes one entry with a plot of all spectra and a standard NXoptical_spectroscopy file, and each sample's page also shows its own spectra, labelled with the read and its preparation.
+- **SAXS/SANS files** are converted to the standard NXcanSAS format automatically, and each sample's page plots its curves.
+- **Images** (TIFF, PNG) in a measurement row appear as thumbnails on the sample's page; the full files stay with the measurement. For several samples imaged in one session, use one row per sample for now. Xenocs XSACT `.dat` files are read with their header (date, wavelength, sample name); plain three-column files (q in 1/Å, I, error) need a `date`.
 - **Deleting a row** does not delete the entry in NOMAD (the build tells you). Ask your mentor before removing anything from an upload.
 - **Something the workbook cannot express?** Write it in `notes` or `issue`, and tell your mentor; the workbook grows with what students need.

@@ -9,8 +9,8 @@ NOMAD is not only where our records live; it is a searchable database of million
 
 In NOMAD, an upload is shown as a **project**: `https://nomad-lab.eu/projects/<upload ID>`. Ask Lilo to add you to the group's projects, then:
 - open the project and find the **campaign entry** in its list of entries (its name starts with `PRG_<PROJECT>_CAMP_`). The **workflow graph is shown on that entry's page**, at `…/projects/<upload ID>/entries/<entry ID>`; it is not on the project's own page. It shows the study: chemicals → runs → samples → measurements → curves; click a box to open that entry. Example: the [silica campaign](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA/entries/NfU5dHoPNAk6QzRcxD7tFo0iYuFi) (needs access);
-- open a sample (e.g. `PRG_P3HT_RRa-01wt-150C_20230816`) to see its composition, what it was made from, the run that made it and its measurements;
-- open a NeXus (NXcanSAS) entry to plot its I(q) curve;
+- open a sample (e.g. `PRG_P3HT_RRa-01wt-150C_20230816`) to see its composition, what it was made from, the run that made it and its measurements; for spectroscopy, the sample's page also plots its own spectra from every read, labelled with how it was prepared;
+- open a measurement entry: scattering and spectroscopy entries show a plot on their page, and their NeXus entry (NXcanSAS curve, NXoptical_spectroscopy spectra) opens in the H5Web viewer;
 - the upload's `README.md` explains the project and the sample names.
 
 ## Finding data: the apps

@@ -22,8 +22,9 @@ COLUMNS = {
     'runs': ['key', 'descriptor', 'date', 'protocol', 'mode', 'operator', 'instruments', 'materials', 'group', 'files',
              'code_version', 'deviation', 'issue', 'notes'],
     'samples': ['run', 'sample_label', 'kind', 'derived_from', 'holder', 'position'],  # + design, amount, alias
-    'measurements': ['sample', 'technique', 'instrument', 'file', 'format', 'date', 'holder_position',
-                     'extra_files', 'background', 'data_reduction', 'group', 'issue', 'notes'],
+    'measurements': ['sample', 'container', 'technique', 'instrument', 'file', 'format', 'date', 'holder_position',
+                     'sample_preparation', 'dilution_factor', 'excitation_wavelength_nm', 'extra_files', 'background',
+                     'data_reduction', 'group', 'issue', 'notes'],
 }
 SAMPLE_TAIL = ['amount_source', 'issue', 'notes']
 

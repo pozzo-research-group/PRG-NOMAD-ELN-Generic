@@ -1,7 +1,9 @@
 """Check a PRG upload folder offline before it goes to NOMAD (any project).
 
 1. Lint (no NOMAD needed): every lab_id follows the ID conventions (tools/prg_eln/ids.py), every
-   ../upload/archive/mainfile/<path> reference points to a file in the upload, no folder is raw/.
+   ../upload/archive/mainfile/<path> reference points to a file in the upload, no folder is raw/,
+   no folder holds more than 100 entries, and scattering/spectroscopy measurements carry their
+   standard-format file (rule G4, docs/rules/FORMATS.md).
 2. Process every entry with the installed NOMAD (parser + normalizers), report errors/warnings,
    and save the processed archives as JSON.
 3. For every other file, report which NOMAD parser would claim it (an unexpected match becomes
@@ -41,6 +43,9 @@ CTX = ClientContext(local_dir=str(upload))
 # - an entry referencing an entry that itself references further entries (needs upload_id);
 # - the tabular parser creating new entries from a design table (needs a server upload).
 OFFLINE_ONLY = ('Only archives with upload_id can be referenced', "'ClientContext' object has no attribute 'upload'")
+# Known NOMAD 2.0.1 issue, harmless: PlotSection tests a numpy array with `if`, logs this warning and
+# still draws the plot (seen for spectra whose wavelength axis has a unit). Counted separately.
+KNOWN_NOMAD = ('The truth value of an array with more than one element is ambiguous',)
 
 
 def offline_only(event):
@@ -94,10 +99,26 @@ for f in sorted(upload.rglob('*')):
             lint.append(f'{rel}: reference to missing file {target}')
     data = (yaml.safe_load(text) or {}).get('data', {})
     lab_id = data.get('lab_id') if isinstance(data, dict) else None
+    # Rule G4: measurement types whose standard format our tools write must carry it (docs/rules/FORMATS.md)
+    m_def = str(data.get('m_def', '')) if isinstance(data, dict) else ''
+    if m_def.endswith(('#ScatteringCurveMeasurement', '#SpectroscopyMeasurement')):
+        nx = data.get('nexus_file')
+        if not nx:
+            lint.append(f'{rel}: no standard-format file (nexus_file); see docs/rules/FORMATS.md (rule G4)')
+        elif not (upload / nx).exists():
+            lint.append(f'{rel}: nexus_file {nx} is not in the upload')
     if lab_id and not any(p.match(lab_id) for p in PATTERNS.values()):
         lint.append(f'{rel}: lab_id {lab_id!r} does not follow the PRG ID conventions')
 if not (upload / 'README.md').exists():
     lint.append('README.md: no project README at the upload root (template: docs/templates/PROJECT_README.md)')
+# NOMAD warns "many aux files in its directory" when a folder holds many entry files (seen
+# with 134; not with 68). Keep folders at or below 100 entries: one per plate, run or measurement.
+from collections import Counter  # noqa: E402
+per_dir = Counter(p.parent.relative_to(upload).as_posix() for p in upload.rglob('*')
+                  if p.name.endswith('.archive.yaml') or p.suffix == '.nxs')
+for d, n in sorted(per_dir.items()):
+    if n > 100:
+        lint.append(f'{d}/: {n} entry files in one folder; split it (e.g. per plate or run) to avoid NOMAD "many aux files" warnings')
 print(f'lint: {len(lint)} problems')
 for msg in lint:
     print('   ', msg)
@@ -132,9 +153,11 @@ for f in files:
     except Exception as e:  # noqa: BLE001
         status = f'FAILED: {type(e).__name__}: {e}'
     errs = [e for e in log.events if e[0] == 'error' and not offline_only(e)]
-    warns = [e for e in log.events if e[0] == 'warning']
+    known = [e for e in log.events if e[0] == 'warning' and any(t in e[1] for t in KNOWN_NOMAD)]
+    warns = [e for e in log.events if e[0] == 'warning' and e not in known]
     offline = [e for e in log.events if e[0] == 'error' and offline_only(e)]
-    summary.append({'file': rel, 'status': status, 'errors': errs, 'warnings': warns, 'offline_only': len(offline)})
+    summary.append({'file': rel, 'status': status, 'errors': errs, 'warnings': warns, 'offline_only': len(offline),
+                    'known_nomad_warnings': len(known)})
     print(f'{status:6.6s} E{len(errs)} W{len(warns)}{f" (+{len(offline)} offline-only)" if offline else ""}  {rel}')
     for e in errs + warns:
         print('        ', e[0], e[1][:160], e[2] if e[2] else '')
@@ -159,4 +182,5 @@ n_ok = sum(s['status'] == 'ok' for s in summary)
 n_off = sum(s.get('offline_only', 0) for s in summary)
 print(f'\n{n_ok}/{len(summary)} entries processed; '
       f'{sum(len(s["errors"]) for s in summary)} errors, {sum(len(s["warnings"]) for s in summary)} warnings'
-      + (f'; {n_off} offline-only reference errors (resolved on the server)' if n_off else ''))
+      + (f'; {n_off} offline-only reference errors (resolved on the server)' if n_off else '')
+      + (f'; {n_known} known harmless NOMAD plot warnings' if (n_known := sum(s.get('known_nomad_warnings', 0) for s in summary)) else ''))

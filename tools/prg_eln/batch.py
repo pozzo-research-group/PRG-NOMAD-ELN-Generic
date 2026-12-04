@@ -21,8 +21,11 @@ from .builder import (CORE_SCHEMA, REPO, UploadBuilder, alias, component, issue,
                       subworkflow, task, workflow)
 from .ids import PROJECTS, Minter, check, instrument_id, protocol_id, substance_id, ymd
 from .nxcansas import read_columns, read_xsact, write_nxcansas, xsact_to_nxcansas
+from .nxoptical import write_nxoptical
+from .spectra import axis_range, read_biotek, read_plate_columns, spectra_figure, spectrum
 
 SCATTERING = {'SAXS', 'USAXS', 'WAXS', 'SANS', 'USANS'}
+SPECTROSCOPY = {'UV-Vis absorbance', 'plate-reader absorbance', 'photoluminescence', 'fluorescence'}
 RADIATION = {'SAXS': 'Fixed Tube X-ray', 'USAXS': 'Fixed Tube X-ray', 'WAXS': 'Fixed Tube X-ray',
              'SANS': 'Pulsed Reactor Neutron Source', 'USANS': 'Pulsed Reactor Neutron Source'}
 PLACEHOLDERS = {'n/a', 'na', 'none', '-', '--', 'nan', 'null', '?', 'tbd'}
@@ -58,7 +61,8 @@ def _sig2(x):
 
 
 def descriptor_from_template(template, values):
-    """'{col}', '{col:pct}' (x100, 2 significant figures), '{col:sig}' (2 s.f.), '{col:int}'."""
+    """'{col}', '{col:pct}' (x100, 2 significant figures), '{col:sig}' (2 s.f.), '{col:g}' (shortest exact
+    form, e.g. 0.125, 0.1, 0), '{col:int}'."""
     def sub(m):
         col, fmt = m.group(1), m.group(2)
         v = values.get(col, '')
@@ -68,6 +72,8 @@ def descriptor_from_template(template, values):
             return _sig2(float(v) * 100)
         if fmt == 'sig':
             return _sig2(float(v))
+        if fmt == 'g':
+            return f'{float(v):g}'
         if fmt == 'int':
             return str(int(round(float(v))))
         return str(v)
@@ -83,9 +89,10 @@ def _amount(unit, value):
              'mg/ml': ('mass_concentration', 1), 'g/l': ('mass_concentration', 1),
              'fraction': ('mass_fraction', 1), 'mass fraction': ('mass_fraction', 1), 'wt%': ('mass_fraction', 0.01),
              'volume fraction': ('volume_fraction', 1), 'vol fraction': ('volume_fraction', 1),
-             'vol%': ('volume_fraction', 0.01)}
+             'vol%': ('volume_fraction', 0.01),
+             'm': ('molar_concentration', 1), 'mol/l': ('molar_concentration', 1), 'mm': ('molar_concentration', 1e-3)}
     if u not in table:
-        raise ValueError(f'unit [{unit}] not understood (use uL, mL, mg, g, mg/mL, wt%, vol%, fraction, volume fraction)')
+        raise ValueError(f'unit [{unit}] not understood (use uL, mL, mg, g, mg/mL, M, mM, wt%, vol%, fraction, volume fraction)')
     field, f = table[u]
     return field, v * f
 
@@ -291,6 +298,14 @@ class _Build:
                         self.err('samples', r, f'"{col}" is "{v}": leave it empty when unknown or not applicable')
                     elif v != '':
                         qname, qtype = design[col]
+                        if qtype == 'bool':
+                            b = {'true': True, 'yes': True, 'y': True, '1': True, '1.0': True,
+                                 'false': False, 'no': False, 'n': False, '0': False, '0.0': False}.get(v.lower())
+                            if b is None:
+                                self.err('samples', r, f'"{col}" must be yes or no (true/false), not "{v}"')
+                            else:
+                                values[col] = (qname, b)
+                            continue
                         try:
                             values[col] = (qname, float(v) if 'float' in qtype else int(float(v)) if 'int' in qtype else v)
                         except ValueError:
@@ -432,7 +447,14 @@ class _Build:
         # -------------------------------------------------------- measurements
         meas = []
         for r in d['measurements']:
-            if not self.need('measurements', r, 'sample', 'technique', 'instrument', 'file'):
+            if not self.need('measurements', r, 'technique', 'instrument', 'file'):
+                continue
+            if r['technique'] in SPECTROSCOPY:
+                m = self._spectroscopy(r, samples, inst, inst_tz, inst_name, ID)
+                if m:
+                    meas.append(m)
+                continue
+            if not self.need('measurements', r, 'sample'):
                 continue
             s = samples.get(r['sample'])
             if not s:
@@ -486,6 +508,8 @@ class _Build:
                     e['data_reduction'] = r['data_reduction']
                 nxs = dat if fmt == 'nxcansas' else dat.rsplit('.', 1)[0] + '.nxs'
                 if fmt == 'xsact':
+                    _h, _c, _q, _i, _e = read_xsact(B.out / dat)
+                    B.add_sample_scattering(s['path'], tech, f'{mid} ({r.get("sample_preparation") or inst_name[r["instrument"]]})', _q, _i)
                     _, q = xsact_to_nxcansas(B.out / dat, B.out / nxs, s['id'], f'{tech} {s["label"]}', tech,
                                              instrument=inst_name[r['instrument']],
                                              include_sdd='Data 1' not in header)
@@ -497,6 +521,7 @@ class _Build:
                         e['header_sample_name'] = header['Comment']
                 elif fmt == 'columns':
                     cols, q, i, di = read_columns(B.out / dat)
+                    B.add_sample_scattering(s['path'], tech, f'{mid} ({r.get("sample_preparation") or inst_name[r["instrument"]]})', q, i)
                     write_nxcansas(B.out / nxs, q, i, di, sample_name=s['id'], title=f'{tech} {s["label"]}',
                                    run=f.name, instrument=inst_name[r['instrument']],
                                    radiation=RADIATION.get(tech, 'Fixed Tube X-ray'),
@@ -514,8 +539,11 @@ class _Build:
                 output = link(f'{tech} curve {s["id"]}', ref(mpath, 'data/results/0'))
             else:
                 e['raw_files'] = [dat] + extra
+                for img in [dat] + extra:   # images (micrographs, AFM maps, photos): thumbnail on the sample's entry
+                    if Path(img).suffix.lower() in ('.tif', '.tiff', '.png', '.jpg', '.jpeg', '.bmp'):
+                        B.add_sample_image(s['path'], tech, f'{mid}: {Path(img).name}', B.out / img)
             path = B.write(mpath, e)
-            meas.append(dict(path=path, sample=s, output=output, row=r,
+            meas.append(dict(path=path, samples=[s], output=output, row=r,
                              group=r.get('group') or f'{tech} on {inst_name[r["instrument"]]}'))
 
         if self.errors:
@@ -541,7 +569,7 @@ class _Build:
                 groups[g]['runs'].append(run)
         for m in meas:
             groups.setdefault(m['group'], {'tasks': [], 'runs': []})['tasks'].append(
-                task(m['path'], [sample_link(m['sample']['path'])], [m['output']]))
+                task(m['path'], [sample_link(x['path']) for x in m['samples']], [m['output']]))
             groups[m['group']].setdefault('meas', []).append(m)
         for name, g in groups.items():
             made = {p for run in g['runs'] for p in run['outputs']}
@@ -549,8 +577,7 @@ class _Build:
             for run in g['runs']:
                 ins += [sample_link(p) for p in run['inputs']]
             for m in g.get('meas', []):
-                if m['sample']['path'] not in made:
-                    ins.append(sample_link(m['sample']['path']))
+                ins += [sample_link(x['path']) for x in m['samples'] if x['path'] not in made]
             outs = [m['output'] for m in g.get('meas', [])] or [sample_link(p) for run in g['runs'] for p in run['outputs']]
             top.append(subworkflow(name, _unique(ins), outs, g['tasks']))
         chem_used = [p for p in chem.values() if any(p in s['inputs'] for s in samples.values())
@@ -573,6 +600,112 @@ class _Build:
         return dict(project=project, chemicals=len(chem), instruments=len(inst), protocols=len(prot),
                     runs=len(runs), samples=len(samples), measurements=len(meas), written=written,
                     unchanged=unchanged, removed=removed, warnings=self.warnings)
+
+
+    # ----------------------------------------------- spectroscopy (one sample or a plate read)
+    def _spectroscopy(self, r, samples, inst, inst_tz, inst_name, ID):
+        """A spectroscopy row: one sample (file: wavelength + one signal column) or a whole read
+        (`container` = plate; file columns named by well position or sample label). Writes a
+        SpectroscopyMeasurement with one SpectrumResult per sample, a NeXus NXoptical_spectroscopy
+        file and an overview figure, so the spectra are visible in NOMAD."""
+        B, core = self.B, self.B.core
+        if r['instrument'] not in inst:
+            self.err('measurements', r, f'instrument "{r["instrument"]}" is not in the instruments sheet')
+            return None
+        f = self.file('measurements', r, r['file'])
+        if not f:
+            return None
+        fmt = (r.get('format') or ('biotek' if f.suffix.lower() in ('.xlsx', '.xlsm') else 'columns')).lower()
+        try:
+            plate = read_biotek(f) if fmt == 'biotek' else read_plate_columns(f)
+        except Exception as e:  # noqa: BLE001
+            self.err('measurements', r, f'cannot read {f.name} as a spectrum table ({e})')
+            return None
+        container = r.get('container', '')
+        by_pos = {s['row'].get('position'): s for s in samples.values()
+                  if container and s['row'].get('holder') == container}
+        matched, unknown = [], []
+        for col, pts in plate.columns.items():
+            if not pts:
+                continue
+            s = samples.get(col) or by_pos.get(col)
+            if not s and r.get('sample') and len([c for c in plate.columns.values() if c]) == 1:
+                s = samples.get(r['sample'])
+            (matched.append((col, s, pts)) if s else unknown.append(col))
+        if r.get('sample') and r['sample'] not in samples:
+            self.err('measurements', r, f'sample "{r["sample"]}" is not a sample label in the samples sheet')
+            return None
+        if not matched:
+            self.err('measurements', r, 'no spectrum column matches a sample: name the columns by sample label, or by '
+                                        'well position and give the plate in "container" (samples need holder + position)')
+            return None
+        if unknown:
+            self.warn('measurements', r, f'{len(unknown)} columns match no sample and are kept only in the file: {", ".join(unknown[:5])}')
+        stamp = plate.meta.get('datetime') or r.get('date')
+        if not stamp:
+            self.err('measurements', r, '"date" is required (the file has no date)')
+            return None
+        try:
+            when = local_time(stamp, inst_tz[r['instrument']])
+        except ValueError:
+            self.err('measurements', r, f'date "{stamp}" is not a date or date-time')
+            return None
+        tech = r['technique']
+        code = {'UV-Vis absorbance': 'UVVIS', 'plate-reader absorbance': 'UVVIS', 'photoluminescence': 'PL',
+                'fluorescence': 'FL'}[tech]
+        emission = tech in ('photoluminescence', 'fluorescence')
+        desc = container or matched[0][1]['label']
+        mid = ID.measurement(code, desc, when[:10])
+        folder = f'instrument_data/{code.lower()}/{mid}'
+        dat = B.copy(f, f'{folder}/{f.name}')
+        results, rows, names, pending = [], [], [], []
+        for col, s, pts in matched:
+            x, y = spectrum(pts)
+            results.append({'name': col, 'sample': ref(s['path']), 'sample_lab_id': s['id'],
+                            'position': s['row'].get('position') or col, 'wavelength': x, 'signal': y,
+                            'signal_label': 'PL intensity' if emission else 'absorbance',
+                            'signal_unit': 'a.u.' if emission else 'dimensionless'})
+            rows.append((x, y))
+            names.append(f'{col} {s["id"]}' if col != s['label'] else s['id'])
+            pending.append((s, x, y))
+        prep = ', '.join(x for x in (r.get('sample_preparation'), f"dilution {r['dilution_factor']}" if r.get('dilution_factor') else '',
+                                     inst_name[r['instrument']]) if x)
+        for s, x, y in pending:   # each sample's own page shows its spectra, labelled by read and preparation
+            B.add_sample_spectrum(s['path'], tech, f'{mid} ({prep})', x, y, 'PL intensity (a.u.)' if emission else 'Absorbance')
+        nxs = f'{folder}/{mid}.nxs'
+        exc = r.get('excitation_wavelength_nm')
+        write_nxoptical(B.out / nxs, plate.axis, rows,
+                        experiment_type='photoluminescence' if emission else 'transmission spectroscopy',
+                        signal_name='intensity' if emission else 'absorbance', signal_units='a.u.' if emission else '',
+                        title=f'{tech} {desc}', instrument=inst_name[r['instrument']],
+                        sample_name=f'{desc} ({len(results)} samples)' if len(results) > 1 else results[0]['sample_lab_id'],
+                        sample_ids=[x['sample_lab_id'] for x in results], positions=[x['position'] for x in results],
+                        start_time=when, excitation_wavelength=float(exc) if exc else None,
+                        description=r.get('sample_preparation') or None)
+        start, stop, step_ = axis_range(plate.axis)
+        e = {'m_def': core('SpectroscopyMeasurement'), 'name': mid, 'lab_id': mid, 'technique': tech, 'method': tech,
+             'measurement_mode': 'ex situ', 'datetime': when,
+             'samples': [{'reference': ref(s['path']), 'lab_id': s['id']} for _, s, _ in matched],
+             'instruments': [{'reference': ref(inst[r['instrument']])}],
+             'data_file': dat, 'nexus_file': nxs, 'nexus_entry': ref(nxs),
+             'figures': spectra_figure(rows, names, f'{tech}: {desc}',
+                                       ylabel='PL intensity (a.u.)' if emission else 'Absorbance'),
+             'wavelength_start': start, 'wavelength_stop': stop, 'results': results}
+        if step_:
+            e['wavelength_step'] = step_
+        for col, key, conv in (('container', 'container', str), ('sample_preparation', 'sample_preparation', str),
+                               ('dilution_factor', 'dilution_factor', float), ('excitation_wavelength_nm', 'excitation_wavelength', float),
+                               ('holder_position', 'holder_position', str), ('notes', 'description', str)):
+            if r.get(col):
+                e[key] = conv(r[col])
+        if plate.meta.get('Plate Type'):
+            e['plate_type'] = plate.meta['Plate Type']
+        if r.get('issue'):
+            e['issues'] = [issue('other', r['issue'])]
+        mpath = f'measurements/{code.lower()}/{mid}.archive.yaml'
+        B.write(mpath, e)
+        return dict(path=mpath, samples=[s for _, s, _ in matched], output=link(mid, ref(mpath)), row=r,
+                    group=r.get('group') or f'{tech} on {inst_name[r["instrument"]]}')
 
 
 def _split(v):

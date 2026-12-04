@@ -10,7 +10,7 @@
 # A project section extends a core section across files:
 #   base_sections: ['../upload/raw/schema/prg_eln.archive.yaml#PRGSample']
 #
-# Identifier conventions (minted by tools/prg_eln/ids.py, rules in docs/DATA_RULES.md):
+# Identifier conventions (minted by tools/prg_eln/ids.py, rules in docs/rules/README.md):
 #   sample       PRG_<PROJECT>_<descriptor>_<YYYYMMDD>         (date the sample was made)
 #   substance    PRG_SUB_<substance>_<supplier>-<product>_<lot> (unknown parts omitted)
 #   instrument   PRG_INS_<descriptor>                          (group-wide)
@@ -102,7 +102,7 @@ definitions:
     PRGIssue:
       description: >-
         Something that is missing, unclear or contradictory in the record (ontology "Issue").
-        Issues are written down, not resolved silently (data rule R10).
+        Issues are written down, not resolved silently (data rule G7).
       quantities:
         kind:
           type:
@@ -137,7 +137,7 @@ definitions:
 
     PRGComponent:
       description: >-
-        One ingredient of a sample, with the amount as delivered (data rule R6). Extends NOMAD's
+        One ingredient of a sample, with the amount as delivered (data rule SYN-3). Extends NOMAD's
         SystemComponent (system + mass) with volumes, which is what pipettes and robots dispense.
       base_sections:
         - nomad.datamodel.metainfo.basesections.SystemComponent
@@ -503,7 +503,7 @@ definitions:
               component: ReferenceEditQuantity
         code_version:
           type: str
-          description: Version of the control code that ran this (git commit/tag or Zenodo DOI), data rule R9.
+          description: Version of the control code that ran this (git commit/tag or Zenodo DOI), data rule SYN-6.
           m_annotations:
             eln:
               component: StringEditQuantity

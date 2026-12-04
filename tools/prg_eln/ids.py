@@ -1,8 +1,9 @@
-"""PRG lab identifiers: mint and check them (data rule R1, docs/DATA_RULES.md).
+"""PRG lab identifiers: mint and check them (data rule G1, docs/rules/README.md).
 
     sample       PRG_<PROJECT>_<descriptor>_<YYYYMMDD>            date the sample was made
     run          PRG_<PROJECT>_RUN_<descriptor>_<YYYYMMDD>        date the run started
     measurement  PRG_<PROJECT>_<TECHNIQUE>_<descriptor>_<YYYYMMDD> date measured
+    analysis     PRG_<PROJECT>_ANALYSIS_<descriptor>_<YYYYMMDD>   date of the analysis (or its data)
     sample set   PRG_<PROJECT>_SET_<descriptor>
     campaign     PRG_<PROJECT>_CAMP_<descriptor>
     substance    PRG_SUB_<substance>_<supplier>-<product>_<lot>   group-wide; unknown parts omitted
@@ -22,13 +23,14 @@ import yaml
 
 REPO = Path(__file__).resolve().parents[2]
 PROJECTS = yaml.safe_load(open(REPO / 'schema/projects.yaml'))
-RESERVED = {'SUB', 'INS', 'PROT', 'RUN', 'SET', 'CAMP'}
+RESERVED = {'SUB', 'INS', 'PROT', 'RUN', 'SET', 'CAMP', 'ANALYSIS'}
 
 _PART = r'[A-Za-z0-9][A-Za-z0-9.+-]*'
 PATTERNS = {
     'sample': re.compile(rf'^PRG_(?P<project>[A-Z0-9]{{2,8}})_(?P<descriptor>{_PART})_(?P<date>\d{{8}})$'),
     'run': re.compile(rf'^PRG_(?P<project>[A-Z0-9]{{2,8}})_RUN_(?P<descriptor>{_PART})_(?P<date>\d{{8}})$'),
     'measurement': re.compile(rf'^PRG_(?P<project>[A-Z0-9]{{2,8}})_(?P<technique>[A-Z0-9-]+)_(?P<descriptor>{_PART})_(?P<date>\d{{8}})$'),
+    'analysis': re.compile(rf'^PRG_(?P<project>[A-Z0-9]{{2,8}})_ANALYSIS_(?P<descriptor>{_PART})_(?P<date>\d{{8}})$'),
     'set': re.compile(rf'^PRG_(?P<project>[A-Z0-9]{{2,8}})_SET_(?P<descriptor>{_PART})$'),
     'campaign': re.compile(rf'^PRG_(?P<project>[A-Z0-9]{{2,8}})_CAMP_(?P<descriptor>{_PART})$'),
     'substance': re.compile(rf'^PRG_SUB_(?P<substance>{_PART})_(?P<source>{_PART})(_(?P<lot>{_PART}))?$'),
@@ -119,6 +121,10 @@ class Minter:
     def measurement(self, technique, descriptor, date):
         t, d, day = part(technique).upper(), part(descriptor), ymd(date)
         return self._unique('measurement', lambda sfx: f'PRG_{self.project}_{t}_{d}{sfx}_{day}')
+
+    def analysis(self, descriptor, date):
+        d, day = part(descriptor), ymd(date)
+        return self._unique('analysis', lambda sfx: f'PRG_{self.project}_ANALYSIS_{d}{sfx}_{day}')
 
     def sample_set(self, descriptor):
         d = part(descriptor)

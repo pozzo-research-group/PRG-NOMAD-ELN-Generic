@@ -44,6 +44,7 @@ class UploadBuilder:
             shutil.copy(project_schema, self.out / 'schema' / self.project_schema)
         self.generated_by = generated_by
         self.files = []
+        self._sample_views = {}   # sample entry path -> curves and images to show on that sample's entry
         # The project README (overview, goals, naming legend) goes to the upload root, where the
         # campaign entry links it (`readme: README.md`).
         self.readme = None
@@ -51,10 +52,78 @@ class UploadBuilder:
             shutil.copy(readme, self.out / 'README.md')
             self.readme = 'README.md'
 
+    # ------------------------------------------------ each sample shows its own data
+    def add_sample_curve(self, sample_path, technique, name, x, y, xlabel, ylabel, log_x=False, log_y=False):
+        """Plot a curve (spectrum, scattering curve, DLS distribution, thermogram, voltammogram, ...)
+        on the sample's own entry: one figure per technique, one trace per measurement, named by
+        the measurement ID and how the sample was prepared for it."""
+        self._sample_views.setdefault(sample_path, []).append(dict(
+            kind='curve', technique=technique, name=name, x=[float(v) for v in x], y=[float(v) for v in y],
+            xlabel=xlabel, ylabel=ylabel, log_x=log_x, log_y=log_y))
+
+    def add_sample_spectrum(self, sample_path, technique, name, x, y, ylabel):
+        """Optical spectrum on the sample's entry (wavelength axis in nm)."""
+        self.add_sample_curve(sample_path, technique, name, x, y, 'Wavelength (nm)', ylabel)
+
+    def add_sample_scattering(self, sample_path, technique, name, q, intensity, q_unit='1/Å'):
+        """Small-angle scattering curve on the sample's entry (log-log; non-positive points dropped)."""
+        pts = [(a, b) for a, b in zip(q, intensity) if a > 0 and b > 0]
+        self.add_sample_curve(sample_path, technique, name, [a for a, _ in pts], [b for _, b in pts],
+                              f'q ({q_unit})', 'I (as recorded)', log_x=True, log_y=True)
+
+    def add_sample_image(self, sample_path, technique, name, image, max_px=320):
+        """A thumbnail of an image (micrograph, AFM map, photo) on the sample's entry; the full file
+        stays with the measurement. Returns False if the image cannot be read."""
+        import base64
+        import io
+        try:
+            from PIL import Image
+            im = Image.open(image)
+            im.seek(0)
+            if im.mode not in ('L', 'RGB'):
+                im = im.convert('L') if im.mode in ('I', 'I;16', 'F', 'I;16B') else im.convert('RGB')
+            im.thumbnail((max_px, max_px))
+            buf = io.BytesIO()
+            im.save(buf, format='PNG')
+        except Exception:  # noqa: BLE001
+            return False
+        uri = 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
+        self._sample_views.setdefault(sample_path, []).append(dict(kind='image', technique=technique, name=name, source=uri))
+        return True
+
+    def _write_sample_figures(self):
+        """Write the collected views into each sample entry's figures (core PRGSample is a PlotSection;
+        figures written in the entry are kept by NOMAD and shown on the entry page)."""
+        for path, views in self._sample_views.items():
+            doc = self.read(path)
+            figures, curves = [], {}
+            for v in views:
+                if v['kind'] == 'curve':
+                    curves.setdefault(v['technique'], []).append(v)
+            for tech, vs in sorted(curves.items()):
+                layout = {'title': {'text': f'{tech}: {doc["data"].get("name", "")}'},
+                          'xaxis': {'title': {'text': vs[0]['xlabel']}, **({'type': 'log'} if vs[0]['log_x'] else {})},
+                          'yaxis': {'title': {'text': vs[0]['ylabel']}, **({'type': 'log'} if vs[0]['log_y'] else {})},
+                          'legend': {'orientation': 'h', 'y': -0.25}, 'hovermode': 'closest'}
+                figures.append({'label': tech, 'figure': {'data': [
+                    {'type': 'scatter', 'mode': 'lines', 'name': v['name'], 'x': v['x'], 'y': v['y']} for v in vs],
+                    'layout': layout}})
+            for v in views:
+                if v['kind'] == 'image':
+                    figures.append({'label': f'{v["technique"]}: {v["name"]}', 'figure': {
+                        'data': [{'type': 'image', 'source': v['source']}],
+                        'layout': {'title': {'text': v['name']}, 'xaxis': {'visible': False}, 'yaxis': {'visible': False},
+                                   'margin': {'l': 10, 'r': 10, 't': 40, 'b': 10}}}})
+            for k, fgr in enumerate(figures):
+                fgr.update(index=k, open=(k == 0))
+            doc['data']['figures'] = figures
+            self.write(path, doc['data'], workflow=doc.get('workflow2'))
+
     def finish(self, outgoing=None):
         """Sync the staged build into the target folder; returns (written paths, unchanged, removed).
         With `outgoing`, the written (new or changed) files are also copied there, at the same
         relative paths: that folder is what to add to the campaign's living upload."""
+        self._write_sample_figures()
         staged = {p.relative_to(self.out) for p in self.out.rglob('*') if p.is_file()}
         written, unchanged, removed = [], 0, 0
         for rel in sorted(staged):

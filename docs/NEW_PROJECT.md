@@ -1,7 +1,7 @@
 # Setting up a project
 
 > **For:** a student and their mentor, once per project. Part A needs no code; Part B is for whoever writes the entry files (mentor or Claude Code).
-> **Rules and ID conventions:** [DATA_RULES.md](DATA_RULES.md). **Examples:** P3HT (manual: [introduction](../examples/p3ht-sis-preview/project/README.md), [build](../examples/p3ht-sis-preview/README.md)) and SILICA (robotic: [introduction](../examples/silica-solgel/project/README.md), [build](../examples/silica-solgel/README.md)).
+> **Rules and ID conventions:** [data rules](rules/README.md). **Examples:** P3HT (manual: [introduction](../examples/p3ht-sis-preview/project/README.md), [build](../examples/p3ht-sis-preview/README.md)) and SILICA (robotic: [introduction](../examples/silica-solgel/project/README.md), [build](../examples/silica-solgel/README.md)).
 
 Every project uses the same rules, core schema and tools. A project adds only a README, its design variables, and the script that turns its records into NOMAD entries.
 
@@ -11,7 +11,7 @@ Every project uses the same rules, core schema and tools. A project adds only a 
 2. **Write the project README** from the [template](templates/PROJECT_README.md): overview, goals, approach, design space, what your sample names mean. It goes at the top of every upload of the project, so it is what readers see first. Keep it current.
 3. **Choose the sample descriptor**: a short code for what distinguishes your samples (composition, processing), never a batch counter. Examples: `RRa-05wt-150C`; `T2.9-N7.2-E26-C2.6-F1.4`. Write its legend in the README.
 4. **Start the campaign workbook**: `python tools/prg_batch.py template <CODE> <workbook.xlsx>` (after step 6 exists for a new project). Fill the `chemicals`, `instruments`, `protocols` and `steps` sheets together; the student then adds runs, samples and measurements ([SPREADSHEET.md](SPREADSHEET.md)).
-5. **List what else you record**: chemicals (and whether they are already registered: reuse existing `PRG_SUB_…` IDs), instruments, protocols, and how each instrument file will carry the sample ID.
+5. **List what else you record** (the [technique rules](rules/README.md) say what each measurement needs, and [standard formats](rules/FORMATS.md) which file to upload): chemicals (and whether they are already registered: reuse existing `PRG_SUB_…` IDs), instruments, protocols, and how each instrument file will carry the sample ID.
 
 ## Part B: the NOMAD side (mentor or Claude Code)
 
@@ -20,7 +20,9 @@ Every project uses the same rules, core schema and tools. A project adds only a 
    - `UploadBuilder(out, project_schema=..., readme=...)` writes the folder (schemas, README) safely, also in iCloud/Dropbox folders;
    - `Minter('<CODE>')` mints IDs; `substance_id`, `instrument_id`, `protocol_id` give group-wide ones;
    - `component`, `alias`, `issue`, `step`, `local_time` record amounts, other names, open questions, steps and instrument times;
-   - `write_nxcansas` / `xsact_to_nxcansas` add the standard format for scattering curves;
+   - `write_nxcansas` / `xsact_to_nxcansas` add the standard format for scattering curves; `spectra.read_plate_columns` / `read_biotek` read UV-Vis and PL exports for `SpectroscopyMeasurement` (one entry per read with a plot of all spectra, one result per sample, and an NXoptical_spectroscopy file from `nxoptical.write_nxoptical`);
+   - `B.add_sample_curve`, `add_sample_spectrum`, `add_sample_scattering`, `add_sample_image` put each sample's own data on its entry (G5); `PRGSampleResult` links per-sample parts of multi-sample measurements;
+   - `Minter.analysis(...)` names analysis entries (`PRGAnalysis`: inputs, code, result files, parameters);
    - `task`, `subworkflow`, `workflow` write the campaign graph (keep the campaign entry short: no list of every activity).
 8. **Check offline** (optional): `python tools/validate_upload.py <folder> <tmp>`; lint 0 problems, 0 errors. Needs the `nomad-lab` package ([setup](dev/STATUS.md#environment-for-resuming)); otherwise a TEST upload's processing report does the same job.
 9. **Create the campaign's living upload** once, from the first build (`nomad_client.py upload <folder> --name ...`). Note its upload ID in the project README.

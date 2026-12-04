@@ -7,7 +7,7 @@ specific to these records comes from the shared toolkit (tools/prg_eln) and core
   - mints one lab ID per physical sample; every legacy identifier is kept as an alias
   - writes substances, instruments, a protocol, synthesis runs, a sample set, a campaign
   - links each instrument file to its sample from the file header (well code / sample name)
-  - records what the old records leave open as issues (data rule R10)
+  - records what the old records leave open as issues (data rule G7)
 
 Usage:
     python build_upload.py <ESI RawData dir> <ESI pdf> <output upload dir>
@@ -313,8 +313,9 @@ def add_measurement(technique, s, f, h, dest_dir, extra):
     nxs = dest[:-4] + '.nxs'
     xsact_to_nxcansas(B.out / dest, B.out / nxs, sample_name=s['lab_id'], title=f'{technique} {s["label"]}',
                       technique=technique)
-    _, _, q, _, _ = read_xsact(B.out / dest)
+    _, _, q, i_q, _ = read_xsact(B.out / dest)
     mid = ID.measurement(technique, s['label'], h['Date'][:10] if 'Date' in h else SERIES_DATE)
+    B.add_sample_scattering(s['path'], technique, mid, q, i_q)   # shown on the sample's own entry
     path = B.write(f'measurements/{mid}.archive.yaml', {
         'm_def': core('ScatteringCurveMeasurement'),
         'name': mid, 'lab_id': mid,

@@ -1,4 +1,4 @@
-# PRG generic ELN: core schema package (draft v0.2)
+# PRG generic ELN: core schema package (draft v0.3)
 #
 # Shared by every project. Implements the core concepts of docs/dev/ONTOLOGY.md on top of NOMAD base
 # sections. Nothing in this file is specific to one project: project-specific, searchable fields
@@ -6,17 +6,19 @@
 #
 #   examples/p3ht-sis-preview/schema/prg_p3ht.archive.yaml   (heat-pressed polymer films)
 #   examples/silica-solgel/schema/prg_silica.archive.yaml    (robotic sol-gel silica)
+#   examples/cdse-sonochem/schema/prg_cdse.archive.yaml      (high-throughput CdSe, optical spectra)
 #
 # A project section extends a core section across files:
 #   base_sections: ['../upload/raw/schema/prg_eln.archive.yaml#PRGSample']
 #
-# Identifier conventions (minted by tools/prg_eln/ids.py, rules in docs/DATA_RULES.md):
+# Identifier conventions (minted by tools/prg_eln/ids.py, rules in docs/rules/README.md):
 #   sample       PRG_<PROJECT>_<descriptor>_<YYYYMMDD>         (date the sample was made)
 #   substance    PRG_SUB_<substance>_<supplier>-<product>_<lot> (unknown parts omitted)
 #   instrument   PRG_INS_<descriptor>                          (group-wide)
 #   protocol     PRG_PROT_<descriptor>_v<version>              (group-wide)
 #   run          PRG_<PROJECT>_RUN_<descriptor>_<YYYYMMDD>     (date the run started)
 #   measurement  PRG_<PROJECT>_<TECHNIQUE>_<descriptor>_<YYYYMMDD> (date measured)
+#   analysis     PRG_<PROJECT>_ANALYSIS_<descriptor>_<YYYYMMDD>
 #   sample set   PRG_<PROJECT>_SET_<descriptor>
 #   campaign     PRG_<PROJECT>_CAMP_<descriptor>
 definitions:
@@ -60,7 +62,7 @@ definitions:
         source:
           type:
             type_kind: Enum
-            type_data: [protocol default, entered, robot log, parsed, translated from existing records]
+            type_data: [protocol default, entered, robot log, parsed, derived, translated from existing records]
           m_annotations:
             eln:
               component: EnumEditQuantity
@@ -102,7 +104,7 @@ definitions:
     PRGIssue:
       description: >-
         Something that is missing, unclear or contradictory in the record (ontology "Issue").
-        Issues are written down, not resolved silently (data rule R10).
+        Issues are written down, not resolved silently (data rule G7).
       quantities:
         kind:
           type:
@@ -137,7 +139,7 @@ definitions:
 
     PRGComponent:
       description: >-
-        One ingredient of a sample, with the amount as delivered (data rule R6). Extends NOMAD's
+        One ingredient of a sample, with the amount as delivered (data rule SYN-3). Extends NOMAD's
         SystemComponent (system + mass) with volumes, which is what pipettes and robots dispense.
       base_sections:
         - nomad.datamodel.metainfo.basesections.SystemComponent
@@ -158,6 +160,13 @@ definitions:
           type: np.float64
           unit: mg/mL
           description: Concentration in the final sample (for dissolved solids).
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        molar_concentration:
+          type: np.float64
+          unit: mol/L
+          description: Molar concentration of this ingredient in the final sample.
           m_annotations:
             eln:
               component: NumberEditQuantity
@@ -288,10 +297,12 @@ definitions:
         Anything made or handled in the lab (ontology "Sample"). Its kind distinguishes stocks,
         intermediates, final materials, aliquots and controls.
         Lab ID convention: PRG_<PROJECT>_<descriptor>_<YYYYMMDD> (date the sample was made).
-        Use PRGComponent in `components` to record amounts as delivered.
+        Use PRGComponent in `components` to record amounts as delivered. Figures with the sample's
+        own spectra (from all reads that measured it) are shown on the sample's entry page.
       base_sections:
         - nomad.datamodel.metainfo.basesections.CompositeSystem
         - nomad.datamodel.data.EntryData
+        - nomad.datamodel.metainfo.plot.PlotSection
       quantities:
         kind:
           type:
@@ -503,7 +514,7 @@ definitions:
               component: ReferenceEditQuantity
         code_version:
           type: str
-          description: Version of the control code that ran this (git commit/tag or Zenodo DOI), data rule R9.
+          description: Version of the control code that ran this (git commit/tag or Zenodo DOI), data rule SYN-6.
           m_annotations:
             eln:
               component: StringEditQuantity
@@ -541,7 +552,7 @@ definitions:
         technique:
           type:
             type_kind: Enum
-            type_data: [UV-Vis absorbance, photoluminescence, fluorescence, plate-reader absorbance, SAXS, USAXS, WAXS, SANS, DLS, TEM, SEM, STEM, AFM, TGA, DSC, GPC, NMR, other]
+            type_data: [UV-Vis absorbance, photoluminescence, fluorescence, plate-reader absorbance, FTIR, Raman, ellipsometry, SAXS, USAXS, WAXS, SANS, USANS, XRD, XPS, DLS, TEM, SEM, STEM, AFM, optical microscopy, cyclic voltammetry, chronoamperometry, chronopotentiometry, electrochemical impedance spectroscopy, galvanostatic cycling, TGA, DSC, GPC, NMR, other]
           m_annotations:
             eln:
               component: EnumEditQuantity
@@ -563,6 +574,26 @@ definitions:
           m_annotations:
             eln:
               component: StringEditQuantity
+        container:
+          type: str
+          description: Plate, holder or tray measured (for measurements of many samples at once).
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        sample_preparation:
+          type: str
+          description: >-
+            How the sample was prepared for this measurement (dilution, solvent, cell, loading).
+            Preparation for a measurement is recorded here, not as a new sample.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        dilution_factor:
+          type: np.float64
+          description: Total dilution before measurement (10 means 1 part sample in 10 parts total).
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
         background:
           type: str
           description: Background / empty-container measurement used for subtraction (name or ID).
@@ -591,6 +622,49 @@ definitions:
         issues:
           repeats: true
           section: '#/PRGIssue'
+        sample_results:
+          repeats: true
+          section: '#/PRGSampleResult'
+          description: >-
+            For a measurement of many samples at once (plate, holder, grid, wafer, tray): one result
+            per sample, with its position, files and values. Spectroscopy and scattering use their
+            own typed results.
+
+    PRGSampleResult:
+      description: >-
+        The part of a multi-sample measurement that belongs to one sample: which sample, where it sat,
+        its files (images, curves) and any values measured for it.
+      base_sections:
+        - nomad.datamodel.metainfo.basesections.MeasurementResult
+      quantities:
+        sample:
+          type: '#/PRGSample'
+          m_annotations:
+            eln:
+              component: ReferenceEditQuantity
+        sample_lab_id:
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        position:
+          type: str
+          description: Well, slot, grid square or stage position of this sample.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        files:
+          type: str
+          shape: ['*']
+          m_annotations:
+            eln:
+              component: FileEditQuantity
+            browser:
+              adaptor: RawFileAdaptor
+      sub_sections:
+        values:
+          repeats: true
+          section: '#/PRGParameter'
 
     ScatteringCurveResult:
       description: >-
@@ -700,6 +774,170 @@ definitions:
         results:
           repeats: true
           section: '#/ScatteringCurveResult'
+
+    SpectrumResult:
+      description: >-
+        One spectrum of one sample (e.g. one well of a plate read): the measured signal against
+        wavelength, linked to its sample. The spectra are plotted on the measurement entry and stored
+        in the NeXus NXoptical_spectroscopy file. Peak values are filled only when they were
+        determined (by an analysis or a parser), never guessed.
+      base_sections:
+        - nomad.datamodel.metainfo.basesections.MeasurementResult
+      quantities:
+        sample:
+          type: '#/PRGSample'
+          m_annotations:
+            eln:
+              component: ReferenceEditQuantity
+        sample_lab_id:
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        position:
+          type: str
+          description: Well or slot of this spectrum in the plate or holder.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        wavelength:
+          type: np.float64
+          shape: ['*']
+          unit: nm
+        signal:
+          type: float
+          shape: ['*']
+          description: >-
+            Measured signal; its meaning and unit are in signal_label and signal_unit. (Plain float
+            keeps it a list, which avoids a NOMAD 2.0.1 plot warning about numpy arrays.)
+        signal_label:
+          type: str
+          description: e.g. 'absorbance', 'PL intensity'.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        signal_unit:
+          type: str
+          description: e.g. 'dimensionless' (absorbance), 'a.u.' (counts in arbitrary units).
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        peak_wavelength:
+          type: np.float64
+          unit: nm
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        peak_signal:
+          type: np.float64
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+
+    SpectroscopyMeasurement:
+      description: >-
+        Optical spectroscopy (UV-Vis absorbance, photoluminescence, ...) of one sample or of many
+        at once (a plate read). The instrument export is kept as produced (data_file); the spectra are
+        also written as NeXus NXoptical_spectroscopy (nexus_file, plotted by NOMAD's H5Web viewer) and
+        shown as a figure on this entry; each sample's spectrum is a SpectrumResult linked to it.
+      base_sections:
+        - '#/PRGMeasurement'
+        - nomad.datamodel.metainfo.plot.PlotSection
+      quantities:
+        nexus_file:
+          type: str
+          description: The spectra as NeXus NXoptical_spectroscopy (.nxs), the standard NOMAD parses and plots.
+          m_annotations:
+            browser:
+              adaptor: RawFileAdaptor
+            eln:
+              component: FileEditQuantity
+        nexus_entry:
+          type: nomad.datamodel.data.ArchiveSection
+          description: The NXoptical_spectroscopy entry of this read.
+          m_annotations:
+            eln:
+              component: ReferenceEditQuantity
+        data_file:
+          type: str
+          description: Instrument or assembled export as produced.
+          m_annotations:
+            browser:
+              adaptor: RawFileAdaptor
+            eln:
+              component: FileEditQuantity
+        excitation_wavelength:
+          type: np.float64
+          unit: nm
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        wavelength_start:
+          type: np.float64
+          unit: nm
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        wavelength_stop:
+          type: np.float64
+          unit: nm
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        wavelength_step:
+          type: np.float64
+          unit: nm
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        plate_type:
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+      sub_sections:
+        results:
+          repeats: true
+          section: '#/SpectrumResult'
+
+    PRGAnalysis:
+      description: >-
+        Processing or modelling of measured data (ontology "Analysis"): peak extraction, model
+        fits, statistics, machine learning. Inputs are the measurements analysed; values derived
+        for a sample are also written to that sample, with source 'derived'.
+      base_sections:
+        - nomad.datamodel.metainfo.basesections.Analysis
+        - nomad.datamodel.data.EntryData
+      quantities:
+        software:
+          type: str
+          description: Program or library and version, e.g. 'McSAS 1.3'.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        code_reference:
+          type: str
+          description: Notebook or code release (git tag URL or Zenodo DOI), data rule G6.
+          m_annotations:
+            eln:
+              component: URLEditQuantity
+        result_files:
+          type: str
+          shape: ['*']
+          description: Output files as produced (tables, fit files, notebooks, figures).
+          m_annotations:
+            eln:
+              component: FileEditQuantity
+            browser:
+              adaptor: RawFileAdaptor
+      sub_sections:
+        parameters:
+          repeats: true
+          section: '#/PRGParameter'
+          description: Settings and summary results of the analysis.
+        issues:
+          repeats: true
+          section: '#/PRGIssue'
 
     PRGCampaign:
       description: >-

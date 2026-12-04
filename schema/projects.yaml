@@ -6,7 +6,7 @@
 # `tabular` names are the design columns of the campaign workbook (docs/SPREADSHEET.md).
 # `descriptor` (optional) builds the sample descriptor from those columns when the workbook leaves
 # `sample_label` empty: {column} as written, {column:pct} x100 with 2 significant figures,
-# {column:sig} 2 significant figures, {column:int} rounded integer.
+# {column:sig} 2 significant figures, {column:g} shortest exact form (0.125), {column:int} rounded integer.
 
 P3HT:
   title: Conjugated polymer / elastomer blend films (RRa-P3HT in PS-PI-PS)
@@ -22,3 +22,11 @@ SILICA:
   schema: examples/silica-solgel/schema/prg_silica.archive.yaml
   sample_section: SilicaSolGelSample
   descriptor: "T{teos_volume_fraction:pct}-N{ammonia_volume_fraction:pct}-E{ethanol_volume_fraction:pct}-C{ctab_concentration_mg_per_mL:sig}-F{f127_concentration_mg_per_mL:sig}"
+
+CDSE:
+  title: Sonochemical high-throughput synthesis of CdSe nanocrystals with optical and SAXS screening
+  lead: M. Politi
+  papers: [10.1039/d3dd00033h]
+  schema: examples/cdse-sonochem/schema/prg_cdse.archive.yaml
+  sample_section: CdSeSample
+  descriptor: "Cd{cd_acetate_M:g}-Se{se_M:g}-OA{oleic_acid_M:g}-OAm{oleylamine_M:g}"

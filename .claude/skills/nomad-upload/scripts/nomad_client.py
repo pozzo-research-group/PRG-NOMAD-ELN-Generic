@@ -76,7 +76,7 @@ def request(method, path, token=None, data=None, headers=None, query=None, timeo
         idempotent = method == 'GET'
     for attempt in range(retries if idempotent else 1):
         try:
-            return _request(method, path, token, data, headers, query, timeout)
+            return _request(method, path, token, data, headers, query, timeout, gateway_ok=idempotent and method == 'PUT')
         except (ConnectionError, TimeoutError) as e:
             if not idempotent or attempt == retries - 1:
                 raise
@@ -84,7 +84,7 @@ def request(method, path, token=None, data=None, headers=None, query=None, timeo
             time.sleep(3 * (attempt + 1))
 
 
-def _request(method, path, token, data, headers, query, timeout):
+def _request(method, path, token, data, headers, query, timeout, gateway_ok=False):
     url = base_url() + path
     if query:
         url += '?' + urllib.parse.urlencode({k: v for k, v in query.items() if v is not None})
@@ -103,6 +103,11 @@ def _request(method, path, token, data, headers, query, timeout):
                 # some endpoints (POST /uploads) answer with plain text unless JSON is negotiated
                 return r.status, {'_text': body.decode(errors='replace')}
     except urllib.error.HTTPError as e:
+        if gateway_ok and e.code in (502, 503, 504):
+            # Seen on central NOMAD for large file updates: the gateway times out while the server
+            # still receives and processes the files. Report it and let the caller watch processing.
+            print(f'  gateway returned HTTP {e.code}; the server usually still receives the files: watching processing')
+            return e.code, None
         body = e.read().decode(errors='replace')
         try:
             detail = json.loads(body).get('detail', body)
@@ -300,8 +305,8 @@ def main():
         body, ctype = multipart('file', 'batch.zip', zip_dir(src))
         request('PUT', f'/uploads/{a.upload_id}/raw/', token, data=body, headers={'Content-Type': ctype},
                 query={'wait_for_processing': 'false'}, timeout=600, idempotent=True)
-        time.sleep(5)
-        u = wait(a.upload_id, token, every=10)
+        time.sleep(30)   # give the server time to start processing (it may not have yet after a gateway timeout)
+        u = wait(a.upload_id, token, every=20, limit=4 * 3600)
         summarize(u, list_entries(a.upload_id, token), a.report)
     elif a.cmd == 'replace':
         root, f = Path(a.root).resolve(), Path(a.file).resolve()

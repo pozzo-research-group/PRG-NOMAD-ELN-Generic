@@ -1,7 +1,7 @@
 # PRG Generic ELN for NOMAD Oasis: Plan (draft v0.5)
 
 > **Status:** draft for discussion and iteration.
-> **Companion documents:** [ONTOLOGY.md](ONTOLOGY.md) (data model) · [DATA_RULES.md](../DATA_RULES.md) (the group's data standard).
+> **Companion documents:** [ONTOLOGY.md](ONTOLOGY.md) (data model) · [data rules](../rules/README.md) (the group's data standard).
 > **Evidence base:** the 11 recent group papers in [`Background Docs/`](../../Background%20Docs/README.md), and two campaigns translated and processed on NOMAD: a manual one ([`examples/p3ht-sis-preview/`](../../examples/p3ht-sis-preview/README.md)) and a robotic one ([`examples/silica-solgel/`](../../examples/silica-solgel/README.md)).
 >
 > **What changed in v0.5:**
@@ -31,7 +31,7 @@ Out of scope for now: replacing instrument software or data-reduction pipelines,
 
 ## 2. One standard, applied to new and existing data
 
-There is a single, preferred way to record data: the model in [ONTOLOGY.md](ONTOLOGY.md) and the rules in [DATA_RULES.md](../DATA_RULES.md).
+There is a single, preferred way to record data: the model in [ONTOLOGY.md](ONTOLOGY.md) and the rules in [data rules](../rules/README.md).
 
 - **New work** is recorded to this standard as it happens, using templates, the Python client and instrument parsers, so most of the standard is met without extra typing.
 - **Existing work** is **translated** into the same standard by converter scripts built on the shared toolkit (examples: [P3HT](../../examples/p3ht-sis-preview/tools/build_upload.py), [SILICA](../../examples/silica-solgel/tools/build_upload.py)). Translated entries use the same classes, fields, IDs and validation as new ones. Nothing is kept in a separate "legacy" format.
@@ -45,7 +45,7 @@ There is a single, preferred way to record data: the model in [ONTOLOGY.md](ONTO
 | Two sources disagree (e.g., 30 min rest in the table vs 60 min cooling in the paper) | Recorded as an **issue** on the entry, with both values; not silently resolved |
 | An old identifier exists (sample number, label, well, robot UUID, file stem) | Kept as an **alias** of the newly issued lab ID |
 
-Validation is the same for every entry. Missing required fields in translated entries are accepted and reported, so gaps stay visible without blocking the translation. New entries are expected to fill them at the time (rules R3 and R5).
+Validation is the same for every entry. Missing required fields in translated entries are accepted and reported, so gaps stay visible without blocking the translation. New entries are expected to fill them at the time (rules G3 and SYN-4).
 
 **Adoption point.** New projects use the system from the start. In-flight projects adopt it at a natural boundary (the next plate, film batch or beamtime); their earlier data are translated. Which past campaigns are translated is decided by value (§9, Q9).
 
@@ -57,23 +57,23 @@ Validation is the same for every entry. Missing required fields in translated en
 
 | Problem observed | Example from `Background Docs/` | How the standard addresses it |
 |---|---|---|
-| Data scattered across Zenodo, GitHub, journal ESI and "available on request" | TR-SANS (Hilburg 2025): no public data. P3HT/SIS: data only in an ESI zip. Silver nanoplates: GitHub only. | Data go to the Oasis during the work (R11); past data translated there |
-| Sample identity is fragile | P3HT/SIS: #404 names different samples in different tables. Sol–gel: an SI table maps UUIDs to readable IDs. | ELN issues IDs (R1); old IDs kept as aliases |
-| Sample ↔ data links live in file headers and file names | P3HT/SIS SAXS curves are linked only by a well code in the header | Lab ID in the instrument sample-name field (R2); converters match headers for past data |
+| Data scattered across Zenodo, GitHub, journal ESI and "available on request" | TR-SANS (Hilburg 2025): no public data. P3HT/SIS: data only in an ESI zip. Silver nanoplates: GitHub only. | Data go to the Oasis during the work (G8); past data translated there |
+| Sample identity is fragile | P3HT/SIS: #404 names different samples in different tables. Sol–gel: an SI table maps UUIDs to readable IDs. | ELN issues IDs (G1); old IDs kept as aliases |
+| Sample ↔ data links live in file headers and file names | P3HT/SIS SAXS curves are linked only by a well code in the header | Lab ID in the instrument sample-name field (G2); converters match headers for past data |
 | Sample tables and data files disagree | P3HT/SIS: 126 sample rows vs 106 SAXS curves | Measurement entries are created from files; mismatches become issues |
-| "0" used to mean "not applicable" | P3HT/SIS: as-cast films at 0 °C | Blank, never a placeholder (R3) |
-| Undocumented columns | P3HT/SIS "Align" column | Every column defined (R7); undefined legacy columns become issues |
-| Process timing only in robot scripts | Timed peptide addition; 44–96 h aliquot schedules | Client logs steps with timestamps (R5) |
+| "0" used to mean "not applicable" | P3HT/SIS: as-cast films at 0 °C | Blank, never a placeholder (G3) |
+| Undocumented columns | P3HT/SIS "Align" column | Every column defined (G3); undefined legacy columns become issues |
+| Process timing only in robot scripts | Timed peptide addition; 44–96 h aliquot schedules | Client logs steps with timestamps (SYN-4) |
 | Autonomous-loop provenance implicit | Silver nanoplates, npj gold phase maps | Iteration and Decision records |
 | Archiving once, at publication | 1.2 GB and 2.4 GB zips assembled afterwards | Continuous upload; DOI from NOMAD at the end |
-| Code and hardware versions archived separately | OT2-DOE, OT2-ADT, otto, Automation-Hardware | Runs reference protocol and code versions (R9) |
+| Code and hardware versions archived separately | OT2-DOE, OT2-ADT, otto, Automation-Hardware | Runs reference protocol and code versions (SYN-6) |
 | Simulation results kept apart from the experiments they explain | Metadynamics MD (Lachowski 2023), HOOMD-blue and MC-DFM (Chiang 2025), nanoDDSCAT (Chiang 2024) | When uploaded, documented per NOMAD's computational practices and referenced from the related experimental entries |
 
 The same skeleton recurs: substances → design table → samples in containers → screening → structural characterization → fitting/ML → (optionally) next conditions. Occasional simulations sit beside this skeleton and are linked to it by references.
 
 ### 3.2 From the P3HT/SIS preview on NOMAD 2.0.1 (implementation)
 
-The preview ([`examples/p3ht-sis-preview/`](../../examples/p3ht-sis-preview/README.md)) translated one published manual campaign into 51 entries. All 51 processed with NOMAD's own parser and normalizers, with no errors.
+The first preview ([`examples/p3ht-sis-preview/`](../../examples/p3ht-sis-preview/README.md)) translated one published manual campaign into 51 entries (85 in the current version). All 51 processed with NOMAD's own parser and normalizers, with no errors.
 
 **NOMAD already gives us a lot.**
 - The tabular parser reads instrument exports directly, and plot annotations show the curve.
@@ -109,9 +109,9 @@ The automated silica campaign (Pelkie 2025) was translated with the same rules, 
 | Stocks (TEOS in ethanol, CTAB and F127 solutions) are made before the robot run | Stock = sample of `kind: stock` made by its own preparation run (D3, now exercised) |
 | The robot notebook asks a person to re-home the robot and swap warm CTAB stock | `hybrid` mode is real and common |
 | Paper and run-time record disagree (ammonia supplier) | The run-time record wins for the ID; the conflict becomes an issue |
-| Lab SAXS headers carried the robot UUID; the beamline files only a cartridge well | R2 works where the lab ID reaches the instrument; facility data need the mapping captured at the beamline (Q11) |
+| Lab SAXS headers carried the robot UUID; the beamline files only a cartridge well | G2 works where the lab ID reaches the instrument; facility data need the mapping captured at the beamline (Q11) |
 | Instrument clocks in Seattle and Chicago | Each instrument records its time zone; timestamps are converted when read |
-| Control-notebook, constants and design files explain the run | Runs and sample sets carry these files as produced (`run_files`, `design_files`) with the code version (R9) |
+| Control-notebook, constants and design files explain the run | Runs and sample sets carry these files as produced (`run_files`, `design_files`) with the code version (SYN-6) |
 | Custom fields are searchable only within one upload (schema entry ID in the field name) | Cross-project search needs one shared schema: the Python plugin moves up in priority (Phase 2) |
 
 ---
@@ -128,7 +128,7 @@ The automated silica campaign (Pelkie 2025) was translated with the same rules, 
 6. **Meet people where they work:** spreadsheet template, Python/Jupyter client, NOMAD web forms, later a phone-friendly bench view.
 7. **Give value back quickly:** sample-history pages, quick-look plots, search, one-click data package.
 8. **Draft → complete,** checked at natural milestones.
-9. **Rules only with tools.** Each rule in [DATA_RULES.md](../DATA_RULES.md) ships with the template, client feature, parser or converter that makes it nearly free.
+9. **Rules only with tools.** Each rule in [data rules](../rules/README.md) ships with the template, client feature, parser or converter that makes it nearly free.
 
 ### 4.2 Best practice (FAIR) without extra typing
 
@@ -268,7 +268,7 @@ Each phase ends with a review before the next begins.
 
 | # | Topic | Decision |
 |---|---|---|
-| D1 | ID scheme | One ID convention for every entry type, issued by the system, with descriptors that encode composition or processing; old numbers, robot UUIDs, labels, wells and file stems are aliases. The convention itself is defined only in [DATA_RULES.md](../DATA_RULES.md#identifiers). |
+| D1 | ID scheme | One ID convention for every entry type, issued by the system, with descriptors that encode composition or processing; old numbers, robot UUIDs, labels, wells and file stems are aliases. The convention itself is defined only in [data rules](../rules/README.md#identifiers). |
 | D2 | Granularity | Every well is a Sample (created automatically from the design table). |
 | D3 | Stock solutions | Samples with `kind: stock`. |
 | D4 | Storage | Instrument text exports and reduced data in the Oasis; detector images and multi-GB outputs on group storage with checksums. |
@@ -284,7 +284,7 @@ Each phase ends with a review before the next begins.
 | Q9 | **Which past campaigns to translate?** Proposed criteria: data still in use, likely to be reanalyzed or combined, or needed for an upcoming paper or proposal. |
 | Q10 | **Vocabulary ownership:** who curates step actions, techniques and alias schemes? |
 | Q11 | **Facility data:** link beamline data by facility DOI or proposal number, or copy the reduced data? |
-| Q12 | **Rule rollout:** which rules in [DATA_RULES.md](../DATA_RULES.md) apply at adoption, and which wait for their tool? |
+| Q12 | **Rule rollout:** which rules in [data rules](../rules/README.md) apply at adoption, and which wait for their tool? |
 
 ---
 
