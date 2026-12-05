@@ -1,0 +1,1001 @@
+# PRG generic ELN: core schema package (draft v0.3)
+#
+# Shared by every project. Implements the core concepts of docs/dev/ONTOLOGY.md on top of NOMAD base
+# sections. Nothing in this file is specific to one project: project-specific, searchable fields
+# live in a small project schema file that extends these sections, e.g.
+#
+#   examples/p3ht-sis-preview/schema/prg_p3ht.archive.yaml   (heat-pressed polymer films)
+#   examples/silica-solgel/schema/prg_silica.archive.yaml    (robotic sol-gel silica)
+#   examples/cdse-sonochem/schema/prg_cdse.archive.yaml      (high-throughput CdSe, optical spectra)
+#
+# A project section extends a core section across files:
+#   base_sections: ['../upload/raw/schema/prg_eln.archive.yaml#PRGSample', nomad.datamodel.metainfo.plot.PlotSection]
+#   (list PlotSection again: the NOMAD interface does not find plots inherited across files)
+#
+# Identifier conventions (minted by tools/prg_eln/ids.py, rules in docs/rules/README.md):
+#   sample       PRG_<PROJECT>_<descriptor>_<YYYYMMDD>         (date the sample was made)
+#   substance    PRG_SUB_<substance>_<supplier>-<product>_<lot> (unknown parts omitted)
+#   instrument   PRG_INS_<descriptor>                          (group-wide)
+#   protocol     PRG_PROT_<descriptor>_v<version>              (group-wide)
+#   run          PRG_<PROJECT>_RUN_<descriptor>_<YYYYMMDD>     (date the run started)
+#   measurement  PRG_<PROJECT>_<TECHNIQUE>_<descriptor>_<YYYYMMDD> (date measured)
+#   analysis     PRG_<PROJECT>_ANALYSIS_<descriptor>_<YYYYMMDD>
+#   sample set   PRG_<PROJECT>_SET_<descriptor>
+#   campaign     PRG_<PROJECT>_CAMP_<descriptor>
+definitions:
+  name: PRG generic ELN core
+  sections:
+
+    # ------------------------------------------------------------------ helpers
+    PRGParameter:
+      description: >-
+        Generic named value (ontology "Parameter"). Used for design variables, step settings and
+        results that have no typed field.
+      quantities:
+        name:
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        value:
+          type: np.float64
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        unit:
+          type: str
+          description: Unit as a pint-compatible string, e.g. 'minute', 'degC', 'mg/mL'.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        text_value:
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        role:
+          type:
+            type_kind: Enum
+            type_data: [design, fixed, observed, result]
+          m_annotations:
+            eln:
+              component: EnumEditQuantity
+        source:
+          type:
+            type_kind: Enum
+            type_data: [protocol default, entered, robot log, parsed, derived, translated from existing records]
+          m_annotations:
+            eln:
+              component: EnumEditQuantity
+
+    PRGAlias:
+      description: >-
+        Additional identifier (lab label, robot UUID, plate + well, legacy number, file stem,
+        instrument run number, label used in a publication).
+      quantities:
+        scheme:
+          type:
+            type_kind: Enum
+            type_data: [legacy sample number, lab label, robot uuid, plate and well, file stem, facility id, instrument run number, publication label, other]
+          m_annotations:
+            eln:
+              component: EnumEditQuantity
+        value:
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+
+    PRGLocation:
+      description: Current container and position of a sample (ontology "Container" + position).
+      quantities:
+        container:
+          type: str
+          description: Container / labware ID (plate, holder, rack), e.g. 'PLATE-0012'.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        position:
+          type: str
+          description: Well or slot, e.g. 'C4'.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+
+    PRGIssue:
+      description: >-
+        Something that is missing, unclear or contradictory in the record (ontology "Issue").
+        Issues are written down, not resolved silently (data rule G7).
+      quantities:
+        kind:
+          type:
+            type_kind: Enum
+            type_data: [conflict, missing information, undocumented meaning, deviation, data quality, other]
+          m_annotations:
+            eln:
+              component: EnumEditQuantity
+        description:
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        affects:
+          type: str
+          description: Field, file or step the issue is about.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        status:
+          type:
+            type_kind: Enum
+            type_data: [open, resolved]
+          m_annotations:
+            eln:
+              component: EnumEditQuantity
+        resolution:
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+
+    PRGComponent:
+      description: >-
+        One ingredient of a sample, with the amount as delivered (data rule SYN-3). Extends NOMAD's
+        SystemComponent (system + mass) with volumes, which is what pipettes and robots dispense.
+      base_sections:
+        - nomad.datamodel.metainfo.basesections.SystemComponent
+      quantities:
+        volume:
+          type: np.float64
+          unit: microliter
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        volume_fraction:
+          type: np.float64
+          description: Volume fraction in the final sample.
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        mass_concentration:
+          type: np.float64
+          unit: mg/mL
+          description: Concentration in the final sample (for dissolved solids).
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        molar_concentration:
+          type: np.float64
+          unit: mol/L
+          description: Molar concentration of this ingredient in the final sample.
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        amount_source:
+          type:
+            type_kind: Enum
+            type_data: [planned, dispensed (robot log), weighed, measured volume, derived, translated from existing records]
+          description: Where the amount comes from; 'planned' means the target, not a logged value.
+          m_annotations:
+            eln:
+              component: EnumEditQuantity
+
+    # ------------------------------------------------------------- materials
+    PRGSubstance:
+      description: >-
+        Source material used to make samples, identified down to the lot, with its provenance.
+        Lab ID convention: PRG_SUB_<substance>_<supplier>-<product>_<lot> (unknown parts omitted).
+      base_sections:
+        - nomad.datamodel.metainfo.basesections.PureSubstance
+        - nomad.datamodel.data.EntryData
+      quantities:
+        source_type:
+          type:
+            type_kind: Enum
+            type_data: [purchased, synthesized in-house, gift/collaborator, made on site]
+          m_annotations:
+            eln:
+              component: RadioEnumEditQuantity
+        supplier_product_name:
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        supplier:
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        catalog_number:
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        lot_number:
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        grade:
+          type: str
+          description: Grade or concentration as sold, e.g. 'anhydrous', '28-30 % NH3 in water'.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        date_received:
+          type: Datetime
+          m_annotations:
+            eln:
+              component: DateTimeEditQuantity
+        received_by:
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        storage_location:
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        synthesis_run:
+          type: '#/PRGSynthesisRun'
+          description: For in-house materials, the run that made this batch.
+          m_annotations:
+            eln:
+              component: ReferenceEditQuantity
+        provenance_note:
+          type: str
+          description: Where the material and the information about it come from.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        density:
+          type: np.float64
+          unit: g/mL
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        number_average_molecular_weight:
+          type: np.float64
+          unit: kg/mol
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        dispersity:
+          type: np.float64
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        isotopic_labeling:
+          type: str
+          description: e.g. 'fully deuterated'.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        certificates:
+          type: str
+          shape: ['*']
+          description: Supplier characterization files (GPC, NMR, CoA).
+          m_annotations:
+            eln:
+              component: FileEditQuantity
+            browser:
+              adaptor: RawFileAdaptor
+      sub_sections:
+        aliases:
+          repeats: true
+          section: '#/PRGAlias'
+        properties:
+          repeats: true
+          section: '#/PRGParameter'
+          description: Material-specific properties without a typed field (e.g. regioregularity).
+        issues:
+          repeats: true
+          section: '#/PRGIssue'
+
+    PRGSample:
+      description: >-
+        Anything made or handled in the lab (ontology "Sample"). Its kind distinguishes stocks,
+        intermediates, final materials, aliquots and controls.
+        Lab ID convention: PRG_<PROJECT>_<descriptor>_<YYYYMMDD> (date the sample was made).
+        Use PRGComponent in `components` to record amounts as delivered. Figures with the sample's
+        own spectra (from all reads that measured it) are shown on the sample's entry page.
+      base_sections:
+        - nomad.datamodel.metainfo.basesections.CompositeSystem
+        - nomad.datamodel.data.EntryData
+        - nomad.datamodel.metainfo.plot.PlotSection
+      quantities:
+        kind:
+          type:
+            type_kind: Enum
+            type_data: [stock, intermediate, final, aliquot, reference/control]
+          default: final
+          m_annotations:
+            eln:
+              component: EnumEditQuantity
+        status:
+          type:
+            type_kind: Enum
+            type_data: [draft, complete]
+          m_annotations:
+            eln:
+              component: EnumEditQuantity
+        sample_label:
+          type: str
+          description: Short human-readable descriptor (the <descriptor> part of the lab ID).
+          m_annotations:
+            tabular:
+              name: sample_label
+            eln:
+              component: StringEditQuantity
+        derived_from:
+          type: '#/PRGSample'
+          shape: ['*']
+          m_annotations:
+            eln:
+              component: ReferenceEditQuantity
+      sub_sections:
+        identifiers:
+          section: nomad.datamodel.metainfo.basesections.ReadableIdentifiers
+        location:
+          section: '#/PRGLocation'
+        aliases:
+          repeats: true
+          section: '#/PRGAlias'
+        parameters:
+          repeats: true
+          section: '#/PRGParameter'
+        issues:
+          repeats: true
+          section: '#/PRGIssue'
+
+    PRGSampleSet:
+      description: A group of samples designed or made together (plate, library, series).
+      base_sections:
+        - nomad.datamodel.metainfo.basesections.Collection
+        - nomad.datamodel.data.EntryData
+      quantities:
+        purpose:
+          type: str
+          m_annotations:
+            eln:
+              component: RichTextEditQuantity
+        design_files:
+          type: str
+          shape: ['*']
+          description: Design table, sampling code or composition bounds used to choose the samples.
+          m_annotations:
+            eln:
+              component: FileEditQuantity
+            browser:
+              adaptor: RawFileAdaptor
+
+    # ------------------------------------------------------------ activities
+    PRGInstrument:
+      base_sections:
+        - nomad.datamodel.metainfo.basesections.Instrument
+        - nomad.datamodel.data.EntryData
+      quantities:
+        manufacturer:
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        model:
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        facility:
+          type: str
+          description: Facility and beamline for instruments outside the group, e.g. 'APS 12-ID-E'.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        time_zone:
+          type: str
+          description: IANA time zone of the instrument clock (e.g. America/Los_Angeles); used to read file timestamps.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        acts_as_agent:
+          type: bool
+          description: True for robots / automation systems that execute steps.
+          m_annotations:
+            eln:
+              component: BoolEditQuantity
+        documentation:
+          type: str
+          m_annotations:
+            eln:
+              component: URLEditQuantity
+
+    PRGProtocol:
+      description: Versioned template of a synthesis or preparation (ontology "Protocol").
+      base_sections:
+        - nomad.datamodel.metainfo.basesections.Entity
+        - nomad.datamodel.data.EntryData
+      quantities:
+        version:
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        code_reference:
+          type: str
+          description: Robot/analysis code release (git tag URL or Zenodo DOI), if any.
+          m_annotations:
+            eln:
+              component: URLEditQuantity
+        literature_reference:
+          type: str
+          description: Published procedure this protocol follows, if any (DOI).
+          m_annotations:
+            eln:
+              component: URLEditQuantity
+        sop_document:
+          type: str
+          m_annotations:
+            eln:
+              component: FileEditQuantity
+            browser:
+              adaptor: RawFileAdaptor
+      sub_sections:
+        step_templates:
+          repeats: true
+          section: '#/PRGProcessStep'
+
+    PRGProcessStep:
+      description: One action within a run (ontology "Step"), from a form or a robot log.
+      base_sections:
+        - nomad.datamodel.metainfo.basesections.ProcessStep
+      quantities:
+        action:
+          type:
+            type_kind: Enum
+            type_data: [dispense/add, mix/stir, transfer, dilute, dissolve, wait/age, heat/anneal, cool, sonicate, irradiate, cast/coat/deposit, dry/evaporate, press, separate/wash/centrifuge, functionalize/attach, load, aliquot/sample, rinse/clean, seal, cut/stack, other]
+          m_annotations:
+            eln:
+              component: EnumEditQuantity
+        tool:
+          type: str
+          description: Tool, syringe or device used for this step.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        temperature:
+          type: np.float64
+          unit: kelvin
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+            display:
+              unit: celsius
+        deviation:
+          type: str
+          description: Only what differed from the protocol.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+      sub_sections:
+        parameters:
+          repeats: true
+          section: '#/PRGParameter'
+
+    PRGSynthesisRun:
+      description: >-
+        One execution of a protocol (ontology "SynthesisRun"). Manual, robotic or hybrid;
+        the samples it produced or modified become workflow outputs automatically.
+      base_sections:
+        - nomad.datamodel.metainfo.basesections.Process
+        - nomad.datamodel.data.EntryData
+      quantities:
+        mode:
+          type:
+            type_kind: Enum
+            type_data: [manual, robotic, hybrid]
+          m_annotations:
+            eln:
+              component: RadioEnumEditQuantity
+        operator:
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        protocol:
+          type: '#/PRGProtocol'
+          m_annotations:
+            eln:
+              component: ReferenceEditQuantity
+        input_materials:
+          type: nomad.datamodel.metainfo.basesections.Entity
+          shape: ['*']
+          m_annotations:
+            eln:
+              component: ReferenceEditQuantity
+        code_version:
+          type: str
+          description: Version of the control code that ran this (git commit/tag or Zenodo DOI), data rule SYN-6.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        run_log:
+          type: str
+          description: Robot log or bench-sheet scan, if any.
+          m_annotations:
+            eln:
+              component: FileEditQuantity
+            browser:
+              adaptor: RawFileAdaptor
+        run_files:
+          type: str
+          shape: ['*']
+          description: Other files of the run as produced (control notebook, sample table, configuration).
+          m_annotations:
+            eln:
+              component: FileEditQuantity
+            browser:
+              adaptor: RawFileAdaptor
+      sub_sections:
+        steps:
+          repeats: true
+          section: '#/PRGProcessStep'
+        issues:
+          repeats: true
+          section: '#/PRGIssue'
+
+    PRGMeasurement:
+      description: Generic characterization activity (ontology "Measurement").
+      base_sections:
+        - nomad.datamodel.metainfo.basesections.Measurement
+        - nomad.datamodel.data.EntryData
+      quantities:
+        technique:
+          type:
+            type_kind: Enum
+            type_data: [UV-Vis absorbance, photoluminescence, fluorescence, plate-reader absorbance, FTIR, Raman, ellipsometry, SAXS, USAXS, WAXS, SANS, USANS, XRD, XPS, DLS, TEM, SEM, STEM, AFM, optical microscopy, cyclic voltammetry, chronoamperometry, chronopotentiometry, electrochemical impedance spectroscopy, galvanostatic cycling, TGA, DSC, GPC, NMR, other]
+          m_annotations:
+            eln:
+              component: EnumEditQuantity
+        measurement_mode:
+          type:
+            type_kind: Enum
+            type_data: [ex situ, in situ, time-resolved, operando]
+          m_annotations:
+            eln:
+              component: EnumEditQuantity
+        operator:
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        holder_position:
+          type: str
+          description: Position of the sample in the measurement holder (e.g. well 'C4').
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        container:
+          type: str
+          description: Plate, holder or tray measured (for measurements of many samples at once).
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        sample_preparation:
+          type: str
+          description: >-
+            How the sample was prepared for this measurement (dilution, solvent, cell, loading).
+            Preparation for a measurement is recorded here, not as a new sample.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        dilution_factor:
+          type: np.float64
+          description: Total dilution before measurement (10 means 1 part sample in 10 parts total).
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        background:
+          type: str
+          description: Background / empty-container measurement used for subtraction (name or ID).
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        background_file:
+          type: str
+          m_annotations:
+            eln:
+              component: FileEditQuantity
+            browser:
+              adaptor: RawFileAdaptor
+        raw_files:
+          type: str
+          shape: ['*']
+          m_annotations:
+            eln:
+              component: FileEditQuantity
+            browser:
+              adaptor: RawFileAdaptor
+      sub_sections:
+        aliases:
+          repeats: true
+          section: '#/PRGAlias'
+        issues:
+          repeats: true
+          section: '#/PRGIssue'
+        sample_results:
+          repeats: true
+          section: '#/PRGSampleResult'
+          description: >-
+            For a measurement of many samples at once (plate, holder, grid, wafer, tray): one result
+            per sample, with its position, files and values. Spectroscopy and scattering use their
+            own typed results.
+
+    PRGSampleResult:
+      description: >-
+        The part of a multi-sample measurement that belongs to one sample: which sample, where it sat,
+        its files (images, curves) and any values measured for it.
+      base_sections:
+        - nomad.datamodel.metainfo.basesections.MeasurementResult
+      quantities:
+        sample:
+          type: '#/PRGSample'
+          m_annotations:
+            eln:
+              component: ReferenceEditQuantity
+        sample_lab_id:
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        position:
+          type: str
+          description: Well, slot, grid square or stage position of this sample.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        files:
+          type: str
+          shape: ['*']
+          m_annotations:
+            eln:
+              component: FileEditQuantity
+            browser:
+              adaptor: RawFileAdaptor
+      sub_sections:
+        values:
+          repeats: true
+          section: '#/PRGParameter'
+
+    ScatteringCurveResult:
+      description: >-
+        Reduced 1D scattering curve of a measurement. The data live in a NeXus NXcanSAS file,
+        parsed by NOMAD's NeXus parser (own entry, H5Web viewer); this result links to it.
+      base_sections:
+        - nomad.datamodel.metainfo.basesections.MeasurementResult
+      quantities:
+        nexus_entry:
+          type: nomad.datamodel.data.ArchiveSection
+          description: The NXcanSAS entry holding I(Q).
+          m_annotations:
+            eln:
+              component: ReferenceEditQuantity
+        q_min:
+          type: np.float64
+          unit: 1/angstrom
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        q_max:
+          type: np.float64
+          unit: 1/angstrom
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        n_points:
+          type: int
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+
+    ScatteringCurveMeasurement:
+      description: >-
+        Small-angle scattering (SAXS, USAXS, SANS ...) on any instrument, in the lab or at a facility.
+        ELN record of sample, instrument, settings and files; the reduced curve is stored as
+        NeXus NXcanSAS (nexus_file) and linked as the result.
+      base_sections:
+        - '#/PRGMeasurement'
+      quantities:
+        data_file:
+          type: str
+          description: Reduced curve as exported by the reduction software (kept as produced).
+          m_annotations:
+            browser:
+              adaptor: RawFileAdaptor
+            eln:
+              component: FileEditQuantity
+        nexus_file:
+          type: str
+          description: The same curve as NeXus NXcanSAS (.nxs), the standard format NOMAD parses and plots.
+          m_annotations:
+            browser:
+              adaptor: RawFileAdaptor
+            eln:
+              component: FileEditQuantity
+        data_reduction:
+          type: str
+          description: Reduction software and corrections applied (e.g. background subtraction, desmearing).
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        sample_environment:
+          type: str
+          description: Holder or cell, e.g. 'quartz capillary flow cell', 'BioCube well plate'.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        sample_detector_distance:
+          type: np.float64
+          unit: meter
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        wavelength:
+          type: np.float64
+          unit: meter
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+            display:
+              unit: angstrom
+        exposure_time:
+          type: np.float64
+          unit: second
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        transmission:
+          type: np.float64
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        header_sample_name:
+          type: str
+          description: Sample name as written in the instrument file (kept for provenance).
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        configuration:
+          type: str
+          description: Instrument configuration label, e.g. 'ESAXS_360'.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+      sub_sections:
+        results:
+          repeats: true
+          section: '#/ScatteringCurveResult'
+
+    SpectrumResult:
+      description: >-
+        One spectrum of one sample (e.g. one well of a plate read): the measured signal against
+        wavelength, linked to its sample. The spectra are plotted on the measurement entry and stored
+        in the NeXus NXoptical_spectroscopy file. Peak values are filled only when they were
+        determined (by an analysis or a parser), never guessed.
+      base_sections:
+        - nomad.datamodel.metainfo.basesections.MeasurementResult
+      quantities:
+        sample:
+          type: '#/PRGSample'
+          m_annotations:
+            eln:
+              component: ReferenceEditQuantity
+        sample_lab_id:
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        position:
+          type: str
+          description: Well or slot of this spectrum in the plate or holder.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        wavelength:
+          type: np.float64
+          shape: ['*']
+          unit: nm
+        signal:
+          type: float
+          shape: ['*']
+          description: >-
+            Measured signal; its meaning and unit are in signal_label and signal_unit. (Plain float
+            keeps it a list, which avoids a NOMAD 2.0.1 plot warning about numpy arrays.)
+        signal_label:
+          type: str
+          description: e.g. 'absorbance', 'PL intensity'.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        signal_unit:
+          type: str
+          description: e.g. 'dimensionless' (absorbance), 'a.u.' (counts in arbitrary units).
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        peak_wavelength:
+          type: np.float64
+          unit: nm
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        peak_signal:
+          type: np.float64
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+
+    SpectroscopyMeasurement:
+      description: >-
+        Optical spectroscopy (UV-Vis absorbance, photoluminescence, ...) of one sample or of many
+        at once (a plate read). The instrument export is kept as produced (data_file); the spectra are
+        also written as NeXus NXoptical_spectroscopy (nexus_file, plotted by NOMAD's H5Web viewer) and
+        shown as a figure on this entry; each sample's spectrum is a SpectrumResult linked to it.
+      base_sections:
+        - '#/PRGMeasurement'
+        - nomad.datamodel.metainfo.plot.PlotSection
+      quantities:
+        nexus_file:
+          type: str
+          description: The spectra as NeXus NXoptical_spectroscopy (.nxs), the standard NOMAD parses and plots.
+          m_annotations:
+            browser:
+              adaptor: RawFileAdaptor
+            eln:
+              component: FileEditQuantity
+        nexus_entry:
+          type: nomad.datamodel.data.ArchiveSection
+          description: The NXoptical_spectroscopy entry of this read.
+          m_annotations:
+            eln:
+              component: ReferenceEditQuantity
+        data_file:
+          type: str
+          description: Instrument or assembled export as produced.
+          m_annotations:
+            browser:
+              adaptor: RawFileAdaptor
+            eln:
+              component: FileEditQuantity
+        excitation_wavelength:
+          type: np.float64
+          unit: nm
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        wavelength_start:
+          type: np.float64
+          unit: nm
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        wavelength_stop:
+          type: np.float64
+          unit: nm
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        wavelength_step:
+          type: np.float64
+          unit: nm
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        plate_type:
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+      sub_sections:
+        results:
+          repeats: true
+          section: '#/SpectrumResult'
+
+    PRGAnalysis:
+      description: >-
+        Processing or modelling of measured data (ontology "Analysis"): peak extraction, model
+        fits, statistics, machine learning. Inputs are the measurements analysed; values derived
+        for a sample are also written to that sample, with source 'derived'.
+      base_sections:
+        - nomad.datamodel.metainfo.basesections.Analysis
+        - nomad.datamodel.data.EntryData
+      quantities:
+        software:
+          type: str
+          description: Program or library and version, e.g. 'McSAS 1.3'.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        code_reference:
+          type: str
+          description: Notebook or code release (git tag URL or Zenodo DOI), data rule G6.
+          m_annotations:
+            eln:
+              component: URLEditQuantity
+        result_files:
+          type: str
+          shape: ['*']
+          description: Output files as produced (tables, fit files, notebooks, figures).
+          m_annotations:
+            eln:
+              component: FileEditQuantity
+            browser:
+              adaptor: RawFileAdaptor
+      sub_sections:
+        parameters:
+          repeats: true
+          section: '#/PRGParameter'
+          description: Settings and summary results of the analysis.
+        issues:
+          repeats: true
+          section: '#/PRGIssue'
+
+    PRGCampaign:
+      description: >-
+        Goal-directed study grouping runs, measurements and analyses (ontology "Campaign").
+        Built on Entity, not Experiment: NOMAD's Experiment normalizer replaces workflow2 tasks
+        with bare references, so the campaign's workflow2 (tasks with inputs/outputs) is written
+        explicitly in the entry file instead.
+      base_sections:
+        - nomad.datamodel.metainfo.basesections.Entity
+        - nomad.datamodel.data.EntryData
+      quantities:
+        project:
+          type: str
+          description: Project code (registered in schema/projects.yaml).
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        readme:
+          type: str
+          description: The project README (overview, goals, approach, naming legend), README.md at the upload root.
+          m_annotations:
+            eln:
+              component: FileEditQuantity
+            browser:
+              adaptor: RawFileAdaptor
+        goal:
+          type: str
+          m_annotations:
+            eln:
+              component: RichTextEditQuantity
+        sample_sets:
+          type: '#/PRGSampleSet'
+          shape: ['*']
+          m_annotations:
+            eln:
+              component: ReferenceEditQuantity
+        activities:
+          type: nomad.datamodel.metainfo.basesections.Activity
+          shape: ['*']
+          description: >-
+            Runs, measurements and analyses that belong to this campaign. Optional: the campaign's
+            workflow2 already links them; a long list here pushes the workflow graph far down the
+            entry's overview page.
+          m_annotations:
+            eln:
+              component: ReferenceEditQuantity
+        related_data:
+          type: str
+          shape: ['*']
+          description: DOIs or URLs of related datasets, code and simulations.
+          m_annotations:
+            eln:
+              component: URLEditQuantity
+      sub_sections:
+        publications:
+          repeats: true
+          section: nomad.datamodel.metainfo.basesections.PublicationReference
+        issues:
+          repeats: true
+          section: '#/PRGIssue'

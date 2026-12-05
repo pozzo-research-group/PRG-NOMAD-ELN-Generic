@@ -287,8 +287,8 @@ function buildGraph(){
  return cols.map(c=>c[1]);
 }
 function short(e){
- if(e.group==='sample')return `${e.lab_id.slice(-4)} ${e.name}`;
- if(e.group==='measurement')return `${e.data.technique} ${e.id.match(/(\d{4})\.archive/)[1]}`;
+ if(e.group==='sample')return (e.data&&e.data.sample_label)||e.name;
+ if(e.group==='measurement')return `${e.data.technique} ${(e.lab_id||'').split('_').slice(3,-1).join('_')}`;
  if(e.group==='run')return e.name.replace('Solution casting of RRa-P3HT/SIS and SIS-only films','Solution casting (all 17)');
  return e.name.replace(/ \(.*\)$/,'').replace(' Digital Combo Swing-Away Press',' press');
 }

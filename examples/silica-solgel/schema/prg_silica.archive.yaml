@@ -1,0 +1,76 @@
+# PRG ELN project schema: SILICA (automated sol-gel synthesis of mesoporous silica)
+#
+# Extends the shared core (schema/prg_eln.archive.yaml, copied next to this file in every upload)
+# with the typed, searchable design variables of this project. Amounts actually delivered are
+# recorded generically, as PRGComponent volumes in `components`.
+definitions:
+  name: PRG ELN project SILICA
+  sections:
+
+    SilicaSolGelSample:
+      description: >-
+        Mesoporous colloidal silica made by binary-surfactant (CTAB + Pluronic F127) sol-gel
+        synthesis (Pelkie et al., Digital Discovery 2025). Design variables are the target
+        composition of the final mixture; the `tabular` names are design-table column headers.
+      base_sections:
+        - '../upload/raw/schema/prg_eln.archive.yaml#PRGSample'
+        - nomad.datamodel.metainfo.plot.PlotSection   # listed directly: the NOMAD interface does not find inherited plots across schema files
+      more:
+        label_quantity: sample_label
+      quantities:
+        teos_volume_fraction:
+          type: np.float64
+          description: TEOS volume fraction in the final mixture (neat TEOS, not the diluted stock).
+          m_annotations:
+            tabular:
+              name: teos_volume_fraction
+            eln:
+              component: NumberEditQuantity
+        ammonia_volume_fraction:
+          type: np.float64
+          description: Volume fraction of ammonium hydroxide solution (as received) in the final mixture.
+          m_annotations:
+            tabular:
+              name: ammonia_volume_fraction
+            eln:
+              component: NumberEditQuantity
+        water_volume_fraction:
+          type: np.float64
+          description: Water volume fraction, including water delivered with the surfactant stocks.
+          m_annotations:
+            tabular:
+              name: water_volume_fraction
+            eln:
+              component: NumberEditQuantity
+        ethanol_volume_fraction:
+          type: np.float64
+          description: Ethanol volume fraction, including ethanol delivered with the TEOS stock.
+          m_annotations:
+            tabular:
+              name: ethanol_volume_fraction
+            eln:
+              component: NumberEditQuantity
+        ctab_concentration:
+          type: np.float64
+          unit: mg/mL
+          m_annotations:
+            tabular:
+              name: ctab_concentration_mg_per_mL
+            eln:
+              component: NumberEditQuantity
+        f127_concentration:
+          type: np.float64
+          unit: mg/mL
+          m_annotations:
+            tabular:
+              name: f127_concentration_mg_per_mL
+            eln:
+              component: NumberEditQuantity
+        total_volume:
+          type: np.float64
+          unit: mL
+          m_annotations:
+            tabular:
+              name: total_volume_mL
+            eln:
+              component: NumberEditQuantity

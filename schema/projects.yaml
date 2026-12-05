@@ -1,0 +1,32 @@
+# Registered project codes: the <PROJECT> part of PRG lab IDs (tools/prg_eln/ids.py checks it).
+#
+# Rules for a code: 2-8 capital letters or digits, no separators; never reused or renamed once
+# entries exist. Register a new project here (one pull request) before minting its first IDs.
+# `schema` is the project's extension schema file; `sample_section` is its sample section, whose
+# `tabular` names are the design columns of the campaign workbook (docs/SPREADSHEET.md).
+# `descriptor` (optional) builds the sample descriptor from those columns when the workbook leaves
+# `sample_label` empty: {column} as written, {column:pct} x100 with 2 significant figures,
+# {column:sig} 2 significant figures, {column:g} shortest exact form (0.125), {column:int} rounded integer.
+
+P3HT:
+  title: Conjugated polymer / elastomer blend films (RRa-P3HT in PS-PI-PS)
+  lead: S. C. Scheiwiller
+  papers: [10.1039/d4sm00495g]
+  schema: examples/p3ht-sis-preview/schema/prg_p3ht.archive.yaml
+  sample_section: P3HTFilmSample
+
+SILICA:
+  title: Automated sol-gel synthesis of mesoporous silica with integrated SAXS
+  lead: B. Pelkie
+  papers: [10.1039/d5dd00274e]
+  schema: examples/silica-solgel/schema/prg_silica.archive.yaml
+  sample_section: SilicaSolGelSample
+  descriptor: "T{teos_volume_fraction:pct}-N{ammonia_volume_fraction:pct}-E{ethanol_volume_fraction:pct}-C{ctab_concentration_mg_per_mL:sig}-F{f127_concentration_mg_per_mL:sig}"
+
+CDSE:
+  title: Sonochemical high-throughput synthesis of CdSe nanocrystals with optical and SAXS screening
+  lead: M. Politi
+  papers: [10.1039/d3dd00033h]
+  schema: examples/cdse-sonochem/schema/prg_cdse.archive.yaml
+  sample_section: CdSeSample
+  descriptor: "Cd{cd_acetate_M:g}-Se{se_M:g}-OA{oleic_acid_M:g}-OAm{oleylamine_M:g}"

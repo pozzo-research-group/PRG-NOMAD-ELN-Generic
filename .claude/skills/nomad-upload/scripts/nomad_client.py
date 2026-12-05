@@ -8,6 +8,9 @@ Commands:
   status UPLOAD_ID                       processing status of an upload
   entries UPLOAD_ID [--report F]         per-entry processing status, errors and warnings
   reprocess UPLOAD_ID [--report F]       re-run processing of an upload (token needs uploads:process)
+  add UPLOAD_ID DIR [--report F]         add a batch to an existing upload: DIR's files go in at the same
+                                         relative paths (new files added, same-named files replaced),
+                                         then NOMAD processes once. The way to grow a campaign's living upload.
   replace UPLOAD_ID FILE --root DIR      re-send one file (path relative to DIR) and reprocess it (uploads:write)
   delete UPLOAD_ID --yes                 delete an unpublished upload (only when the user asks)
 
@@ -21,6 +24,7 @@ Credentials are never printed. Uploads are never published by this script.
 import argparse
 import io
 import json
+import re
 import os
 import sys
 import time
@@ -52,26 +56,35 @@ def base_url():
     return os.environ.get('NOMAD_URL', DEFAULT_URL).rstrip('/')
 
 
-def gui_url(upload_id):
+def gui_url(upload_id, entry_id=None):
+    """Link for people. Central NOMAD: the current interface, where an upload is a project
+    (https://nomad-lab.eu/projects/<upload>/entries/<entry>); workflow graphs are on entry pages.
+    Other servers (Oasis): the classic interface."""
     api = base_url()
     root = api[: -len('/api/v1')] if api.endswith('/api/v1') else api
-    return f'{root}/gui/user/uploads/upload/id/{upload_id}'
+    if root.startswith('https://nomad-lab.eu/'):
+        return f'https://nomad-lab.eu/projects/{upload_id}' + (f'/entries/{entry_id}' if entry_id else '')
+    return f'{root}/gui/user/uploads/upload/id/{upload_id}' + (f'/entry/id/{entry_id}' if entry_id else '')
 
 
 # ------------------------------------------------------------------- http
-def request(method, path, token=None, data=None, headers=None, query=None, timeout=600, retries=4):
-    """HTTP request; GETs are retried on dropped connections (seen on central NOMAD)."""
-    for attempt in range(retries if method == 'GET' else 1):
+def request(method, path, token=None, data=None, headers=None, query=None, timeout=600, retries=4,
+            idempotent=None):
+    """HTTP request. Requests that are safe to repeat (GET, and PUTs of files into an upload) are
+    retried when central NOMAD drops the connection, which it does intermittently."""
+    if idempotent is None:
+        idempotent = method == 'GET'
+    for attempt in range(retries if idempotent else 1):
         try:
-            return _request(method, path, token, data, headers, query, timeout)
+            return _request(method, path, token, data, headers, query, timeout, gateway_ok=idempotent and method == 'PUT')
         except (ConnectionError, TimeoutError) as e:
-            if method != 'GET' or attempt == retries - 1:
+            if not idempotent or attempt == retries - 1:
                 raise
             print(f'  connection dropped ({type(e).__name__}); retrying…')
             time.sleep(3 * (attempt + 1))
 
 
-def _request(method, path, token, data, headers, query, timeout):
+def _request(method, path, token, data, headers, query, timeout, gateway_ok=False):
     url = base_url() + path
     if query:
         url += '?' + urllib.parse.urlencode({k: v for k, v in query.items() if v is not None})
@@ -90,6 +103,11 @@ def _request(method, path, token, data, headers, query, timeout):
                 # some endpoints (POST /uploads) answer with plain text unless JSON is negotiated
                 return r.status, {'_text': body.decode(errors='replace')}
     except urllib.error.HTTPError as e:
+        if gateway_ok and e.code in (502, 503, 504):
+            # Seen on central NOMAD for large file updates: the gateway times out while the server
+            # still receives and processes the files. Report it and let the caller watch processing.
+            print(f'  gateway returned HTTP {e.code}; the server usually still receives the files: watching processing')
+            return e.code, None
         body = e.read().decode(errors='replace')
         try:
             detail = json.loads(body).get('detail', body)
@@ -121,7 +139,26 @@ def multipart(field, filename, payload):
 
 
 # ---------------------------------------------------------------- helpers
+# Copies made by file-sync services (iCloud, Dropbox, OneDrive) when a folder is rewritten quickly:
+# 'name 2.dat', 'name (1).dat', 'name (conflicted copy).dat'. They would become extra entries.
+SYNC_COPY = re.compile(r'( \d+| \(\d+\)|conflicted copy)(\.[^/]*)?$')
+
+
+def put_file(upload_id, f: Path, folder, token):
+    """Send one file into `folder` of an existing upload (it replaces a file of the same name)."""
+    boundary = uuid.uuid4().hex
+    body = (f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{f.name}"\r\n'
+            'Content-Type: application/octet-stream\r\n\r\n').encode() + f.read_bytes() + f'\r\n--{boundary}--\r\n'.encode()
+    request('PUT', f'/uploads/{upload_id}/raw/{folder}', token, data=body,
+            headers={'Content-Type': f'multipart/form-data; boundary={boundary}'},
+            query={'wait_for_processing': 'false'}, timeout=300, idempotent=True)
+
+
 def zip_dir(src: Path) -> bytes:
+    copies = [p for p in src.rglob('*') if p.is_file() and SYNC_COPY.search(p.name)]
+    if copies:
+        sys.exit(f'refusing to upload: {len(copies)} file-sync duplicate(s) such as {copies[0].relative_to(src)}. '
+                 'Rebuild the folder (the PRG builder removes them) or delete them, then retry.')
     buf = io.BytesIO()
     n = 0
     with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as z:
@@ -174,6 +211,9 @@ def summarize(upload, entries, report=None):
     for e in warn[:15]:
         print(f"  ! {e['mainfile']}: {'; '.join(e.get('warnings') or [])[:200]}")
     print('open in GUI:', gui_url(upload['upload_id']))
+    for e in entries:   # the workflow graph of the whole study is on the campaign entry's page
+        if e.get('mainfile', '').startswith('campaign/') and e.get('entry_id'):
+            print('campaign (workflow graph):', gui_url(upload['upload_id'], e['entry_id']))
     if report:
         Path(report).write_text(json.dumps({'upload': upload, 'entries': entries}, indent=1, default=str))
         print('report written to', report)
@@ -197,6 +237,10 @@ def main():
     p.add_argument('--report')
     p = sub.add_parser('reprocess')
     p.add_argument('upload_id')
+    p.add_argument('--report')
+    p = sub.add_parser('add')
+    p.add_argument('upload_id')
+    p.add_argument('directory')
     p.add_argument('--report')
     p = sub.add_parser('replace')
     p.add_argument('upload_id')
@@ -245,16 +289,30 @@ def main():
         print('reprocessing', a.upload_id)
         u = wait(a.upload_id, token, every=15)
         summarize(u, list_entries(a.upload_id, token), a.report)
+    elif a.cmd == 'add':
+        src = Path(a.directory).resolve()
+        if not src.is_dir():
+            sys.exit(f'not a directory: {src}')
+        _, d = request('GET', f'/uploads/{a.upload_id}', token)
+        if d['data'].get('published'):
+            sys.exit('upload is published; published uploads cannot be changed')
+        if d['data'].get('process_running'):
+            sys.exit('upload is still processing; try again when it has finished')
+        print(f"adding to {a.upload_id} '{d['data'].get('upload_name')}'")
+        # One zip: NOMAD unpacks it at the upload root and processes once (single-file PUTs sent
+        # back-to-back fail with "blocked by another process"). Re-sending the same files is
+        # harmless, so the PUT is retried if the connection drops.
+        body, ctype = multipart('file', 'batch.zip', zip_dir(src))
+        request('PUT', f'/uploads/{a.upload_id}/raw/', token, data=body, headers={'Content-Type': ctype},
+                query={'wait_for_processing': 'false'}, timeout=600, idempotent=True)
+        time.sleep(30)   # give the server time to start processing (it may not have yet after a gateway timeout)
+        u = wait(a.upload_id, token, every=20, limit=4 * 3600)
+        summarize(u, list_entries(a.upload_id, token), a.report)
     elif a.cmd == 'replace':
         root, f = Path(a.root).resolve(), Path(a.file).resolve()
         rel = f.relative_to(root).as_posix()
         folder = rel.rsplit('/', 1)[0] if '/' in rel else ''
-        boundary = uuid.uuid4().hex
-        body = (f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{f.name}"\r\n'
-                'Content-Type: application/octet-stream\r\n\r\n').encode() + f.read_bytes() + f'\r\n--{boundary}--\r\n'.encode()
-        request('PUT', f'/uploads/{a.upload_id}/raw/{folder}', token, data=body,
-                headers={'Content-Type': f'multipart/form-data; boundary={boundary}'},
-                query={'wait_for_processing': 'false'}, timeout=300)
+        put_file(a.upload_id, f, folder, token)
         print('replaced', rel)
         time.sleep(5)
         u = wait(a.upload_id, token, every=10)
