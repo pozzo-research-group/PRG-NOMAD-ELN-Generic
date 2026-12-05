@@ -14,6 +14,7 @@ definitions:
         composition of the final mixture; the `tabular` names are design-table column headers.
       base_sections:
         - '../upload/raw/schema/prg_eln.archive.yaml#PRGSample'
+        - nomad.datamodel.metainfo.plot.PlotSection   # listed directly: the NOMAD interface does not find inherited plots across schema files
       more:
         label_quantity: sample_label
       quantities:

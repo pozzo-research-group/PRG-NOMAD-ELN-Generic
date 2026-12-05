@@ -115,7 +115,7 @@ A personal access token needs the scopes `uploads:read`, `uploads:write`, `entri
 - **Known harmless warning:** "The truth value of an array with more than one element is ambiguous" appears only if a `PlotSection` annotation plots arrays with units (NOMAD 2.0.1); our schema no longer does this. The validator counts it separately.
 - **Large uploads:** a few thousand entries (CdSe: about 2800 entries, 40 MB zipped) take an hour or more to process on central NOMAD; upload with `--no-wait` and follow processing in the background.
 - **Where users see the graph:** on the campaign **entry** page (`https://nomad-lab.eu/projects/<upload_id>/entries/<entry_id>`); the client prints this link. Give users links in that form.
-- **Cross-file schemas work**: a project section can extend a core section with `base_sections: ['../upload/raw/schema/prg_eln.archive.yaml#PRGSample']`.
+- **Cross-file schemas work**: a project section can extend a core section with `base_sections: ['../upload/raw/schema/prg_eln.archive.yaml#PRGSample', nomad.datamodel.metainfo.plot.PlotSection]`. List `PlotSection` again: the GUI does not find `figures` inherited across files ("No definition for property data/figures"), although processing succeeds.
 - Local validation prints Python `SyntaxWarning: … is not derived from its definition` because all entries share one process; they are harmless (the same entries process cleanly on the server).
 - Design-table entries (`TableData`, `multiple_new_entries`) create new entries during processing. Expect more entries than files, named `<label>_<n>.<Section>.archive.yaml`.
 - Tabular-parser quirks: store values in template units, and use `str` rather than `Enum` for table-filled fields (see `docs/dev/ONTOLOGY.md` §6).

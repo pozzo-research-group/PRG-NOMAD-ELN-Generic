@@ -9,7 +9,8 @@
 #   examples/cdse-sonochem/schema/prg_cdse.archive.yaml      (high-throughput CdSe, optical spectra)
 #
 # A project section extends a core section across files:
-#   base_sections: ['../upload/raw/schema/prg_eln.archive.yaml#PRGSample']
+#   base_sections: ['../upload/raw/schema/prg_eln.archive.yaml#PRGSample', nomad.datamodel.metainfo.plot.PlotSection]
+#   (list PlotSection again: the NOMAD interface does not find plots inherited across files)
 #
 # Identifier conventions (minted by tools/prg_eln/ids.py, rules in docs/rules/README.md):
 #   sample       PRG_<PROJECT>_<descriptor>_<YYYYMMDD>         (date the sample was made)

@@ -85,6 +85,12 @@ class Collect:
 
 # ------------------------------------------------------------------ 1. lint
 lint = []
+_CORE_PLOT_SECTIONS = set()  # filled from schema files; core schema is read first below
+_core = upload / 'schema' / 'prg_eln.archive.yaml'
+if _core.exists():
+    for _n, _s in ((yaml.safe_load(_core.read_text()) or {}).get('definitions', {}).get('sections', {}) or {}).items():
+        if 'nomad.datamodel.metainfo.plot.PlotSection' in (_s.get('base_sections') or []):
+            _CORE_PLOT_SECTIONS.add(_n)
 for f in sorted(upload.rglob('*')):
     rel = f.relative_to(upload).as_posix()
     if rel.split('/')[0] == 'raw':
@@ -97,7 +103,20 @@ for f in sorted(upload.rglob('*')):
     for target in re.findall(r'\.\./upload/archive/mainfile/(\S+?)#', text):
         if not (upload / target).exists():
             lint.append(f'{rel}: reference to missing file {target}')
-    data = (yaml.safe_load(text) or {}).get('data', {})
+    doc = yaml.safe_load(text) or {}
+    # The NOMAD GUI does not find `figures` inherited from a PlotSection in another file
+    # ("No definition for property data/figures"): sections must list PlotSection directly.
+    plot_bases = {name for name, s in (doc.get('definitions', {}).get('sections', {}) or {}).items()
+                  if 'nomad.datamodel.metainfo.plot.PlotSection' in (s.get('base_sections') or [])}
+    _CORE_PLOT_SECTIONS.update(plot_bases)
+    for name, s in (doc.get('definitions', {}).get('sections', {}) or {}).items():
+        bases = [str(b) for b in (s.get('base_sections') or [])]
+        cross = [b.split('#')[-1] for b in bases if '#' in b]
+        if any(c in _CORE_PLOT_SECTIONS for c in cross) and \
+                'nomad.datamodel.metainfo.plot.PlotSection' not in bases:
+            lint.append(f'{rel}: section {name} extends a plot section from another file; add '
+                        'nomad.datamodel.metainfo.plot.PlotSection to its base_sections or its plots will not render')
+    data = doc.get('data', {})
     lab_id = data.get('lab_id') if isinstance(data, dict) else None
     # Rule G4: measurement types whose standard format our tools write must carry it (docs/rules/FORMATS.md)
     m_def = str(data.get('m_def', '')) if isinstance(data, dict) else ''

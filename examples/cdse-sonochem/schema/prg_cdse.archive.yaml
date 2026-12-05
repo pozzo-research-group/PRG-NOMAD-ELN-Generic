@@ -15,6 +15,7 @@ definitions:
         derived by the published analysis for this sample (source: derived).
       base_sections:
         - '../upload/raw/schema/prg_eln.archive.yaml#PRGSample'
+        - nomad.datamodel.metainfo.plot.PlotSection   # listed directly: the NOMAD interface does not find inherited plots across schema files
       more:
         label_quantity: sample_label
       quantities:

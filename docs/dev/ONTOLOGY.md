@@ -206,7 +206,7 @@ External alignment (later): PROV-O, CHMO, ChEBI/PubChem, NeXus/NXcanSAS, QUDT.
    - `Process` fills only outputs, so the inputs of a synthesis run go in the entry's `workflow2.inputs`.
    - Measurement outputs come from `results`.
    - The campaign is an `Entity` with a hand-written `workflow2`, in which every task lists its inputs and outputs. This is because NOMAD's `Experiment` normalizer replaces the tasks with bare references, and the graph then shows unconnected boxes (seen on central NOMAD).
-9. **Core and project schemas (since v0.5).** One core file holds every generic section; each project adds a small file whose sections extend core ones across files: `base_sections: ['../upload/raw/schema/prg_eln.archive.yaml#PRGSample']`. Both files go into every upload. Generic pieces added to the core while translating the second project:
+9. **Core and project schemas (since v0.5).** One core file holds every generic section; each project adds a small file whose sections extend core ones across files: `base_sections: ['../upload/raw/schema/prg_eln.archive.yaml#PRGSample', nomad.datamodel.metainfo.plot.PlotSection]` (PlotSection listed again because the NOMAD interface does not find plots inherited across files). Both files go into every upload. Generic pieces added to the core while translating the second project:
    - `PRGIssue` (kind, description, affects, status, resolution) on substances, samples, runs, measurements and campaigns;
    - `PRGComponent`: a `SystemComponent` with volume, volume fraction, mass concentration and `amount_source` (planned, dispensed, weighed, measured volume, derived, translated);
    - `translated from existing records` as a value source; `made on site` as a substance source;

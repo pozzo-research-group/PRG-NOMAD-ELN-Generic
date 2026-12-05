@@ -5,9 +5,18 @@
 
 ## Resume here
 
-1. **Committed and pushed to PR #3 on 2026-12-04:** project CDSE; core schema additions for spectroscopy and analyses; NeXus NXoptical_spectroscopy writer and plate-read support in the workbook route; the rules moved into `docs/rules/` (general rules G1–G9, technique pages, standard formats, notebook guidance; `docs/DATA_RULES.md` removed); validator checks (folder size, standard-format files). The PR #3 description does not yet cover the spreadsheet route or this work.
-2. **CDSE v0.2** `1xHgeAkORv2n8KqLaOWyVg`: 2795/2795, 0 warnings; plate reads carry the overview figure and link their NXoptical_spectroscopy entry; each sample shows its own spectra. Ask whether to delete CDSE v0.1 (`3XieUd2gTfixZpBYqDEuGg`).
-3. **Waiting for the user:** delete the TEST upload `tT0HgXysQKiCSiMw1c73rg` (workbook route test) when asked; merge PR #3.
+1. **Sample-plot fix confirmed** by the user (plots render on sample pages, 2026-12-04) and committed to PR #3.
+2. **Next:** merge PR #3 after review; then the next steps below.
+
+### Sample-plot fix (2026-12-04)
+
+Problem: sample entries' "Plots" card showed "No definition for property data/figures: SilicaSolGelSample / CdSeSample". Processing had succeeded and the figures were in the archive; the GUI could not resolve `figures` inherited from `PlotSection` through the core schema in another file (measurements, which list `PlotSection` directly, rendered fine). Fix: each project sample section lists `nomad.datamodel.metainfo.plot.PlotSection` in its own `base_sections`; the validator lints sections that extend a core plot section without it; NEW_PROJECT, ONTOLOGY, the upload skill and the core schema header say so. Schemas re-sent with `add` (entry IDs kept): P3HT 85/85 and SILICA 359/359, 0 warnings (2026-12-04); CDSE 2795/2795, 0 warnings. The user confirmed the plots render.
+
+### Done earlier on 2026-12-04
+
+- Committed and pushed to PR #3 (`127f969`): project CDSE; spectroscopy, analyses and per-sample views; rules in `docs/rules/` by technique; standard formats; validator and client improvements.
+- PR #3 title and description rewritten to cover all work since #2 (`gh pr edit` fails on a GitHub Projects-classic deprecation; use `gh api -X PATCH repos/LiloUW/PRG-NOMAD-ELN-Generic/pulls/3 -F body=@file`).
+- Deleted CDSE v0.1 and the TEST workbook upload.
 
 ## Per-sample data views (2026-12-04)
 
@@ -31,10 +40,8 @@ Every sample entry shows its own data (rule G5): spectra, scattering curves (log
 | SILICA v0.3 (current) | `ulsP0I3gQvutNuHFzPZasA` | 359/359, 0 warnings | [campaign](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA/entries/NfU5dHoPNAk6QzRcxD7tFo0iYuFi), [sample](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA/entries/rqCYHbh7Q_Qwb2eJCm6yvwI25X4D), [USAXS](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA/entries/Mb0UuoJTtFfyLEqKqUj8cPN4F6Tz), [SAXS](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA/entries/Xwc1NgMSeBKjCUzXlQqa_IYtSrqq) |
 | P3HT v0.7 (current) | `SCae7mfrS02QjOTpa7FbWQ` | 85/85, 0 warnings | [campaign](https://nomad-lab.eu/projects/SCae7mfrS02QjOTpa7FbWQ/entries/kThOH73DjNXoGwoDHVEPh5sw6NAW), [sample](https://nomad-lab.eu/projects/SCae7mfrS02QjOTpa7FbWQ/entries/JLpqWCwgMWxVmc5DsKLxGCogCtoA) |
 | CDSE v0.2 (current) | `1xHgeAkORv2n8KqLaOWyVg` | 2795/2795, 0 warnings | [campaign](https://nomad-lab.eu/projects/1xHgeAkORv2n8KqLaOWyVg/entries/JNiyzk92d6BxXErzOcpBDpcyJ278), [PL plate read](https://nomad-lab.eu/projects/1xHgeAkORv2n8KqLaOWyVg/entries/S-3_OFHFIRmFHlPzPGjrGJR8s-cq), [its NXoptical_spectroscopy entry](https://nomad-lab.eu/projects/1xHgeAkORv2n8KqLaOWyVg/entries/iGHsp20A0_8uvgKcj94FBA9N3c9d) |
-| CDSE v0.1 (superseded) | `3XieUd2gTfixZpBYqDEuGg` | 2738/2738; spectra not visible; aux-file warnings | delete on request |
-| TEST workbook route | `tT0HgXysQKiCSiMw1c73rg` | 86/86, built in two batches | delete on request |
 
-Workflow graphs are on the campaign **entry** page (confirmed by the user, 2026-12-04). Superseded test uploads up to 2026-12-03 were deleted.
+Workflow graphs are on the campaign **entry** page (confirmed by the user, 2026-12-04). Superseded and test uploads were deleted (last: CDSE v0.1 and the TEST workbook upload, 2026-12-04).
 
 ## Open items
 
@@ -47,7 +54,7 @@ Workflow graphs are on the campaign **entry** page (confirmed by the user, 2026-
 
 ## Next steps
 
-1. Check CDSE v0.2 (Resume here, item 2); merge PR #3 after review.
+1. Merge PR #3 after review.
 2. Test the design-table route as a small upload of `examples/p3ht-sis-preview/design-table-upload/` (17 entries expected).
 3. Local NOMAD Oasis with Docker; then the schema as a plugin (open item 1).
 4. Decide Q7–Q12 with the group.
@@ -71,6 +78,7 @@ Workflow graphs are on the campaign **entry** page (confirmed by the user, 2026-
 - References between entries: `../upload/archive/mainfile/<path>#data`; only `m_def` uses the raw form. Project schemas extend the core across files.
 - No folder named `raw/`; at most 100 entry files per folder (otherwise "many aux files" warnings); one folder per measurement or plate.
 - Campaigns are `Entity` sections with an explicit `workflow2`; the graph shows on the campaign entry page.
+- A project section that extends a core plot section must list `nomad.datamodel.metainfo.plot.PlotSection` in its own `base_sections`; otherwise processing succeeds but the GUI cannot render `figures` ("No definition for property data/figures").
 - Figures in repeated sub-sections are not shown on the entry page; put overview figures in the measurement's own `figures` (no string `template` in the layout).
 - NeXus files: UTF-8 strings, exact enumeration values; NOMAD shows them as "<Definition> Experiment" entries with H5Web.
 - Tabular parser: values in template units; `str` instead of `Enum` for table-filled fields.
