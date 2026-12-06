@@ -1,12 +1,12 @@
 # Project status and next steps
 
-> **Last updated:** 2026-12-04. Start here when resuming.
+> **Last updated:** 2026-12-06. Start here when resuming.
 > **Related:** [PLAN.md](PLAN.md) (decisions in §9) · [ONTOLOGY.md](ONTOLOGY.md) (data model, NOMAD notes) · [data rules](../rules/README.md) · [START_HERE.md](../START_HERE.md) · [NEW_PROJECT.md](../NEW_PROJECT.md).
 
 ## Resume here
 
-1. **Sample-plot fix confirmed** by the user (plots render on sample pages, 2026-12-04) and committed to PR #3.
-2. **Next:** merge PR #3 after review; then the next steps below.
+1. **PR #3 merged into `main`** on 2026-12-04 (`e06c353`); all work so far is on `main`. Start new work on a new branch from `main`.
+2. **Next:** the next steps below.
 
 ### Sample-plot fix (2026-12-04)
 
@@ -31,7 +31,7 @@ Every sample entry shows its own data (rule G5): spectra, scattering curves (log
 | Projects | **P3HT** (manual films, SAXS/USAXS), **SILICA** (robotic sol-gel, lab SAXS + APS USAXS), **CDSE** (high-throughput plates, UV-Vis/PL, SAXS subset, McSAS). Each: project README, project schema, translator; P3HT and SILICA also an example workbook. Generated upload folders are not in git. |
 | `nomad-upload` skill | `.claude/skills/nomad-upload/` with `scripts/nomad_client.py` (info, whoami, upload, add, status, entries, reprocess, replace, delete). |
 | Decisions | D1–D6 agreed (PLAN §9); open questions Q7–Q12. |
-| GitHub | PRs #1 and #2 merged into `main`; PR [#3](https://github.com/LiloUW/PRG-NOMAD-ELN-Generic/pull/3) open on `eln-plan-and-preview`. |
+| GitHub | PRs #1, #2 and [#3](https://github.com/LiloUW/PRG-NOMAD-ELN-Generic/pull/3) merged into `main`; no open PR. |
 
 ## Uploads on central NOMAD (all private, unpublished)
 
@@ -54,11 +54,10 @@ Workflow graphs are on the campaign **entry** page (confirmed by the user, 2026-
 
 ## Next steps
 
-1. Merge PR #3 after review.
-2. Test the design-table route as a small upload of `examples/p3ht-sis-preview/design-table-upload/` (17 entries expected).
-3. Local NOMAD Oasis with Docker; then the schema as a plugin (open item 1).
-4. Decide Q7–Q12 with the group.
-5. Later: translate a campaign with iterations and decisions (silver nanoplates, Chiang 2024); SILICA SasView fits as analyses; report NOMAD 2.0.1 issues to FAIRmat (tabular scalar units; Enum values in table-created entries; `PlotSection` array truth-value warning).
+1. Test the design-table route as a small upload of `examples/p3ht-sis-preview/design-table-upload/` (17 entries expected).
+2. Local NOMAD Oasis with Docker; then the schema as a plugin (open item 1).
+3. Decide Q7–Q12 with the group.
+4. Later: translate a campaign with iterations and decisions (silver nanoplates, Chiang 2024); SILICA SasView fits as analyses; report NOMAD 2.0.1 issues to FAIRmat (tabular scalar units; Enum values in table-created entries; `PlotSection` array truth-value warning).
 
 ## Environment for resuming
 
