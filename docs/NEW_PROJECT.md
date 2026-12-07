@@ -25,7 +25,8 @@ A project adds only a README, its design variables and, for old data, a translat
    - `add_sample_curve`, `add_sample_spectrum`, `add_sample_scattering`, `add_sample_image` (per-sample views, G5);
    - `task`, `subworkflow`, `workflow` (campaign graph; keep the campaign entry short).
 8. **Validate:** `python tools/validate_upload.py <folder> <tmp>`. It needs lint 0 and processing errors 0 (environment: [STATUS](dev/STATUS.md#environment)).
-9. **Create the living upload once** (`nomad_client.py upload`), note its ID in the README, then **`add` every batch**. Never delete and re-upload. Use TEST uploads for trials.
+9. **Check against the science** (old data with a paper): add the paper's key figure to [`tools/reproduce_paper_figures.py`](../tools/reproduce_paper_figures.py) and confirm it matches, using NOMAD data only.
+10. **Create the living upload once** (`nomad_client.py upload`), note its ID in the README, then **`add` every batch**. Never delete and re-upload. Use TEST uploads for trials.
 
 ## Translating old records
 

@@ -2,6 +2,11 @@
 
 > **Last updated:** 2026-12-06. Read first when resuming; update when uploads or findings change. Plan: [PLAN.md](PLAN.md) · model: [ONTOLOGY.md](ONTOLOGY.md) · agent instructions: [CLAUDE.md](../../CLAUDE.md).
 
+## Resume here
+
+- Last session (2026-12-06): docs condensed, `CLAUDE.md` added, uploads validated against the papers, CdSe field fixed in NOMAD, upload client hardened against 504s. All committed on `main` (`2e1cb9a`); nothing pending.
+- Start with the next steps below. Before changing an upload, run `python tools/reproduce_paper_figures.py <out-dir>` once as a baseline (about 5 minutes; downloads cached).
+
 ## Where things stand
 
 - All work is on `main`; no open PR. Start new work on a branch.
@@ -16,11 +21,16 @@
 | SILICA v0.3 | `ulsP0I3gQvutNuHFzPZasA` | 359 | [campaign](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA/entries/NfU5dHoPNAk6QzRcxD7tFo0iYuFi), [sample](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA/entries/rqCYHbh7Q_Qwb2eJCm6yvwI25X4D) |
 | CDSE v0.2 | `1xHgeAkORv2n8KqLaOWyVg` | 2795 | [campaign](https://nomad-lab.eu/projects/1xHgeAkORv2n8KqLaOWyVg/entries/JNiyzk92d6BxXErzOcpBDpcyJ278), [sample](https://nomad-lab.eu/projects/1xHgeAkORv2n8KqLaOWyVg/entries/jGjMi6FSF4PBaYrXOCAf2OPJ7xby), [plate read](https://nomad-lab.eu/projects/1xHgeAkORv2n8KqLaOWyVg/entries/S-3_OFHFIRmFHlPzPGjrGJR8s-cq) |
 
-All entries processed without warnings (2026-12-04). To update one: rebuild, validate, `nomad_client.py add <upload_id> <folder>` (entry IDs kept). Delete uploads only on request.
+All entries processed without warnings (CDSE last updated 2026-12-06). To update one: rebuild, validate, `nomad_client.py add <upload_id> <folder>` (entry IDs kept). Delete uploads only on request.
 
 ## Validation (2026-12-06)
 
-`tools/reproduce_paper_figures.py` redraws 7 published figures from NOMAD data only (search index + NeXus files): all match ([report](https://claude.ai/artifact/SvmwWGmhbBLt6RcR9Ks27Z)). It found one CdSe error, now fixed: `abs_peak_absorbance` held the mean absorbance at 300/320/340 nm and was empty for replicates 2 and 3 (source column renamed). The field is now `abs_mean_300_340nm` for all replicates; plate reads state that no blank was subtracted.
+`tools/reproduce_paper_figures.py` redraws 7 published figures from NOMAD data only (search index + NeXus files): all match ([report](https://claude.ai/artifact/SvmwWGmhbBLt6RcR9Ks27Z)).
+
+- **Fixed:** CdSe `abs_peak_absorbance` held the mean absorbance at 300/320/340 nm and was empty for replicates 2 and 3 (source column renamed). Now `abs_mean_300_340nm` for all replicates (248/175/217, as in the source); plate reads state that no blank was subtracted; the translator stops on missing source columns.
+- **Faithful:** CdSe peak positions vs spectra agree exactly as loosely in NOMAD as in the source files (UV-Vis 59 %, PL 45 % within 3 nm), so that is the paper's peak picking.
+- **Known gaps:** P3HT has no SAXS of pure PS-PI-PS (paper Fig. 10a shows it); the check reads search fields and NeXus files, not sample-page figures.
+- **Upload client:** a 504 once dropped an `add` silently. `add` now confirms that processing started, re-sends otherwise, and fails if the upload is unchanged. Earlier updates with 504s (P3HT, 2026-12-04) were confirmed on the server.
 
 ## Open items
 
@@ -34,9 +44,10 @@ All entries processed without warnings (2026-12-04). To update one: rebuild, val
 
 ## Next steps
 
-1. Review with the group; settle PLAN Q7–Q13.
-2. Pilot one active project with a campaign workbook and living upload; measure the effort.
+1. Review with the group (START_HERE, rules, one example upload, the validation report); settle PLAN Q7–Q13.
+2. Pilot one active project with a campaign workbook and living upload; measure the effort; add its key figure to `reproduce_paper_figures.py`.
 3. Local Oasis (Docker), then the schema as a plugin.
+4. Optional: SAXS of pure PS-PI-PS for P3HT, if the ESI or lab records hold it; blank-subtracted CdSe spectra as an analysis entry if needed.
 
 ## Environment
 
