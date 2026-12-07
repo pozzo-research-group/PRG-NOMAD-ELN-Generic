@@ -41,7 +41,7 @@ Validation needs `nomad-lab` and `pynxtools` at the server's version (setup in `
 ## Server behaviour (NOMAD 2.0.1)
 
 - **Large uploads:** thousands of entries take an hour or more to process; run them in the background (`--no-wait` is available).
-- **504 Gateway Time-out on `add`:** the server usually still receives and processes the files. The client watches processing; check the result before re-sending.
+- **504 Gateway Time-out on `add`:** the files may or may not have arrived. The client waits up to 10 minutes for processing to start, re-sends if it does not (3 attempts), and fails if the upload still shows its previous state. Afterwards, confirm one changed value through the API.
 - **Busy uploads:** a second `add` during processing is refused; send many files as one `add` (one zip), not file by file.
 - **Dropped connections:** the client retries GETs and idempotent PUTs.
 - **`NotUniqueError … package_definition`** on one entry is a transient race; fix it with `replace` or `reprocess`.

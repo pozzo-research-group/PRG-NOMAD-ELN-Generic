@@ -33,6 +33,7 @@ from prg_eln.nxoptical import write_nxoptical  # noqa: E402
 from prg_eln.spectra import axis_range, read_biotek, read_plate_columns, spectra_figure, spectrum  # noqa: E402
 
 DATA, SHAP, ESI_PDF, OUT = (Path(a) for a in sys.argv[1:5])
+OUTGOING = Path(sys.argv[5]) if len(sys.argv) > 5 else None   # new or changed files, to `add` to the living upload
 SPEC = DATA / 'Spectral_Data'
 FILES = SPEC / 'Spectral_Data_Files'
 SAXS = DATA / 'SAXS_Data'
@@ -200,9 +201,17 @@ for rep in (1, 2, 3):
         workflow={'inputs': [link(stem(CHEM[k]), CHEM[k]) for k in ('Cd', 'Se', 'TOP')]}))
 
 # ------------------------------------------------------------------ samples
-RESULT_COLS = [('abs_peak_wavelength', 'Run_{r}_peak_position'), ('abs_peak_absorbance', 'Run_{r}_abs_avg'),
-               ('estimated_diameter', 'Run_{r}_Diameter'), ('pl_peak_wavelength', 'Run_{r}_Pl_Peak_Position'),
-               ('pl_peak_intensity', 'Run_{r}_Pl_Peak_Intensity'), ('stokes_shift', 'Run_{r}_Stokes_shift')]
+# Sample field -> column(s) of CdSe_Summary_Final.csv. The table names the 300/320/340 nm mean `Run_1_abs_avg`
+# but `Run_2_peak_abs_avg` and `Run_3_peak_abs_avg`; every listed field must be found, or the build stops.
+RESULT_COLS = [('abs_peak_wavelength', ('Run_{r}_peak_position',)),
+               ('abs_mean_300_340nm', ('Run_{r}_abs_avg', 'Run_{r}_peak_abs_avg')),
+               ('estimated_diameter', ('Run_{r}_Diameter',)), ('pl_peak_wavelength', ('Run_{r}_Pl_Peak_Position',)),
+               ('pl_peak_intensity', ('Run_{r}_Pl_Peak_Intensity',)), ('stokes_shift', ('Run_{r}_Stokes_shift',))]
+_summary_cols = set(next(iter(summary.values())))
+for _field, _cols in RESULT_COLS:
+    for _r in (1, 2, 3):
+        if not any(c.format(r=_r) in _summary_cols for c in _cols):
+            sys.exit(f'CdSe_Summary_Final.csv: no column for {_field}, replicate {_r} (tried {_cols})')
 
 
 def components_for(cond, rep):
@@ -243,8 +252,9 @@ def make_sample(rep, code, stage):
     if stage == 'sonicated':
         s = summary[code]
         params = []
-        for field, col in RESULT_COLS:
-            v = s.get(col.format(r=rep), 'NA')
+        for field, cols in RESULT_COLS:
+            col = next(c.format(r=rep) for c in cols if c.format(r=rep) in s)
+            v = s[col]
             if v not in ('NA', ''):
                 d[field] = float(v)
                 params.append(field)
@@ -389,7 +399,8 @@ for rep, tech, stage, fname, axis_fix, note in READS:
              'data_file': data_file, 'nexus_file': nxs, 'nexus_entry': ref(nxs), 'figures': figures,
              'wavelength_start': start, 'wavelength_stop': stop,
              'description': (f'{tech} of the {"precursor mixtures before sonication" if stage == "formulated" else "sonicated samples"} '
-                             f'of replicate {rep}, plate {plate}.'),
+                             f'of replicate {rep}, plate {plate}. Values as in the export: no blank was subtracted '
+                             'in this upload, and the export does not state whether the reader subtracted one.'),
              'results': results, 'issues': issues}
         if stepw:
             d['wavelength_step'] = stepw
@@ -407,7 +418,7 @@ aid = ID.analysis('optical-peaks', REP_DATE[3])
 OPT = B.write(f'analysis/{aid}.archive.yaml', {
     'm_def': core('PRGAnalysis'), 'name': 'Optical features per sample (published analysis)', 'lab_id': aid,
     'method': 'spectral feature extraction',
-    'description': 'First excitonic absorption peak position and absorbance, diameter estimated from the peak '
+    'description': 'First excitonic absorption peak position, mean absorbance at 300/320/340 nm, diameter estimated from the peak '
                    'position, PL peak position and intensity, and Stokes shift, per sample and replicate, with '
                    'averages and standard deviations per composition (CdSe_Summary_Final.csv). The per-sample values '
                    'are also written to each sample (source: derived). NA in the table = no peak found: left blank.',
@@ -679,7 +690,8 @@ B.write(f'campaign/{CAMP_ID}.archive.yaml', {
 }, workflow=workflow(CAMP_NAME, [link(stem(p), p) for p in CHEM.values()],
                      [link(aid, OPT), link(sid_shap, SHAPA)] + [link(stem(f), f) for f in fits], top + groups))
 
-B.finish()
+written, unchanged, removed = B.finish(OUTGOING)
+print(f'{len(written)} files written, {unchanged} unchanged, {removed} removed' + (f'; changed files in {OUTGOING}' if OUTGOING else ''))
 print(f'{len(CHEM)} chemicals, {sum(len(v) for v in stocks.values())} stocks, {len(samples)} plate samples '
       f'+ {len(sx_samples)} SAXS-subset samples, {len(runs) + len(stock_runs) + 1} runs, {len(reads) + 1} plate reads, '
       f'{len(saxs_meas)} SAXS curves, {len(fits) + 3} analyses -> {OUT}')

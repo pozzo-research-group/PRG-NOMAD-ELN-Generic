@@ -21,6 +21,8 @@ Run `python tools/validate_upload.py <upload-dir> <tmp>`: lint 0 problems, proce
 
 - Core schema changes are **additive**; a field moves into the core when a second project needs it.
 - After changing the core or toolkit, rebuild all three examples (each example's README), validate them, and check that no existing entry or ID changes unintentionally. Updating the live uploads needs the user's go-ahead.
+- **Check uploads against the science:** `python tools/reproduce_paper_figures.py <out-dir>` redraws key published figures from NOMAD data only; extend it when a project is added.
+- **Translators fail loudly:** stop when an expected source column or file is missing (never `.get(..., default)` past it), and compare counts with the source.
 - New technique: follow [OTHER_TECHNIQUES](docs/rules/OTHER_TECHNIQUES.md#a-technique-new-to-the-group); new project: [NEW_PROJECT](docs/NEW_PROJECT.md).
 - Keep docs short and in one place: rules only in `docs/rules/`, status only in `docs/dev/STATUS.md`. Update STATUS when uploads or findings change.
 

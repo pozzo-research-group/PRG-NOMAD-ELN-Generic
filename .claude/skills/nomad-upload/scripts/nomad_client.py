@@ -104,9 +104,9 @@ def _request(method, path, token, data, headers, query, timeout, gateway_ok=Fals
                 return r.status, {'_text': body.decode(errors='replace')}
     except urllib.error.HTTPError as e:
         if gateway_ok and e.code in (502, 503, 504):
-            # Seen on central NOMAD for large file updates: the gateway times out while the server
-            # still receives and processes the files. Report it and let the caller watch processing.
-            print(f'  gateway returned HTTP {e.code}; the server usually still receives the files: watching processing')
+            # Seen on central NOMAD for large file updates: the gateway times out, and the server may or may
+            # not have received the files. The caller checks whether processing starts and re-sends if not.
+            print(f'  gateway returned HTTP {e.code}; checking whether the server received the files')
             return e.code, None
         body = e.read().decode(errors='replace')
         try:
@@ -168,6 +168,18 @@ def zip_dir(src: Path) -> bytes:
                 n += 1
     print(f'zipped {n} files from {src} ({buf.tell() / 1e6:.1f} MB)')
     return buf.getvalue()
+
+
+def started(upload_id, token, before, limit=600):
+    """After a gateway timeout: True once processing runs or has completed since `before`."""
+    t0 = time.time()
+    while time.time() - t0 < limit:
+        _, d = request('GET', f'/uploads/{upload_id}', token)
+        u = d['data']
+        if u.get('process_running') or u.get('complete_time') != before:
+            return True
+        time.sleep(15)
+    return False
 
 
 def wait(upload_id, token, every=5, limit=1800):
@@ -303,10 +315,21 @@ def main():
         # back-to-back fail with "blocked by another process"). Re-sending the same files is
         # harmless, so the PUT is retried if the connection drops.
         body, ctype = multipart('file', 'batch.zip', zip_dir(src))
-        request('PUT', f'/uploads/{a.upload_id}/raw/', token, data=body, headers={'Content-Type': ctype},
-                query={'wait_for_processing': 'false'}, timeout=600, idempotent=True)
-        time.sleep(30)   # give the server time to start processing (it may not have yet after a gateway timeout)
+        before = d['data'].get('complete_time')
+        for attempt in range(3):
+            code, _ = request('PUT', f'/uploads/{a.upload_id}/raw/', token, data=body, headers={'Content-Type': ctype},
+                              query={'wait_for_processing': 'false'}, timeout=600, idempotent=True)
+            if code not in (502, 503, 504) or started(a.upload_id, token, before):
+                break
+            # A gateway timeout does not tell whether the server received the files: if processing has not
+            # started after 10 minutes, they were lost. Re-sending is harmless.
+            print(f'  processing did not start: the files were not received; re-sending ({attempt + 2}/3)')
+        else:
+            sys.exit('the server did not receive the files after 3 attempts; try again later')
+        time.sleep(10)
         u = wait(a.upload_id, token, every=20, limit=4 * 3600)
+        if u.get('complete_time') == before:
+            sys.exit('processing did not run: the upload still shows its previous state; nothing was added')
         summarize(u, list_entries(a.upload_id, token), a.report)
     elif a.cmd == 'replace':
         root, f = Path(a.root).resolve(), Path(a.file).resolve()

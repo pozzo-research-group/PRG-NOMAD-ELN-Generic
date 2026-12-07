@@ -18,6 +18,10 @@
 
 All entries processed without warnings (2026-12-04). To update one: rebuild, validate, `nomad_client.py add <upload_id> <folder>` (entry IDs kept). Delete uploads only on request.
 
+## Validation (2026-12-06)
+
+`tools/reproduce_paper_figures.py` redraws 7 published figures from NOMAD data only (search index + NeXus files): all match ([report](https://claude.ai/artifact/SvmwWGmhbBLt6RcR9Ks27Z)). It found one CdSe error, now fixed: `abs_peak_absorbance` held the mean absorbance at 300/320/340 nm and was empty for replicates 2 and 3 (source column renamed). The field is now `abs_mean_300_340nm` for all replicates; plate reads state that no blank was subtracted.
+
 ## Open items
 
 1. **Cross-project search:** project fields are searchable only within one upload. Fix: schema as a plugin on a group Oasis.

@@ -82,9 +82,11 @@ definitions:
           m_annotations:
             eln:
               component: NumberEditQuantity
-        abs_peak_absorbance:
+        abs_mean_300_340nm:
           type: np.float64
-          description: Absorbance at the first excitonic peak (published analysis; diluted 1:10).
+          description: >-
+            Mean absorbance at 300, 320 and 340 nm (published analysis column `abs_avg`; diluted 1:10),
+            used as a measure of extinction intensity. Not the absorbance at the first excitonic peak.
           m_annotations:
             eln:
               component: NumberEditQuantity
