@@ -1,20 +1,20 @@
 # Example: heat-pressed P3HT/SIS films (project P3HT)
 
-The first campaign translated into the group's data standard: manual synthesis followed by laboratory SAXS and USAXS. Source: Scheiwiller, Mata & Pozzo, *Soft Matter* 2024, 20, 6247 ([10.1039/d4sm00495g](https://doi.org/10.1039/d4sm00495g)), and its ESI raw-data archive.
+Manual campaign (cast and pressed films, lab SAXS and USAXS) translated into the group's standard. Source: Scheiwiller, Mata & Pozzo, *Soft Matter* 2024, 20, 6247 ([10.1039/d4sm00495g](https://doi.org/10.1039/d4sm00495g)), and its ESI raw-data archive.
 
-It uses the same rules ([docs/rules](../../docs/rules/README.md)), core schema ([`schema/prg_eln.archive.yaml`](../../schema/prg_eln.archive.yaml)) and toolkit ([`tools/prg_eln/`](../../tools/prg_eln/__init__.py)) as [SILICA](../silica-solgel/README.md) and [CDSE](../cdse-sonochem/README.md). The project introduction is [project/README.md](project/README.md); the current NOMAD upload is listed in [STATUS](../../docs/dev/STATUS.md).
+Contents of the upload: [project/README.md](project/README.md).
 
 ## Contents
 
 | Path | What it is |
 |---|---|
-| [`project/README.md`](project/README.md) | **The project introduction** (overview, goals, design space, sample-name legend, known issues). Copied into the upload and linked from the campaign. |
-| [`workbook/P3HT_campaign.xlsx`](workbook/P3HT_campaign.xlsx) | **The campaign as a student would record it** for `tools/prg_batch.py build` ([SPREADSHEET.md](../../docs/SPREADSHEET.md)); made from the published records by [`workbook/make_workbook.py`](workbook/make_workbook.py). Gives the same samples and IDs as the translator. |
-| [`schema/prg_p3ht.archive.yaml`](schema/prg_p3ht.archive.yaml) | Project schema: `P3HTFilmSample` (composition and pressing variables) and `P3HTFilmDesignTable` (design-table route). |
-| [`tools/build_upload.py`](tools/build_upload.py) | Translator from the legacy ESI tables and XSACT files, built on the shared toolkit. |
-| [`design-table-upload/`](design-table-upload/) | Alternative route: NOMAD's tabular parser creates the sample entries from a CSV (needs a server; not yet tested there). |
-| [`tools/export_preview_data.py`](tools/export_preview_data.py), [`preview/`](preview/) | A static visual preview of the processed entries. |
-| `upload/` (generated, not in git) | 108 files: 85 entries (65 ELN + 20 NXcanSAS). |
+| [`project/README.md`](project/README.md) | Project introduction; copied into the upload |
+| [`workbook/P3HT_campaign.xlsx`](workbook/P3HT_campaign.xlsx) | The campaign as a student would record it (same samples and IDs as the translator); made by [`make_workbook.py`](workbook/make_workbook.py) |
+| [`schema/prg_p3ht.archive.yaml`](schema/prg_p3ht.archive.yaml) | `P3HTFilmSample` (composition, pressing) and `P3HTFilmDesignTable` (design-table route) |
+| [`tools/build_upload.py`](tools/build_upload.py) | Translator from the ESI tables and XSACT files |
+| [`design-table-upload/`](design-table-upload/) | NOMAD tabular-parser route (not yet tested on a server) |
+| [`preview/`](preview/), [`export_preview_data.py`](tools/export_preview_data.py) | Static preview of the processed entries |
+| `upload/` (generated, not in git) | 85 entries |
 
 ## How the records were mapped
 

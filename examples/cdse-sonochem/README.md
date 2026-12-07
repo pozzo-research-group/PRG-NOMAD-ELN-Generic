@@ -1,30 +1,17 @@
 # Example: sonochemical CdSe nanocrystals (project CDSE)
 
-The third campaign translated into the group's data standard, and the first one built around optical spectroscopy and well plates. Source: Politi et al., *A high-throughput workflow for the synthesis of CdSe nanocrystals using a sonochemical materials acceleration platform*, Digital Discovery 2023, 2, 1042 ([10.1039/d3dd00033h](https://doi.org/10.1039/d3dd00033h)); dataset [Zenodo 10.5281/zenodo.7709445](https://doi.org/10.5281/zenodo.7709445); SHAP code [pozzo-research-group/papers/qdots](https://github.com/pozzo-research-group/papers/tree/main/qdots).
+High-throughput plate campaign with optical spectroscopy, translated into the group's standard. Source: Politi et al., *A high-throughput workflow for the synthesis of CdSe nanocrystals using a sonochemical materials acceleration platform*, Digital Discovery 2023, 2, 1042 ([10.1039/d3dd00033h](https://doi.org/10.1039/d3dd00033h)); dataset [Zenodo 10.5281/zenodo.7709445](https://doi.org/10.5281/zenodo.7709445); SHAP code [pozzo-research-group/papers/qdots](https://github.com/pozzo-research-group/papers/tree/main/qdots).
 
-It uses the same rules, core schema and toolkit as [P3HT](../p3ht-sis-preview/README.md) and [SILICA](../silica-solgel/README.md). The project introduction is [project/README.md](project/README.md).
+Contents of the upload: [project/README.md](project/README.md). It is the reference for plate reads (one entry per read, one result per well, NXoptical_spectroscopy) and analysis entries.
 
 ## Contents
 
 | Path | What it is |
 |---|---|
-| [`project/README.md`](project/README.md) | **The project introduction** (overview, goals, design space, sample-name legend, known issues). Copied into the upload and linked from the campaign. |
-| [`schema/prg_cdse.archive.yaml`](schema/prg_cdse.archive.yaml) | Project schema: `CdSeSample` (four concentrations, replicate, sonicated, and the optical results derived for each sample). |
-| [`tools/build_upload.py`](tools/build_upload.py) | Translator, built on the shared toolkit. |
-| `upload/` (generated, not in git) | 3079 files, 164 MB: 2700 entries (2662 ELN + 38 NXcanSAS). |
-
-## What was new, and how it was solved generically
-
-| Needed for this dataset | Generic change (shared core or toolkit) | Effect on P3HT and SILICA |
-|---|---|---|
-| 96 spectra per plate read, in one export | `SpectroscopyMeasurement` + `SpectrumResult`: one entry per plate read with an overview plot of all wells; one result per well linked to its sample; the read also written as NeXus **NXoptical_spectroscopy** (`tools/prg_eln/nxoptical.py`), which NOMAD plots with H5Web | none (new sections) |
-| Plate-reader exports | `tools/prg_eln/spectra.py`: column-per-well tables, BioTek Gen5 exports with their metadata (date, reader, plate type, range) | none |
-| Derived results (peaks, sizes, McSAS, SHAP) | `PRGAnalysis` entries with inputs, code, result files and parameters; ID `PRG_<PROJECT>_ANALYSIS_…` | none |
-| Concentrations in mol/L | `molar_concentration` on ingredients; workbook units `M`, `mM` | none |
-| Dilution before measurement | `sample_preparation`, `dilution_factor`, `container` on every measurement | none |
-| Exact names for 0.125 M levels | name-template format `{column:g}` | none |
-
-P3HT and SILICA were rebuilt and re-validated with the extended core (no changes to their entries other than the schema copy).
+| [`project/README.md`](project/README.md) | Project introduction; copied into the upload |
+| [`schema/prg_cdse.archive.yaml`](schema/prg_cdse.archive.yaml) | `CdSeSample`: four concentrations, replicate, sonicated, derived optical results |
+| [`tools/build_upload.py`](tools/build_upload.py) | Translator from the Zenodo dataset and notebooks |
+| `upload/` (generated, not in git) | 2795 entries |
 
 ## How the records were mapped
 

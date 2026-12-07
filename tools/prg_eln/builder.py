@@ -1,6 +1,6 @@
 """Write a NOMAD upload folder of PRG ELN entries (.archive.yaml) for any project.
 
-The NOMAD patterns that every project needs, learned on central NOMAD 2.0.1 (docs/dev/ONTOLOGY.md §6):
+The NOMAD patterns that every project needs, learned on central NOMAD 2.0.1 (docs/dev/ONTOLOGY.md, "NOMAD 2.0.1 implementation notes"):
 
 - the shared core schema and the project schema are copied into <upload>/schema/;
 - `m_def` uses the raw form ../upload/raw/schema/<file>#<Section>;

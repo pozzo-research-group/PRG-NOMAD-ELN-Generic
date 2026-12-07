@@ -1,11 +1,11 @@
-# Design and maintenance notes
+# Maintainer documents
 
-> **For:** whoever develops or maintains the system (PI, mentors, Claude Code). Students start at [../START_HERE.md](../START_HERE.md).
+> Students start at [../START_HERE.md](../START_HERE.md). Agents: [../../CLAUDE.md](../../CLAUDE.md).
 
-| Document | What it is |
+| Document | Contents |
 |---|---|
-| [STATUS.md](STATUS.md) | Where things stand, current test uploads, next steps, environment, gotchas. **Read first when resuming work.** |
-| [PLAN.md](PLAN.md) | Plan, architecture, roadmap, decisions (D1–D6) and open questions. |
-| [ONTOLOGY.md](ONTOLOGY.md) | Data model, mapping to NOMAD, implementation notes, coverage of the group's papers. |
+| [STATUS.md](STATUS.md) | Current state, uploads, open items, environment. **Read first.** |
+| [PLAN.md](PLAN.md) | Purpose, principles, decisions D1–D10, open questions, roadmap. |
+| [ONTOLOGY.md](ONTOLOGY.md) | Concepts → schema sections, required fields, NOMAD implementation notes. |
 
-Rules and ID conventions live in [../docs/rules/README.md](../rules/README.md) only; these documents link to them rather than repeat them.
+Rules and ID conventions live only in [../rules/](../rules/README.md).
