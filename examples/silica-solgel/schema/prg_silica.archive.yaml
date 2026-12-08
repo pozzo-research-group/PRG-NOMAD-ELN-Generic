@@ -51,6 +51,7 @@ definitions:
             eln:
               component: NumberEditQuantity
         ctab_concentration:
+          description: "CTAB (cetyltrimethylammonium bromide) concentration in the final mixture."
           type: np.float64
           unit: mg/mL
           m_annotations:
@@ -59,6 +60,7 @@ definitions:
             eln:
               component: NumberEditQuantity
         f127_concentration:
+          description: "Pluronic F127 concentration in the final mixture."
           type: np.float64
           unit: mg/mL
           m_annotations:
@@ -67,6 +69,7 @@ definitions:
             eln:
               component: NumberEditQuantity
         total_volume:
+          description: "Target volume of the final mixture."
           type: np.float64
           unit: mL
           m_annotations:

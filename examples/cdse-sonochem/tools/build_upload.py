@@ -32,8 +32,8 @@ from prg_eln.nxcansas import read_xsact, xsact_to_nxcansas  # noqa: E402
 from prg_eln.nxoptical import write_nxoptical  # noqa: E402
 from prg_eln.spectra import axis_range, read_biotek, read_plate_columns, spectra_figure, spectrum  # noqa: E402
 
-DATA, SHAP, ESI_PDF, OUT = (Path(a) for a in sys.argv[1:5])
-OUTGOING = Path(sys.argv[5]) if len(sys.argv) > 5 else None   # new or changed files, to `add` to the living upload
+DATA, SHAP, OUT = (Path(a) for a in sys.argv[1:4])
+OUTGOING = Path(sys.argv[4]) if len(sys.argv) > 4 else None   # new or changed files, to `add` to the living upload
 SPEC = DATA / 'Spectral_Data'
 FILES = SPEC / 'Spectral_Data_Files'
 SAXS = DATA / 'SAXS_Data'
@@ -46,7 +46,8 @@ TZ = 'America/Los_Angeles'
 TEMPLATE = PROJECTS['CDSE']['descriptor']
 stem = entry_stem
 
-ESI_DOC = B.copy(ESI_PDF, 'documents/Politi2023_ESI_d3dd00033h1.pdf')
+# The paper's ESI PDF is not copied into the upload: it is published under the journal's licence, while
+# NOMAD publishes everything under CC BY 4.0. Entries cite it by the paper's DOI instead.
 
 # ------------------------------------------------------------------ chemicals
 LOT_ISSUE = issue('missing information', 'Lot, date received and storage not recorded.', 'lot_number')

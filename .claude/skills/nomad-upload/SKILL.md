@@ -21,7 +21,7 @@ Creates or updates **unpublished** NOMAD uploads from folders in the PRG layout 
 Run from the repository root (`C=.claude/skills/nomad-upload/scripts/nomad_client.py`; standard library only):
 
 ```bash
-python3 $C info                                   # server and version (schema tested on 2.0.1; tell the user if different)
+python3 $C info                                   # server and version (schema tested on 2.0.2; tell the user if different)
 python3 $C whoami
 python tools/prg_batch.py build <workbook.xlsx>   # workbook route: writes upload/ and outgoing/<date-time>/
 python tools/validate_upload.py <dir> <tmp>       # lint 0 problems, processing 0 errors (offline-only errors are fine)
@@ -31,8 +31,13 @@ python3 $C status <upload_id>
 python3 $C entries <upload_id> --report <file>
 python3 $C reprocess <upload_id>                  # token needs uploads:process
 python3 $C replace <upload_id> <file> --root <dir>
+python3 $C remove <upload_id> <path>...          # delete non-entry files (e.g. a file that may not be shared)
+python3 $C metadata <upload_id> --name "..." --description "..." --reference <url> ... --dataset "<name>"   # before publishing
+python3 $C doi "<dataset name>"                  # after the user has published; the dataset is then frozen
 python3 $C delete <upload_id> --yes               # only when asked
 ```
+
+**Preparing publication** (the user publishes, in the GUI): the upload passes validation; every file may be shared under CC BY 4.0 (journal PDFs, including ESI, are cited by DOI, not uploaded); the project README says how to cite; `metadata` sets a final name (no "test"), a short description, the paper, dataset and code DOIs as references, and one dataset holding all entries. Publishing freezes the upload: later work goes into a new upload. After publishing, `doi` registers a NOMAD DOI for datasets that have none elsewhere.
 
 Validation needs `nomad-lab` and `pynxtools` at the server's version (setup in `docs/dev/STATUS.md`). If it is not available, say so and rely on the server's report. If a workbook build reports problems, explain them to the user; do not edit their workbook without asking.
 
@@ -42,6 +47,7 @@ Validation needs `nomad-lab` and `pynxtools` at the server's version (setup in `
 
 - **Large uploads:** thousands of entries take an hour or more to process; run them in the background (`--no-wait` is available).
 - **504 Gateway Time-out on `add`:** the files may or may not have arrived. The client waits up to 10 minutes for processing to start, re-sends if it does not (3 attempts), and fails if the upload still shows its previous state. Afterwards, confirm one changed value through the API.
+- **HTTP 413 on `add`** (seen 2026-12-08 for a 14.6 MB zip; 6 MB passed): send only new or changed files.
 - **Busy uploads:** a second `add` during processing is refused; send many files as one `add` (one zip), not file by file.
 - **Dropped connections:** the client retries GETs and idempotent PUTs.
 - **`NotUniqueError … package_definition`** on one entry is a transient race; fix it with `replace` or `reprocess`.

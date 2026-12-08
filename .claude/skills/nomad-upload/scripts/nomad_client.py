@@ -12,6 +12,12 @@ Commands:
                                          relative paths (new files added, same-named files replaced),
                                          then NOMAD processes once. The way to grow a campaign's living upload.
   replace UPLOAD_ID FILE --root DIR      re-send one file (path relative to DIR) and reprocess it (uploads:write)
+  remove UPLOAD_ID PATH...               delete files from an unpublished upload (not entry files: their IDs would go)
+  metadata UPLOAD_ID [--name N] [--description TEXT] [--reference URL ...] [--dataset NAME]
+                                         set the upload's name and references (replacing them) and put all its
+                                         entries in a dataset of yours (created if new; also after publishing)
+  doi DATASET_NAME                       ask NOMAD to register a DOI for a dataset of yours (after publishing;
+                                         the dataset cannot change afterwards)
   delete UPLOAD_ID --yes                 delete an unpublished upload (only when the user asks)
 
 Configuration (environment or a .env file found in the current dir or a parent):
@@ -108,6 +114,9 @@ def _request(method, path, token, data, headers, query, timeout, gateway_ok=Fals
             # not have received the files. The caller checks whether processing starts and re-sends if not.
             print(f'  gateway returned HTTP {e.code}; checking whether the server received the files')
             return e.code, None
+        if e.code == 413:
+            sys.exit(f'HTTP 413 on {method} {path}: the server refused a request this large. Send only new or '
+                     'changed files (the builder\'s outgoing folder), or split the batch.')
         body = e.read().decode(errors='replace')
         try:
             detail = json.loads(body).get('detail', body)
@@ -258,6 +267,17 @@ def main():
     p.add_argument('upload_id')
     p.add_argument('file')
     p.add_argument('--root', required=True)
+    p = sub.add_parser('remove')
+    p.add_argument('upload_id')
+    p.add_argument('paths', nargs='+')
+    p = sub.add_parser('metadata')
+    p.add_argument('upload_id')
+    p.add_argument('--name')
+    p.add_argument('--description')
+    p.add_argument('--reference', action='append')
+    p.add_argument('--dataset')
+    p = sub.add_parser('doi')
+    p.add_argument('dataset')
     p = sub.add_parser('delete')
     p.add_argument('upload_id')
     p.add_argument('--yes', action='store_true')
@@ -340,6 +360,68 @@ def main():
         time.sleep(5)
         u = wait(a.upload_id, token, every=10)
         summarize(u, list_entries(a.upload_id, token))
+    elif a.cmd == 'remove':
+        _, d = request('GET', f'/uploads/{a.upload_id}', token)
+        if d['data'].get('published'):
+            sys.exit('upload is published; published uploads cannot be changed')
+        for path in a.paths:
+            if path.endswith(('.archive.yaml', '.archive.json', '.nxs')):
+                sys.exit(f'refusing to remove {path}: it is an entry file (its entry ID would be lost)')
+        for path in a.paths:
+            wait(a.upload_id, token, every=10)
+            request('DELETE', f'/uploads/{a.upload_id}/raw/{urllib.parse.quote(path)}', token, timeout=300)
+            print('removed', path)
+        time.sleep(5)
+        u = wait(a.upload_id, token, every=15)
+        summarize(u, list_entries(a.upload_id, token))
+    elif a.cmd == 'metadata':
+        _, d = request('GET', f'/uploads/{a.upload_id}', token)
+        if d['data'].get('published') and (a.name or a.description or a.reference):
+            sys.exit('upload is published: only --dataset can still be changed')
+        meta = {}
+        if a.name:
+            meta['upload_name'] = a.name
+        if a.description:
+            meta['description'] = a.description
+        if a.reference:
+            meta['references'] = {'set': a.reference}
+        if a.dataset:
+            _, me = request('GET', '/users/me', token)
+            _, ds = request('GET', '/datasets', token, query={'dataset_name': a.dataset, 'user_id': me['user_id']})
+            found = [x for x in ds.get('data', []) if x.get('dataset_name') == a.dataset]
+            if found:
+                did = found[0]['dataset_id']
+            else:
+                _, made = request('POST', '/datasets', token, headers={'Content-Type': 'application/json'},
+                                  data=json.dumps({'dataset_name': a.dataset, 'dataset_type': 'owned'}).encode())
+                did = made['dataset_id']
+                print('created dataset', a.dataset, did)
+            meta['datasets'] = {'add': [did]}
+        if not meta:
+            sys.exit('nothing to set: give --name, --description, --reference or --dataset')
+        body = json.dumps({'metadata': meta}).encode()
+        request('POST', f'/uploads/{a.upload_id}/edit', token, data=body, headers={'Content-Type': 'application/json'})
+        _, d = request('GET', f'/uploads/{a.upload_id}', token)
+        info = {k: d['data'].get(k) for k in ['upload_name', 'description', 'license', 'embargo_length', 'published']}
+        # references and datasets are stored on the entries, not on the upload
+        _, q = request('POST', '/entries/query', token, headers={'Content-Type': 'application/json'},
+                       data=json.dumps({'owner': 'visible', 'query': {'upload_id': a.upload_id},
+                                        'pagination': {'page_size': 1},
+                                        'required': {'include': ['references', 'datasets']}}).encode())
+        first = (q.get('data') or [{}])[0]
+        info['references (entries)'] = first.get('references')
+        info['datasets (entries)'] = [x.get('dataset_name') if isinstance(x, dict) else x for x in first.get('datasets') or []]
+        print(json.dumps(info, indent=1))
+    elif a.cmd == 'doi':
+        _, me = request('GET', '/users/me', token)
+        _, ds = request('GET', '/datasets', token, query={'dataset_name': a.dataset, 'user_id': me['user_id']})
+        found = [x for x in ds.get('data', []) if x.get('dataset_name') == a.dataset]
+        if not found:
+            sys.exit(f'no dataset of yours named {a.dataset!r}')
+        if found[0].get('doi'):
+            sys.exit(f"dataset already has DOI {found[0]['doi']}")
+        _, d = request('POST', f"/datasets/{found[0]['dataset_id']}/action/doi", token)
+        print('DOI:', (d or {}).get('data', {}).get('doi') or d)
     elif a.cmd == 'delete':
         if not a.yes:
             sys.exit('refusing to delete without --yes')

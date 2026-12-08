@@ -15,7 +15,8 @@ Run `python tools/validate_upload.py <upload-dir> <tmp>`: lint 0 problems, proce
 5. **Visible data** (G5): multi-sample measurements (e.g. plate reads) carry an overview figure in their own `figures` (never inside repeated sub-sections; no string `template` in the layout); scattering curves are plotted by their NXcanSAS entry; each sample entry gets its own plots or thumbnails through the builder (`add_sample_curve` / `_spectrum` / `_scattering` / `_image`). One read of many samples is one measurement with one result per sample.
 6. **Gaps are explicit:** unknown values blank (no placeholders); conflicts, missing information and inferred values recorded as issues (`issue(...)`); derived values in `PRGAnalysis` entries (G6).
 7. **Layout:** at most 100 entry files per folder (one folder per measurement, plate or run); no folder named `raw/`; project `README.md` at the root; campaign is an `Entity` with an explicit `workflow2` (graph on the campaign entry page) and a short data section.
-8. **Living uploads** (G8): one per campaign, updated with `nomad_client.py add` (entry IDs kept). Never delete and rebuild one. Trials go into uploads named TEST.
+8. **Shareable files:** NOMAD publishes under CC BY 4.0; journal PDFs (paper, ESI) are cited by DOI, not uploaded.
+9. **Living uploads** (G8): one per campaign, updated with `nomad_client.py add` (entry IDs kept). Never delete and rebuild one. Trials go into uploads named TEST.
 
 ## Changing shared code or schema
 
