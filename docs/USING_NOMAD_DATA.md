@@ -49,13 +49,13 @@ A sample's **fields** hold what is known about it: composition, processing, deri
 ## 3. In the browser
 
 1. **Open the project:** `https://nomad-lab.eu/projects/<upload ID>` shows every entry, with filters by entry type. Upload IDs are in [STATUS](dev/STATUS.md#uploads-on-central-nomad-private-unpublished).
-   <!-- screenshot: images/using-nomad/nomad_project_entries.png — the CdSe project's entry list -->
+   <img src="images/using-nomad/nomad_project_entries.png" width="700" alt="Entries tab of the CdSe project">
 2. **Open the campaign entry** (`PRG_<PROJECT>_CAMP_…`). Its page shows the **workflow graph**; click a box to open that entry. Example: [silica campaign](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA/entries/NfU5dHoPNAk6QzRcxD7tFo0iYuFi).
-   <!-- screenshot: images/using-nomad/nomad_campaign_graph.png — workflow graph on the silica campaign entry -->
+   <img src="images/using-nomad/nomad_campaign_graph.png" width="640" alt="Workflow graph on the silica campaign entry: chemicals into synthesis, then USAXS and SAXS curves">
 3. **Open a sample:** its fields, its ingredients, and a **Plots** card with all data measured on it. Example: [a CdSe sample](https://nomad-lab.eu/projects/1xHgeAkORv2n8KqLaOWyVg/entries/jGjMi6FSF4PBaYrXOCAf2OPJ7xby).
-   <!-- screenshot: images/using-nomad/nomad_sample_page.png — the sample's Plots card -->
-4. **Open a measurement**, then its data file (`nexus_file`): NOMAD opens it in the **H5Web** viewer, where you can zoom, pick single spectra, or show a whole plate as a map. Example: [a plate read's data file](https://nomad-lab.eu/projects/1xHgeAkORv2n8KqLaOWyVg/entries/iGHsp20A0_8uvgKcj94FBA9N3c9d).
-   <!-- screenshot: images/using-nomad/nomad_h5web.png — H5Web view of the NXoptical_spectroscopy entry -->
+   <img src="images/using-nomad/nomad_sample_fields.png" width="420" alt="Fields of a CdSe sample"> <img src="images/using-nomad/nomad_sample_page.png" width="420" alt="Plots card of the same sample: its UV-Vis spectrum">
+4. **Open a measurement**, then its data file (`nexus_file`): NOMAD opens it in the **H5Web** viewer, where you can zoom, pick single spectra, or show a whole plate as a map. The Files tab opens it too (`instrument_data/plate_reads/…`). Example: [a plate read's data file](https://nomad-lab.eu/projects/1xHgeAkORv2n8KqLaOWyVg/entries/iGHsp20A0_8uvgKcj94FBA9N3c9d).
+   <img src="images/using-nomad/nomad_h5web.png" width="700" alt="A PL plate read opened in H5Web from the Files tab: heatmap of all 96 spectra">
 5. **Search:** *Explore* → **ELN** finds entries by lab ID, type or text across all uploads you can see.
 
 ## 4. From Python
