@@ -1,6 +1,6 @@
 # Registered project codes: the <PROJECT> part of PRG lab IDs (tools/prg_eln/ids.py checks it).
 #
-# Rules for a code: 2-8 capital letters or digits, no separators; never reused or renamed once
+# Rules for a code: 4-16 capital letters or digits, no separators; never reused or renamed once
 # entries exist. Register a new project here (one pull request) before minting its first IDs.
 # `schema` is the project's extension schema file; `sample_section` is its sample section, whose
 # `tabular` names are the design columns of the campaign workbook (docs/SPREADSHEET.md).

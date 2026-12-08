@@ -1,10 +1,11 @@
 # Status
 
-> **Last updated:** 2026-12-06. Read first when resuming; update when uploads or findings change. Plan: [PLAN.md](PLAN.md) · model: [ONTOLOGY.md](ONTOLOGY.md) · agent instructions: [CLAUDE.md](../../CLAUDE.md).
+> **Last updated:** 2026-12-07. Read first when resuming; update when uploads or findings change. Plan: [PLAN.md](PLAN.md) · model: [ONTOLOGY.md](ONTOLOGY.md) · agent instructions: [CLAUDE.md](../../CLAUDE.md).
 
 ## Resume here
 
-- Last session (2026-12-06): docs condensed, `CLAUDE.md` added, uploads validated against the papers, CdSe field fixed in NOMAD, upload client hardened against 504s. All committed on `main` (`2e1cb9a`); nothing pending.
+- Last session (2026-12-07): [USING_NOMAD_DATA](../USING_NOMAD_DATA.md) rewritten (setup, `tools/nomad_data.py`, simple plots, statistics, an LLM-prompt example, NOMAD screenshots); project codes widened to 4–16 characters; consistency check of schema and docs (below). Live uploads unchanged.
+- Before that (2026-12-06): docs condensed, `CLAUDE.md` added, uploads validated against the papers, CdSe field fixed in NOMAD, upload client hardened against 504s.
 - Start with the next steps below. Before changing an upload, run `python tools/reproduce_paper_figures.py <out-dir>` once as a baseline (about 5 minutes; downloads cached).
 
 ## Where things stand
@@ -32,6 +33,12 @@ All entries processed without warnings (CDSE last updated 2026-12-06). To update
 - **Known gaps:** P3HT has no SAXS of pure PS-PI-PS (paper Fig. 10a shows it); the check reads search fields and NeXus files, not sample-page figures.
 - **Upload client:** a 504 once dropped an `add` silently. `add` now confirms that processing started, re-sends otherwise, and fails if the upload is unchanged. Earlier updates with 504s (P3HT, 2026-12-04) were confirmed on the server.
 
+## Consistency check (2026-12-07)
+
+- Schema references across files resolve; registry (`projects.yaml`) sections and descriptor columns exist; every example lab ID in the docs exists in NOMAD; names in the docs exist in schema or code; rebuilding the three examples writes no changes.
+- Fixed: ONTOLOGY wording (`issues` are not on sets, instruments and protocols; `PRGSampleSet`); stale schema copies in the P3HT design-table route.
+- **To decide:** about 85 schema fields have no `description` (NOMAD shows it as help), mostly in the core; and sample sets, instruments and protocols have no `issues`. Both are additive fixes, but the schema then has to be re-sent to the three live uploads.
+
 ## Open items
 
 1. **Cross-project search:** project fields are searchable only within one upload. Fix: schema as a plugin on a group Oasis.
@@ -44,10 +51,12 @@ All entries processed without warnings (CDSE last updated 2026-12-06). To update
 
 ## Next steps
 
-1. Review with the group (START_HERE, rules, one example upload, the validation report); settle PLAN Q7–Q13.
-2. Pilot one active project with a campaign workbook and living upload; measure the effort; add its key figure to `reproduce_paper_figures.py`.
-3. Local Oasis (Docker), then the schema as a plugin.
-4. Optional: SAXS of pure PS-PI-PS for P3HT, if the ESI or lab records hold it; blank-subtracted CdSe spectra as an analysis entry if needed.
+1. Decide on the two schema additions above (field descriptions; `issues` on sets, instruments, protocols); if yes, add, rebuild, validate, update the live uploads.
+2. Check the token step in USING_NOMAD_DATA against NOMAD's user menu.
+3. Review with the group (START_HERE, rules, one example upload, the validation report); settle PLAN Q7–Q13.
+4. Pilot one active project with a campaign workbook and living upload; measure the effort; add its key figure to `reproduce_paper_figures.py`.
+5. Local Oasis (Docker), then the schema as a plugin.
+6. Optional: SAXS of pure PS-PI-PS for P3HT, if the ESI or lab records hold it; blank-subtracted CdSe spectra as an analysis entry if needed.
 
 ## Environment
 

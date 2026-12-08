@@ -12,7 +12,7 @@ Contents of the upload: [project/README.md](project/README.md).
 | [`workbook/P3HT_campaign.xlsx`](workbook/P3HT_campaign.xlsx) | The campaign as a student would record it (same samples and IDs as the translator); made by [`make_workbook.py`](workbook/make_workbook.py) |
 | [`schema/prg_p3ht.archive.yaml`](schema/prg_p3ht.archive.yaml) | `P3HTFilmSample` (composition, pressing) and `P3HTFilmDesignTable` (design-table route) |
 | [`tools/build_upload.py`](tools/build_upload.py) | Translator from the ESI tables and XSACT files |
-| [`design-table-upload/`](design-table-upload/) | NOMAD tabular-parser route (not yet tested on a server) |
+| [`design-table-upload/`](design-table-upload/) | NOMAD tabular-parser route (not yet tested on a server); `schema/` holds copies of the two schema files, refreshed when they change |
 | [`preview/`](preview/), [`export_preview_data.py`](tools/export_preview_data.py) | Static preview of the processed entries |
 | `upload/` (generated, not in git) | 85 entries |
 

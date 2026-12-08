@@ -35,7 +35,7 @@ Large raw data (detector images, multi-GB) stay on group storage with path and c
 
 | # | Decision |
 |---|---|
-| D1 | One ID convention for every entry type, issued by the system; descriptors encode composition or processing; old identifiers are aliases ([rules](../rules/README.md#identifiers)). |
+| D1 | One ID convention for every entry type, issued by the system; project codes are 4–16 capitals or digits; descriptors encode composition or processing; old identifiers are aliases ([rules](../rules/README.md#identifiers)). |
 | D2 | Every well or vial is a sample. |
 | D3 | Stock solutions are samples with `kind: stock`. |
 | D4 | Reduced data and exports in NOMAD; detector images and multi-GB outputs on group storage with checksums. |

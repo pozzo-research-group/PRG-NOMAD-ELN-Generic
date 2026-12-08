@@ -32,7 +32,7 @@
 | Per-sample result (any technique) | `PRGSampleResult` | sample, position, files, values |
 | Analysis | `PRGAnalysis` (`Analysis`) | inputs, software, `code_reference`, parameters, result files |
 | Campaign | `PRGCampaign` (`Entity` + explicit `workflow2`) | goal, project, README, sample sets, publications, related data |
-| Issue | `PRGIssue` (on every entry type) | kind, description, affects, status, resolution |
+| Issue | `PRGIssue` (on substances, samples, runs, measurements, analyses, campaigns) | kind, description, affects, status, resolution |
 | Parameter, alias | `PRGParameter`, `PRGAlias` | name, value, unit, role, source / scheme, value |
 
 Not yet implemented: Container as an entity, Iteration and Decision (autonomous loops), typed microscopy and electrochemistry sections. Simulations are NOMAD computational entries referenced from lab entries, not PRG sections.
@@ -66,7 +66,7 @@ New entries fill these; translated entries may leave them blank when the records
 ## Open modelling questions
 
 1. Container transfers: full history, or current location plus `transfer` steps?
-2. Is `Iteration` needed separately from `SampleSet`?
+2. Is `Iteration` needed separately from `PRGSampleSet`?
 3. Which design variables move into the core (concentration, temperature, time)?
 4. Should relations between lab entries be typed (e.g. "replicates")?
 5. Elements for samples made from volumes or molar concentrations (needs masses or a normalizer).

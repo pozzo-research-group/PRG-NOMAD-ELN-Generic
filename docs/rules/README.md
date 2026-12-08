@@ -35,7 +35,7 @@ Parts are separated by underscores; hyphens only inside a part. Add `-2` to a de
 | Instrument | `PRG_INS_<descriptor>` | `PRG_INS_Xeuss-3.0` | group |
 | Protocol | `PRG_PROT_<descriptor>_v<version>` | `PRG_PROT_mesoporous-silica-Jubilee-batch_v1.0` | group |
 
-- **`<PROJECT>`**: a registered code, 2–8 capitals or digits ([`schema/projects.yaml`](../../schema/projects.yaml)).
+- **`<PROJECT>`**: a registered code, 4–16 capitals or digits ([`schema/projects.yaml`](../../schema/projects.yaml)).
 - **Descriptor = what distinguishes the sample** (composition or processing), never a batch counter: `RRa-05wt-150C`, `Cd0.05-Se0.1-OA0.25-OAm0.125-r2`. Mark replicates and controls (`-r2`, `-ctrl1`). Explain it in the project README.
 - **Reuse group-wide IDs** (`PRG_SUB_`, `PRG_INS_`, `PRG_PROT_`) when the item is already registered.
 - **Old data without dates** use the earliest documented date, with an issue saying so.

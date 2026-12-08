@@ -12,7 +12,7 @@
 
 Underscores separate the parts; hyphens only appear inside a part, so every ID splits cleanly
 on '_'. A '-2', '-3' ... suffix on the descriptor keeps IDs unique. <PROJECT> must be registered
-in schema/projects.yaml.
+in schema/projects.yaml (4-16 capitals or digits).
 """
 
 import datetime as _dt
@@ -24,15 +24,19 @@ import yaml
 REPO = Path(__file__).resolve().parents[2]
 PROJECTS = yaml.safe_load(open(REPO / 'schema/projects.yaml'))
 RESERVED = {'SUB', 'INS', 'PROT', 'RUN', 'SET', 'CAMP', 'ANALYSIS'}
+PROJECT_CODE = r'[A-Z0-9]{4,16}'          # 4-16 capitals or digits
+_bad = [c for c in PROJECTS if not re.fullmatch(PROJECT_CODE, str(c)) or c in RESERVED]
+if _bad:
+    raise ValueError(f'schema/projects.yaml: invalid project codes {_bad} (4-16 capitals or digits, not reserved)')
 
 _PART = r'[A-Za-z0-9][A-Za-z0-9.+-]*'
 PATTERNS = {
-    'sample': re.compile(rf'^PRG_(?P<project>[A-Z0-9]{{2,8}})_(?P<descriptor>{_PART})_(?P<date>\d{{8}})$'),
-    'run': re.compile(rf'^PRG_(?P<project>[A-Z0-9]{{2,8}})_RUN_(?P<descriptor>{_PART})_(?P<date>\d{{8}})$'),
-    'measurement': re.compile(rf'^PRG_(?P<project>[A-Z0-9]{{2,8}})_(?P<technique>[A-Z0-9-]+)_(?P<descriptor>{_PART})_(?P<date>\d{{8}})$'),
-    'analysis': re.compile(rf'^PRG_(?P<project>[A-Z0-9]{{2,8}})_ANALYSIS_(?P<descriptor>{_PART})_(?P<date>\d{{8}})$'),
-    'set': re.compile(rf'^PRG_(?P<project>[A-Z0-9]{{2,8}})_SET_(?P<descriptor>{_PART})$'),
-    'campaign': re.compile(rf'^PRG_(?P<project>[A-Z0-9]{{2,8}})_CAMP_(?P<descriptor>{_PART})$'),
+    'sample': re.compile(rf'^PRG_(?P<project>{PROJECT_CODE})_(?P<descriptor>{_PART})_(?P<date>\d{{8}})$'),
+    'run': re.compile(rf'^PRG_(?P<project>{PROJECT_CODE})_RUN_(?P<descriptor>{_PART})_(?P<date>\d{{8}})$'),
+    'measurement': re.compile(rf'^PRG_(?P<project>{PROJECT_CODE})_(?P<technique>[A-Z0-9-]+)_(?P<descriptor>{_PART})_(?P<date>\d{{8}})$'),
+    'analysis': re.compile(rf'^PRG_(?P<project>{PROJECT_CODE})_ANALYSIS_(?P<descriptor>{_PART})_(?P<date>\d{{8}})$'),
+    'set': re.compile(rf'^PRG_(?P<project>{PROJECT_CODE})_SET_(?P<descriptor>{_PART})$'),
+    'campaign': re.compile(rf'^PRG_(?P<project>{PROJECT_CODE})_CAMP_(?P<descriptor>{_PART})$'),
     'substance': re.compile(rf'^PRG_SUB_(?P<substance>{_PART})_(?P<source>{_PART})(_(?P<lot>{_PART}))?$'),
     'instrument': re.compile(rf'^PRG_INS_(?P<descriptor>{_PART})$'),
     'protocol': re.compile(rf'^PRG_PROT_(?P<descriptor>{_PART})_v(?P<version>[0-9][0-9.]*)$'),

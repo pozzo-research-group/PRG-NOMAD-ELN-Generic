@@ -6,7 +6,7 @@ A project adds only a README, its design variables and, for old data, a translat
 
 ## Part A: decide and describe (student with mentor)
 
-1. **Project code** (2–8 capitals or digits), registered in [`schema/projects.yaml`](../schema/projects.yaml). Never reused or renamed.
+1. **Project code** (4–16 capitals or digits), registered in [`schema/projects.yaml`](../schema/projects.yaml). Never reused or renamed.
 2. **Project README** from the [template](templates/PROJECT_README.md); it goes into every upload.
 3. **Sample descriptor**: what distinguishes samples (composition, processing), never a counter. Legend in the README.
 4. **Campaign workbook** ([SPREADSHEET.md](SPREADSHEET.md)): fill chemicals (reuse registered `PRG_SUB_…`), instruments, protocols and steps together.
