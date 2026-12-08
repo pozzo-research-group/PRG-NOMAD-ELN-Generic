@@ -17,6 +17,7 @@ definitions:
         label_quantity: sample_label
       quantities:
         matrix:
+          description: "Elastomer matrix of the film, e.g. PS-PI-PS."
           type: str
           m_annotations:
             tabular:
@@ -24,6 +25,7 @@ definitions:
             eln:
               component: StringEditQuantity
         solvent:
+          description: "Solvent the polymers were dissolved in for casting."
           type: str
           m_annotations:
             tabular:
@@ -39,6 +41,7 @@ definitions:
             eln:
               component: StringEditQuantity
         cp_weight_percent:
+          description: "Conjugated polymer content of the film, weight percent of total polymer."
           type: np.float64
           m_annotations:
             tabular:
@@ -54,6 +57,7 @@ definitions:
             eln:
               component: StringEditQuantity
         press_temperature:
+          description: "Heat-press temperature (blank for as-cast films)."
           type: np.float64
           unit: celsius
           m_annotations:
@@ -62,6 +66,7 @@ definitions:
             eln:
               component: NumberEditQuantity
         press_time_1:
+          description: "Duration of the first press."
           type: np.float64
           unit: minute
           m_annotations:
@@ -70,6 +75,7 @@ definitions:
             eln:
               component: NumberEditQuantity
         press_time_2:
+          description: "Duration of the second press, after cutting and restacking."
           type: np.float64
           unit: minute
           m_annotations:
@@ -78,6 +84,7 @@ definitions:
             eln:
               component: NumberEditQuantity
         press_time_3:
+          description: "Duration of the third press, after cutting and restacking."
           type: np.float64
           unit: minute
           m_annotations:
@@ -86,6 +93,7 @@ definitions:
             eln:
               component: NumberEditQuantity
         rest_time:
+          description: "Rest time listed in the sample table (see the issue on each sample: the paper states 60 min cooling)."
           type: np.float64
           unit: minute
           m_annotations:
@@ -102,6 +110,7 @@ definitions:
             eln:
               component: StringEditQuantity
         position:
+          description: "Well of the film in the measurement holder, e.g. C4."
           type: str
           m_annotations:
             tabular:
@@ -122,6 +131,7 @@ definitions:
           hide: ['fill_archive_from_datafile']
       quantities:
         design_table:
+          description: "Design table (CSV or XLSX), one row per film; processing creates one sample entry per row."
           type: str
           m_annotations:
             tabular_parser:

@@ -27,6 +27,7 @@ A project adds only a README, its design variables and, for old data, a translat
 8. **Validate:** `python tools/validate_upload.py <folder> <tmp>`. It needs lint 0 and processing errors 0 (environment: [STATUS](dev/STATUS.md#environment)).
 9. **Check against the science** (old data with a paper): add the paper's key figure to [`tools/reproduce_paper_figures.py`](../tools/reproduce_paper_figures.py) and confirm it matches, using NOMAD data only.
 10. **Create the living upload once** (`nomad_client.py upload`), note its ID in the README, then **`add` every batch**. Never delete and re-upload. Use TEST uploads for trials.
+11. **Publish** when the campaign's paper is out: NOMAD publishes under CC BY 4.0, so upload only files the group may share that way (cite journal PDFs and ESI by DOI); set the name, references and dataset (upload skill, "Preparing publication"); the PI publishes in the GUI. A published upload is frozen; the next campaign gets a new one. Datasets with no DOI elsewhere get a NOMAD DOI.
 
 ## Translating old records
 

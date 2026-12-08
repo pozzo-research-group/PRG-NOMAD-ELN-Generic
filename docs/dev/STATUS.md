@@ -1,10 +1,11 @@
 # Status
 
-> **Last updated:** 2026-12-07. Read first when resuming; update when uploads or findings change. Plan: [PLAN.md](PLAN.md) · model: [ONTOLOGY.md](ONTOLOGY.md) · agent instructions: [CLAUDE.md](../../CLAUDE.md).
+> **Last updated:** 2026-12-08. Read first when resuming; update when uploads or findings change. Plan: [PLAN.md](PLAN.md) · model: [ONTOLOGY.md](ONTOLOGY.md) · agent instructions: [CLAUDE.md](../../CLAUDE.md).
 
 ## Resume here
 
-- Last session (2026-12-07): [USING_NOMAD_DATA](../USING_NOMAD_DATA.md) rewritten (setup, `tools/nomad_data.py`, simple plots, statistics, an LLM-prompt example, NOMAD screenshots); project codes widened to 4–16 characters; consistency check of schema and docs (below). Live uploads unchanged.
+- Last session (2026-12-08): the three uploads prepared for publication (below): field descriptions and `issues` on every entry type added to the schema (core v0.4); ESI PDFs removed; READMEs state licence and citation; final names, descriptions and references set; datasets created. `Background Docs/` is git-ignored except its READMEs (papers, ESI and data stay local). All live uploads updated and processed without errors or warnings.
+- 2026-12-07: [USING_NOMAD_DATA](../USING_NOMAD_DATA.md) rewritten (setup, `tools/nomad_data.py`, simple plots, statistics, an LLM-prompt example, NOMAD screenshots); project codes widened to 4–16 characters; consistency check of schema and docs (below). Live uploads unchanged.
 - Before that (2026-12-06): docs condensed, `CLAUDE.md` added, uploads validated against the papers, CdSe field fixed in NOMAD, upload client hardened against 504s.
 - Start with the next steps below. Before changing an upload, run `python tools/reproduce_paper_figures.py <out-dir>` once as a baseline (about 5 minutes; downloads cached).
 
@@ -14,15 +15,15 @@
 - Three projects (P3HT, SILICA, CDSE) are translated and live on central NOMAD as private living uploads, with workflow graphs, NeXus entries and per-sample plots confirmed in the interface. They are the reference for future projects.
 - Students: [START_HERE](../START_HERE.md), [SPREADSHEET](../SPREADSHEET.md), [rules](../rules/README.md). Setup: [NEW_PROJECT](../NEW_PROJECT.md).
 
-## Uploads on central NOMAD (private, unpublished)
+## Uploads on central NOMAD (private, unpublished, ready to publish)
 
 | Upload | ID | Entries | Links |
 |---|---|---|---|
-| P3HT v0.7 | `SCae7mfrS02QjOTpa7FbWQ` | 85 | [campaign](https://nomad-lab.eu/projects/SCae7mfrS02QjOTpa7FbWQ/entries/kThOH73DjNXoGwoDHVEPh5sw6NAW), [sample](https://nomad-lab.eu/projects/SCae7mfrS02QjOTpa7FbWQ/entries/JLpqWCwgMWxVmc5DsKLxGCogCtoA) |
-| SILICA v0.3 | `ulsP0I3gQvutNuHFzPZasA` | 359 | [campaign](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA/entries/NfU5dHoPNAk6QzRcxD7tFo0iYuFi), [sample](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA/entries/rqCYHbh7Q_Qwb2eJCm6yvwI25X4D) |
-| CDSE v0.2 | `1xHgeAkORv2n8KqLaOWyVg` | 2795 | [campaign](https://nomad-lab.eu/projects/1xHgeAkORv2n8KqLaOWyVg/entries/JNiyzk92d6BxXErzOcpBDpcyJ278), [sample](https://nomad-lab.eu/projects/1xHgeAkORv2n8KqLaOWyVg/entries/jGjMi6FSF4PBaYrXOCAf2OPJ7xby), [plate read](https://nomad-lab.eu/projects/1xHgeAkORv2n8KqLaOWyVg/entries/S-3_OFHFIRmFHlPzPGjrGJR8s-cq) |
+| P3HT | `SCae7mfrS02QjOTpa7FbWQ` | 85 | [campaign](https://nomad-lab.eu/projects/SCae7mfrS02QjOTpa7FbWQ/entries/kThOH73DjNXoGwoDHVEPh5sw6NAW), [sample](https://nomad-lab.eu/projects/SCae7mfrS02QjOTpa7FbWQ/entries/JLpqWCwgMWxVmc5DsKLxGCogCtoA) |
+| SILICA | `ulsP0I3gQvutNuHFzPZasA` | 359 | [campaign](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA/entries/NfU5dHoPNAk6QzRcxD7tFo0iYuFi), [sample](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA/entries/rqCYHbh7Q_Qwb2eJCm6yvwI25X4D) |
+| CDSE | `1xHgeAkORv2n8KqLaOWyVg` | 2795 | [campaign](https://nomad-lab.eu/projects/1xHgeAkORv2n8KqLaOWyVg/entries/JNiyzk92d6BxXErzOcpBDpcyJ278), [sample](https://nomad-lab.eu/projects/1xHgeAkORv2n8KqLaOWyVg/entries/jGjMi6FSF4PBaYrXOCAf2OPJ7xby), [plate read](https://nomad-lab.eu/projects/1xHgeAkORv2n8KqLaOWyVg/entries/S-3_OFHFIRmFHlPzPGjrGJR8s-cq) |
 
-All entries processed without warnings (CDSE last updated 2026-12-06). To update one: rebuild, validate, `nomad_client.py add <upload_id> <folder>` (entry IDs kept). Delete uploads only on request.
+All entries processed without errors or warnings (all three updated 2026-12-08). To update one: rebuild, validate, `nomad_client.py add <upload_id> <folder>` (entry IDs kept). Delete uploads only on request.
 
 ## Validation (2026-12-06)
 
@@ -35,9 +36,26 @@ All entries processed without warnings (CDSE last updated 2026-12-06). To update
 
 ## Consistency check (2026-12-07)
 
-- Schema references across files resolve; registry (`projects.yaml`) sections and descriptor columns exist; every example lab ID in the docs exists in NOMAD; names in the docs exist in schema or code; rebuilding the three examples writes no changes.
-- Fixed: ONTOLOGY wording (`issues` are not on sets, instruments and protocols; `PRGSampleSet`); stale schema copies in the P3HT design-table route.
-- **To decide:** about 85 schema fields have no `description` (NOMAD shows it as help), mostly in the core; and sample sets, instruments and protocols have no `issues`. Both are additive fixes, but the schema then has to be re-sent to the three live uploads.
+Schema references resolve; registry sections and descriptor columns exist; example lab IDs in the docs exist in NOMAD; names in the docs exist in schema or code. Every schema field now has a description, and every entry type can carry issues (2026-12-08).
+
+## Publication (prepared 2026-12-08)
+
+Done: schema complete; validated (lint 0, errors 0, NOMAD 2.0.2); journal PDFs removed (NOMAD publishes under CC BY 4.0; ESI cited by DOI); project READMEs without draft notes, with licence and citation; upload names and descriptions final; references on every entry (paper DOI; Zenodo DOIs and code for SILICA and CDSE).
+
+| Project | DOI for the data | Sources and licences |
+|---|---|---|
+| P3HT | none elsewhere: NOMAD DOI after publishing | raw data from the RSC ESI zip (paper under RSC terms) |
+| SILICA | Zenodo 10.5281/zenodo.16994907 | Zenodo, CC BY 4.0 |
+| CDSE | Zenodo 10.5281/zenodo.7709445 | Zenodo, CC BY 4.0; 5 SHAP files from GitHub `papers` (GPL-3.0) |
+
+Before publishing (the PI):
+1. **Decide on two licence points:** P3HT data come from the paper's ESI, and NOMAD will republish them under CC BY 4.0 (the group's own data; confirm); the 5 CDSE SHAP files are GPL-3.0 on GitHub (the group's own; confirm CC BY 4.0, or they are removed).
+2. **Read the three project READMEs** (they freeze at publication); optionally add co-authors with NOMAD accounts (upload settings).
+3. **Datasets** (done 2026-12-08; every entry is in its upload's dataset): P3HT `XX_n6E12RZ23rNFHk1A6uw` "PRG P3HT: RRa-P3HT / PS-PI-PS blend films (Soft Matter 2024)"; SILICA `S-me0Ch_TUq3L2uly3AZMQ` "PRG SILICA: automated sol-gel mesoporous silica (Digital Discovery 2025)"; CDSE `MApa068gQDapadP6XG1Tvw` "PRG CDSE: sonochemical CdSe nanocrystals (Digital Discovery 2023)".
+4. **Publish** each upload in the GUI (Publish; no embargo). This cannot be undone.
+5. **After publishing:** `nomad_client.py doi "<P3HT dataset name>"` for P3HT (SILICA and CDSE are cited by their Zenodo DOIs; a NOMAD DOI can be added too). Then update this table and the READMEs in the repository.
+
+After publication the uploads are frozen: new data for these projects goes into a new upload.
 
 ## Open items
 
@@ -47,11 +65,11 @@ All entries processed without warnings (CDSE last updated 2026-12-06). To update
 4. **Workbook route:** deleted rows stay in NOMAD; per-container arrays only for spectroscopy; no pilot with a real student yet.
 5. **Not yet exercised:** NXem, NXafm/NXstm, NXraman, NXellipsometry, NXxps, NXxrd; typed sections for microscopy, DLS, thermal, GPC, NMR, electrochemistry; the design-table route (`examples/p3ht-sis-preview/design-table-upload/`).
 6. **Iterations and decisions** (autonomous loops) not implemented.
-7. **Git history** holds ~42 MB of formerly committed upload folders; rewriting needs agreement.
+7. **Git history** holds ~42 MB of formerly committed upload folders and ~140 MB of paper and ESI files (untracked 2026-12-08); rewriting needs agreement.
 
 ## Next steps
 
-1. Decide on the two schema additions above (field descriptions; `issues` on sets, instruments, protocols); if yes, add, rebuild, validate, update the live uploads.
+1. Publication steps above.
 2. Check the token step in USING_NOMAD_DATA against NOMAD's user menu.
 3. Review with the group (START_HERE, rules, one example upload, the validation report); settle PLAN Q7–Q13.
 4. Pilot one active project with a campaign workbook and living upload; measure the effort; add its key figure to `reproduce_paper_figures.py`.
@@ -61,9 +79,9 @@ All entries processed without warnings (CDSE last updated 2026-12-06). To update
 ## Environment
 
 - **Credentials:** `.env` (git-ignored) with `NOMAD_URL` and a personal access token. Check with `python3 .claude/skills/nomad-upload/scripts/nomad_client.py whoami`.
-- **Validation and builds** need a virtualenv (not currently installed):
+- **Validation and builds** use `~/.venvs/nomad` (installed 2026-12-08, nomad-lab 2.0.2 = central NOMAD) and `~/.venvs/magic` (libmagic):
   ```bash
-  python3.12 -m venv ~/.venvs/nomad && ~/.venvs/nomad/bin/pip install nomad-lab pynxtools==0.16.0   # NOMAD 2.0.1
+  python3.12 -m venv ~/.venvs/nomad && ~/.venvs/nomad/bin/pip install nomad-lab==2.0.2 pynxtools==0.16.0   # match the server (nomad_client.py info)
   conda create -y -p ~/.venvs/magic -c conda-forge libmagic                                         # or: brew install libmagic
   DYLD_FALLBACK_LIBRARY_PATH=~/.venvs/magic/lib ~/.venvs/nomad/bin/python tools/validate_upload.py <upload> /tmp/processed
   ```

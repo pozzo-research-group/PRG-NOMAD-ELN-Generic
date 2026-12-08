@@ -26,7 +26,7 @@ from prg_eln.builder import (UploadBuilder, alias, component, entry_stem, issue,
 from prg_eln.ids import Minter, instrument_id, protocol_id, substance_id  # noqa: E402
 from prg_eln.nxcansas import read_columns, read_xsact, write_nxcansas, xsact_to_nxcansas  # noqa: E402
 
-DATA, ESI_PDF, OUT = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
+DATA, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 BATCH = DATA / 'synthesis_experiment_files/batch_synthesis'
 SCAT = DATA / 'scattering_data'
 B = UploadBuilder(OUT, project_schema=HERE.parent / 'schema/prg_silica.archive.yaml', readme=HERE.parent / 'project/README.md',
@@ -45,7 +45,8 @@ DATE_ISSUE = issue('missing information', 'Exact synthesis time of each sample n
 PLANNED_ISSUE = issue('missing information', 'Volumes are the planned values from the robot sample table; '
                       'the dispensed volumes were logged but the log is not archived.', 'components/volume')
 
-ESI_DOC = B.copy(ESI_PDF, 'documents/Pelkie2025_ESI_d5dd00274e2.pdf')
+# The paper's ESI PDF is not copied into the upload: it is published under the journal's licence, while
+# NOMAD publishes everything under CC BY 4.0. Entries cite it by the paper's DOI instead.
 RUN_FILES = [B.copy(BATCH / n, f'run_files/batch_synthesis/{n}') for n in (
     '2025_03_29_BatchSynthesis.ipynb', 'Mesoporous_SobolBaseline_APS_BatchMode_3_29_25.csv',
     'Mesoporous_constants_APS_batch.json', 'systemconfig.json')]

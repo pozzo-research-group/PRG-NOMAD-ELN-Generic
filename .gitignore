@@ -1,9 +1,10 @@
 # macOS
 .DS_Store
 
-# Downloaded datasets and code archives (re-downloadable; sources listed in each paper's README)
-Background Docs/*/data/
-Background Docs/*/code/
+# Source papers, ESI and downloaded datasets: kept locally only (journal PDFs are not ours to redistribute).
+# Only the READMEs (our notes and source links) are tracked.
+Background Docs/*/*
+!Background Docs/*/README.md
 
 # NOMAD credentials and local reports
 .env

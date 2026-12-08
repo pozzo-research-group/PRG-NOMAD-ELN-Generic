@@ -1,6 +1,6 @@
 # Data model (v0.6)
 
-> The schema is the source of truth: [`schema/prg_eln.archive.yaml`](../../schema/prg_eln.archive.yaml) (core v0.3) plus one small file per project ([P3HT](../../examples/p3ht-sis-preview/schema/prg_p3ht.archive.yaml), [SILICA](../../examples/silica-solgel/schema/prg_silica.archive.yaml), [CDSE](../../examples/cdse-sonochem/schema/prg_cdse.archive.yaml)). Tested on NOMAD 2.0.1. Plan: [PLAN.md](PLAN.md); rules: [docs/rules](../rules/README.md).
+> The schema is the source of truth: [`schema/prg_eln.archive.yaml`](../../schema/prg_eln.archive.yaml) (core v0.4) plus one small file per project ([P3HT](../../examples/p3ht-sis-preview/schema/prg_p3ht.archive.yaml), [SILICA](../../examples/silica-solgel/schema/prg_silica.archive.yaml), [CDSE](../../examples/cdse-sonochem/schema/prg_cdse.archive.yaml)). Tested on NOMAD 2.0.1 and 2.0.2. Plan: [PLAN.md](PLAN.md); rules: [docs/rules](../rules/README.md).
 
 ## Design choices
 
@@ -32,7 +32,7 @@
 | Per-sample result (any technique) | `PRGSampleResult` | sample, position, files, values |
 | Analysis | `PRGAnalysis` (`Analysis`) | inputs, software, `code_reference`, parameters, result files |
 | Campaign | `PRGCampaign` (`Entity` + explicit `workflow2`) | goal, project, README, sample sets, publications, related data |
-| Issue | `PRGIssue` (on substances, samples, runs, measurements, analyses, campaigns) | kind, description, affects, status, resolution |
+| Issue | `PRGIssue` (on every entry type) | kind, description, affects, status, resolution |
 | Parameter, alias | `PRGParameter`, `PRGAlias` | name, value, unit, role, source / scheme, value |
 
 Not yet implemented: Container as an entity, Iteration and Decision (autonomous loops), typed microscopy and electrochemistry sections. Simulations are NOMAD computational entries referenced from lab entries, not PRG sections.

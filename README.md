@@ -13,4 +13,4 @@ A generic electronic laboratory notebook for the Pozzo Research Group: one data 
 
 **Shared code:** [`schema/`](schema/) (core schema, project registry) · [`tools/prg_batch.py`](tools/prg_batch.py) (workbook → upload) · [`tools/prg_eln/`](tools/prg_eln/__init__.py) (toolkit) · [`tools/validate_upload.py`](tools/validate_upload.py) (checks) · [`tools/nomad_data.py`](tools/nomad_data.py) (read our NOMAD data from Python) · [`tools/reproduce_paper_figures.py`](tools/reproduce_paper_figures.py) (redraws published figures from NOMAD data, to validate uploads). Credentials: git-ignored `.env` (see `.env.example`). Generated upload folders are not in git.
 
-[`Background Docs/`](Background%20Docs/README.md) holds 11 group papers used as requirements and test cases.
+[`Background Docs/`](Background%20Docs/README.md) holds 11 group papers used as requirements and test cases (papers and data stay local; only the READMEs are in git).

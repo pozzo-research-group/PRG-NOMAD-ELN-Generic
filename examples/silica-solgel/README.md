@@ -42,7 +42,6 @@ Not translated: the fully automated run of 2025-03-28, DLS, electron microscopy,
 
 ```bash
 DATA="../../Background Docs/2025_DigitalDiscovery_Pelkie_Automated-Sol-Gel-Silica-SAXS"
-python tools/build_upload.py "$DATA/data/zenodo-16994907_automated-mesoporous-silica_data-and-code/automated-mesoporous-silica-main" \
-    "$DATA/supplementary/Pelkie2025_ESI_d5dd00274e2.pdf" upload
+python tools/build_upload.py "$DATA/data/zenodo-16994907_automated-mesoporous-silica_data-and-code/automated-mesoporous-silica-main" upload
 python ../../tools/validate_upload.py upload /tmp/silica-processed     # needs nomad-lab (see docs/dev/STATUS.md)
 ```

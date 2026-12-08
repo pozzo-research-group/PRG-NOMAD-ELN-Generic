@@ -37,6 +37,6 @@ Contents of the upload: [project/README.md](project/README.md). It is the refere
 ```bash
 DATA="../../Background Docs/2023_DigitalDiscovery_Politi_Sonochemical-CdSe-Nanocrystals"
 python tools/build_upload.py "$DATA/data/zenodo-7709445_CdSe_UVVis-PL-SAXS/Politi_HT_Sonochemical_MAP_Supplementary_Data" \
-    "$DATA/data/github-papers_qdots" "$DATA/supplementary/Politi2023_ESI_d3dd00033h1.pdf" upload
+    "$DATA/data/github-papers_qdots" upload
 python ../../tools/validate_upload.py upload /tmp/cdse-processed
 ```

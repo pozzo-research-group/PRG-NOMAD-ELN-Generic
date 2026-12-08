@@ -20,6 +20,7 @@ definitions:
         label_quantity: sample_label
       quantities:
         cd_acetate_concentration:
+          description: "Cadmium acetate concentration in the reaction mixture."
           type: np.float64
           unit: mol/L
           m_annotations:
@@ -28,6 +29,7 @@ definitions:
             eln:
               component: NumberEditQuantity
         se_concentration:
+          description: "Selenium concentration (from Se in trioctylphosphine) in the reaction mixture."
           type: np.float64
           unit: mol/L
           m_annotations:
@@ -36,6 +38,7 @@ definitions:
             eln:
               component: NumberEditQuantity
         oleic_acid_concentration:
+          description: "Oleic acid concentration in the reaction mixture."
           type: np.float64
           unit: mol/L
           m_annotations:
@@ -44,6 +47,7 @@ definitions:
             eln:
               component: NumberEditQuantity
         oleylamine_concentration:
+          description: "Oleylamine concentration in the reaction mixture."
           type: np.float64
           unit: mol/L
           m_annotations:
@@ -52,6 +56,7 @@ definitions:
             eln:
               component: NumberEditQuantity
         total_volume:
+          description: "Volume of the reaction mixture."
           type: np.float64
           unit: mL
           m_annotations:
@@ -98,6 +103,7 @@ definitions:
             eln:
               component: NumberEditQuantity
         pl_peak_wavelength:
+          description: "Photoluminescence peak position (published analysis; excitation 325 nm)."
           type: np.float64
           unit: nm
           m_annotations:
@@ -110,6 +116,7 @@ definitions:
             eln:
               component: NumberEditQuantity
         stokes_shift:
+          description: "PL peak minus first absorption peak (published analysis)."
           type: np.float64
           unit: nm
           m_annotations:

@@ -25,7 +25,7 @@ from prg_eln.builder import (UploadBuilder, alias, component, issue, link, local
 from prg_eln.ids import Minter, instrument_id, protocol_id, substance_id  # noqa: E402
 from prg_eln.nxcansas import read_xsact, xsact_to_nxcansas  # noqa: E402
 
-ESI, ESI_PDF, OUT = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
+ESI, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 B = UploadBuilder(OUT, project_schema=HERE.parent / 'schema/prg_p3ht.archive.yaml', readme=HERE.parent / 'project/README.md',
                   generated_by='examples/p3ht-sis-preview/tools/build_upload.py from the Scheiwiller 2024 ESI.')
 ID = Minter('P3HT')
@@ -47,7 +47,9 @@ def header(path):
     return h
 
 
-ESI_DOC = B.copy(ESI_PDF, 'documents/Scheiwiller2024_ESI_d4sm00495g2.pdf')
+# The paper's ESI PDF is not copied into the upload: it is published under the journal's licence, while
+# NOMAD publishes everything under CC BY 4.0. Entries cite it by the paper's DOI instead.
+ESI_REF = 'ESI of Scheiwiller et al., Soft Matter 2024, https://doi.org/10.1039/d4sm00495g'
 
 # ----------------------------------------------------------------- inventory
 def substance(key, sid, **d):
@@ -61,9 +63,9 @@ SUB = {
         supplier_product_name='Regio-random poly(3-hexylthiophene-2,5-diyl), product 4007',
         provenance_note='Supplier, product and properties from Scheiwiller et al., Soft Matter 2024 (section 2a); '
                         'lot, date received and storage not recorded.',
-        description='Regio-random poly(3-hexylthiophene). Supplier GPC and NMR are in ESI Fig. S2/S3.',
+        description='Regio-random poly(3-hexylthiophene). Supplier GPC and NMR are in ESI Fig. S2/S3 (' + ESI_REF + ').',
         supplier='Rieke Metals (Lincoln, NE, USA)', catalog_number='4007',
-        number_average_molecular_weight=63.0, dispersity=2.4, certificates=[ESI_DOC],
+        number_average_molecular_weight=63.0, dispersity=2.4,
         pure_substance={'name': 'poly(3-hexylthiophene-2,5-diyl) repeat unit', 'molecular_formula': 'C10H14S'},
         issues=[issue('missing information', 'Lot number, date received and storage were not recorded.', 'lot_number')]),
     'sis': substance('sis', substance_id('PS-PI-PS', 'Aldrich'),
@@ -71,9 +73,8 @@ SUB = {
         supplier_product_name='Polystyrene-block-polyisoprene-block-polystyrene, 22 wt% styrene',
         provenance_note='Supplier and GPC characterization from Scheiwiller et al., Soft Matter 2024 (section 2a, ESI Fig. S1); '
                         'catalog number, lot, date received and storage not recorded.',
-        description='22 wt% styrene, A229-B2490-A229 triblock; Mw 217 000 Da by GPC (ESI Fig. S1).',
+        description='22 wt% styrene, A229-B2490-A229 triblock; Mw 217 000 Da by GPC (ESI Fig. S1; ' + ESI_REF + ').',
         supplier='Aldrich Chemistry (St. Louis, MO, USA)', number_average_molecular_weight=217.0,
-        certificates=[ESI_DOC],
         issues=[issue('missing information', 'Catalog number, lot, date received and storage were not recorded.',
                       'catalog_number')]),
     'cf': substance('cf', substance_id('chloroform', 'FisherChemical'),

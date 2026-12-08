@@ -1,6 +1,5 @@
 # Conjugated polymer / elastomer blend films (project P3HT)
 
-<!-- Drafted from the published paper and its ESI. The project team should review and extend it. -->
 
 | | |
 |---|---|
@@ -9,7 +8,7 @@
 | **Period** | Films measured from August 2023; published July 2024 |
 | **Status** | Published |
 | **Publications** | Scheiwiller, Mata & Pozzo, *Soft Matter* 2024, 20, 6247, [10.1039/d4sm00495g](https://doi.org/10.1039/d4sm00495g) |
-| **Related data** | Paper ESI (raw data zip and supplementary figures) |
+| **Related data** | Raw data and supplementary figures in the paper's ESI ([10.1039/d4sm00495g](https://doi.org/10.1039/d4sm00495g)) |
 
 ## Overview
 
@@ -66,4 +65,6 @@ The date is the series' first documented date (2023-08-16, first SAXS), because 
 
 ## How to use and cite
 
-Start from the campaign entry: its workflow graph leads to every run, sample and curve. Sample fields such as `cp_weight_percent` and `press_temperature` are searchable. Cite the paper above when using these data.
+Start from the campaign entry: its workflow graph leads to every run, sample and curve. Sample fields such as `cp_weight_percent` and `press_temperature` are searchable. When using these data, cite the paper above and this NOMAD dataset (its DOI is on the dataset page).
+
+**Licence.** This upload is published under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its sample, run and measurement entries are a structured translation of the published data; files are kept as in their source. Source: raw data from the paper's ESI (Royal Society of Chemistry); supplier characterization (GPC, NMR) is in the ESI, cited by DOI rather than copied.
