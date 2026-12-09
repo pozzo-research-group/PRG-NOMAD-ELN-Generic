@@ -25,7 +25,7 @@ python3 $C info                                   # server and version (schema t
 python3 $C whoami
 python tools/prg_batch.py build <workbook.xlsx>   # workbook route: writes upload/ and outgoing/<date-time>/
 python tools/validate_upload.py <dir> <tmp>       # lint 0 problems, processing 0 errors (offline-only errors are fine)
-python3 $C upload <dir> --name "<CODE>: <title>" --report nomad_reports/<x>.json   # first time; note the upload ID in the README
+python3 $C upload <dir> --name "<CODE>: <title>" --report nomad_reports/<x>.json   # first time; shared with $NOMAD_GROUP (or --group) as reviewers; note the upload ID in the README
 python3 $C add <upload_id> <batch-dir> --report nomad_reports/<x>.json           # new/changed files, same relative paths
 python3 $C status <upload_id>
 python3 $C entries <upload_id> --report <file>
@@ -34,6 +34,7 @@ python3 $C replace <upload_id> <file> --root <dir>
 python3 $C remove <upload_id> <path>...          # delete non-entry files (e.g. a file that may not be shared)
 python3 $C metadata <upload_id> --name "..." --description "..." --reference <url> ... --dataset "<name>"   # before publishing
 python3 $C doi "<dataset name>"                  # after the user has published; the dataset is then frozen
+python3 $C share <upload_id> --group "Pozzo Research Group" [--role coauthor]   # group access (default: reviewers, read-only)
 python3 $C delete <upload_id> --yes               # only when asked
 ```
 

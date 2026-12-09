@@ -8,7 +8,7 @@
 | What | Why | How |
 |---|---|---|
 | **NOMAD account** | to sign in and to get a token | sign up at [nomad-lab.eu](https://nomad-lab.eu/) |
-| **Access to the uploads** | they are private | ask Lilo to add you as a *reviewer* (read-only) or *coauthor* |
+| **Access to the uploads** | they are private | ask Lilo to add you to the NOMAD group *Pozzo Research Group*: it can read every group upload |
 | **Python 3.10 or newer** with five packages | to run the examples | `pip install numpy pandas matplotlib h5py jupyter` (or the same with `conda install`) |
 | **This repository** | for the helper `tools/nomad_data.py` | `git clone https://github.com/LiloUW/PRG-NOMAD-ELN-Generic` (ask Lilo for access). Outside the repository, copy `tools/nomad_data.py` next to your notebook. |
 | **A NOMAD access token** | so Python can read private uploads as you | in NOMAD, create a personal access token from your user menu (top right) with read scopes (`entries:read`, `uploads:read`) |
@@ -56,15 +56,16 @@ A sample's **fields** hold what is known about it: composition, processing, deri
    <img src="images/using-nomad/nomad_sample_fields.png" width="420" alt="Fields of a CdSe sample"> <img src="images/using-nomad/nomad_sample_page.png" width="420" alt="Plots card of the same sample: its UV-Vis spectrum">
 4. **Open a measurement**, then its data file (`nexus_file`): NOMAD opens it in the **H5Web** viewer, where you can zoom, pick single spectra, or show a whole plate as a map. The Files tab opens it too (`instrument_data/plate_reads/…`). Example: [a plate read's data file](https://nomad-lab.eu/projects/1xHgeAkORv2n8KqLaOWyVg/entries/iGHsp20A0_8uvgKcj94FBA9N3c9d).
    <img src="images/using-nomad/nomad_h5web.png" width="700" alt="A PL plate read opened in H5Web from the Files tab: heatmap of all 96 spectra">
-5. **Search:** *Explore* → **ELN** finds entries by lab ID, type or text across all uploads you can see.
+5. **Search:** *Explore* → **ELN** finds entries by lab ID, type or text across all uploads you can see. A project's own fields (such as `press_temperature`) can be filtered only within one upload there; to search them across projects, use `search` (section 4).
 
 ## 4. From Python
 
-The helper [`tools/nomad_data.py`](../tools/nomad_data.py) gives five functions:
+The helper [`tools/nomad_data.py`](../tools/nomad_data.py) gives six functions:
 
 | Function | Returns |
 |---|---|
 | `find(upload_id, entry_type)` | every entry of one type as a dict of its fields, e.g. `find(UPLOADS["P3HT"], "P3HTFilmSample")` |
+| `search(entry_type=…, field=value, …)` | the same, from all group uploads at once, e.g. `search(kind="stock")` (stock solutions of every project) |
 | `items(fields, "components", "name")` | the values of a repeated part, e.g. a sample's ingredients |
 | `nexus(upload_id, path)` | a data file (e.g. a measurement's `nexus_file`), opened with `h5py` |
 | `entry(entry_id)` | everything on one entry's page, including its plots |
@@ -74,7 +75,7 @@ Field names are those of the schema (`press_temperature`, `pl_peak_wavelength`).
 
 ```python
 import sys; sys.path.insert(0, "tools")
-from nomad_data import find, items, nexus, entry, call, UPLOADS
+from nomad_data import find, search, items, nexus, entry, call, UPLOADS
 ```
 
 ### 4.1 Plot scattering profiles of two samples
@@ -256,13 +257,13 @@ Check what an assistant writes before you trust the figure. Does it filter the s
 
 ### 4.4 Good to know
 
-- **`owner`:** `"visible"` (the helper's default) includes uploads shared with you; `"user"` gives only your own; `"public"` gives only published data, and needs no token.
+- **`owner`:** `"visible"` (the default of `find`) includes uploads shared with you and all published data; `"shared"` (the default of `search`) only uploads that are yours or shared with you or your groups; `"user"` gives only your own; `"public"` gives only published data, and needs no token.
 - **Downloads:** files are fetched one at a time. When you repeat an analysis, save them locally instead of downloading again.
 - **Units:** numbers come in the unit defined in the schema. Check a field's unit on the entry page before combining fields.
-- **Across uploads:** each project's own fields (such as `press_temperature`) can be searched within one upload. Group-wide search on them needs the shared schema on a group Oasis (planned); until then, loop over the uploads as above.
+- **Across uploads:** `search` finds entries by field values in all uploads shared with you or your groups (`uploads=[…]` limits it), because it queries a field's path. NOMAD's own field keys, used by its filters, include the upload's copy of the schema and so differ between uploads; filtering on project fields in the browser across uploads needs the schema on a group Oasis (planned).
 - **In NOMAD itself:** **NORTH** (left menu) runs Jupyter on NOMAD's servers; *Explore* → **AI Toolkit Notebooks** has machine-learning tutorials.
 
 ## 5. Sharing and publishing
 
-- **While working:** share your private upload with coauthors (as coauthor) or readers (as reviewer, read-only).
+- **While working:** share your private upload with the group *Pozzo Research Group* as reviewers (read-only; the upload tool does this when `NOMAD_GROUP` is set in `.env`) and add the people who edit it as coauthors.
 - **At publication:** with Lilo, publish the upload and create a dataset DOI (an embargo is possible). Cite it under "Data availability". Published data appear in NOMAD's searches for everyone.

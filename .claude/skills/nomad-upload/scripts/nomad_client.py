@@ -4,7 +4,12 @@
 Commands:
   info                                   server version and deployment (no login)
   whoami                                 confirm credentials (needs users:read)
-  upload DIR --name NAME [--report F]    zip DIR, create a new (unpublished) upload, wait, summarize
+  upload DIR --name NAME [--group G] [--report F]
+                                         zip DIR, create a new (unpublished) upload, share it with group G
+                                         (default $NOMAD_GROUP) as reviewers, wait, summarize
+  share UPLOAD_ID --group G [--role reviewer|coauthor]
+                                         give a NOMAD user group access to an upload (reviewer: read-only;
+                                         coauthor: can edit); members then find its entries in their searches
   status UPLOAD_ID                       processing status of an upload
   entries UPLOAD_ID [--report F]         per-entry processing status, errors and warnings
   reprocess UPLOAD_ID [--report F]       re-run processing of an upload (token needs uploads:process)
@@ -24,6 +29,7 @@ Configuration (environment or a .env file found in the current dir or a parent):
   NOMAD_URL       API base, default https://nomad-lab.eu/prod/v1/api/v1  (Oasis: http://localhost/nomad-oasis/api/v1)
   NOMAD_TOKEN     personal access token (nomad_pat_...), preferred
   NOMAD_USERNAME / NOMAD_PASSWORD   fallback when no token is set
+  NOMAD_GROUP     optional: name of the user group every new upload is shared with (as reviewers)
 Credentials are never printed. Uploads are never published by this script.
 """
 
@@ -140,6 +146,27 @@ def get_token():
     return d['access_token']
 
 
+def find_group(name, token):
+    """ID of the NOMAD user group with exactly this name; stops if there is none or more than one."""
+    _, d = request('GET', '/groups', token, query={'search_terms': name})
+    found = [g for g in d.get('data', []) if g.get('group_name') == name]
+    if len(found) != 1:
+        sys.exit(f'{len(found)} user groups named {name!r} on this server; expected exactly one')
+    return found[0]['group_id']
+
+
+def share(upload_id, group, role, token):
+    """Add a user group to an upload as reviewers (read-only) or coauthors (can edit)."""
+    gid = find_group(group, token)
+    field = f'{role}_groups'
+    body = json.dumps({'metadata': {field: {'add': [gid]}}}).encode()
+    request('POST', f'/uploads/{upload_id}/edit', token, data=body, headers={'Content-Type': 'application/json'})
+    _, d = request('GET', f'/uploads/{upload_id}', token)
+    if gid not in (d['data'].get(field) or []):
+        sys.exit(f'sharing failed: group {group!r} is not among the {role}s of {upload_id}')
+    print(f'shared {upload_id} with group {group!r} ({gid}) as {role}s')
+
+
 def multipart(field, filename, payload):
     boundary = uuid.uuid4().hex
     head = (f'--{boundary}\r\nContent-Disposition: form-data; name="{field}"; filename="{filename}"\r\n'
@@ -249,8 +276,13 @@ def main():
     p = sub.add_parser('upload')
     p.add_argument('directory')
     p.add_argument('--name', required=True)
+    p.add_argument('--group', help='user group to share with as reviewers (default: $NOMAD_GROUP)')
     p.add_argument('--report')
     p.add_argument('--no-wait', action='store_true')
+    p = sub.add_parser('share')
+    p.add_argument('upload_id')
+    p.add_argument('--group', required=True)
+    p.add_argument('--role', choices=['reviewer', 'coauthor'], default='reviewer')
     p = sub.add_parser('status')
     p.add_argument('upload_id')
     p = sub.add_parser('entries')
@@ -303,11 +335,16 @@ def main():
                        query={'upload_name': a.name, 'file_name': 'upload.zip'})
         uid = d['upload_id']
         print(f'created upload {uid} (unpublished)')
+        group = a.group or os.environ.get('NOMAD_GROUP')
+        if group:
+            share(uid, group, 'reviewer', token)
         if a.no_wait:
             print('open in GUI:', gui_url(uid))
             return
         u = wait(uid, token)
         summarize(u, list_entries(uid, token), a.report)
+    elif a.cmd == 'share':
+        share(a.upload_id, a.group, a.role, token)
     elif a.cmd == 'status':
         _, d = request('GET', f'/uploads/{a.upload_id}', token)
         u = d['data']
