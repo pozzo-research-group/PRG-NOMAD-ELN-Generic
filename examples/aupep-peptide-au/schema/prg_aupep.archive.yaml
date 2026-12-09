@@ -1,0 +1,86 @@
+# PRG ELN project schema: AUPEP (peptide-directed synthesis of gold nanoparticles)
+#
+# Extends the shared core (schema/prg_eln.archive.yaml) with this project's design variables and
+# the Guinier analysis of the USAXS curves. This project uses the shared PRG schema upload
+# (schema/shared_upload.yaml): there, the core path below is rewritten to the shared upload.
+# Spectra and scattering curves are core SpectroscopyMeasurement / ScatteringCurveMeasurement entries.
+definitions:
+  name: PRG ELN project AUPEP
+  sections:
+
+    AuPeptideSample:
+      description: >-
+        Gold nanoparticles made by reducing HAuCl4 with HEPES in the presence of a gold-binding
+        peptide, in one well of a 48-well plate (Lachowski et al., Digital Discovery 2022). Design
+        variables are the concentrations in the reaction mixture; water makes up the volume. Wells
+        without peptide are controls made in the same batch as the named peptide.
+      base_sections:
+        - '../upload/raw/schema/prg_eln.archive.yaml#PRGSample'
+        - nomad.datamodel.metainfo.plot.PlotSection   # listed directly: the NOMAD interface does not find inherited plots across schema files
+      more:
+        label_quantity: sample_label
+      quantities:
+        peptide:
+          type: str
+          description: >-
+            Short name of the peptide used in this batch (Z2, MZ2, MZ2R, PZ2, Z2M6I, Z2M246I,
+            AG3); sequence and lipid tail are on the peptide's chemical entry. Also set for the
+            no-peptide controls of the batch.
+          m_annotations:
+            tabular:
+              name: peptide
+            eln:
+              component: StringEditQuantity
+        peptide_concentration:
+          description: "Peptide concentration in the reaction mixture (0 for the batch's controls)."
+          type: np.float64
+          unit: umol/L
+          m_annotations:
+            tabular:
+              name: peptide_uM
+            eln:
+              component: NumberEditQuantity
+        haucl4_concentration:
+          description: "HAuCl4 concentration in the reaction mixture."
+          type: np.float64
+          unit: umol/L
+          m_annotations:
+            tabular:
+              name: haucl4_uM
+            eln:
+              component: NumberEditQuantity
+        hepes_concentration:
+          description: "HEPES concentration in the reaction mixture (reducing agent and buffer)."
+          type: np.float64
+          unit: umol/L
+          m_annotations:
+            tabular:
+              name: hepes_uM
+            eln:
+              component: NumberEditQuantity
+        total_volume:
+          description: "Volume of the reaction mixture."
+          type: np.float64
+          unit: mL
+          m_annotations:
+            tabular:
+              name: total_volume_mL
+            eln:
+              component: NumberEditQuantity
+        guinier_rg:
+          description: >-
+            Radius of gyration from automated Guinier analysis (AUTORG) of the desmeared USAXS
+            curve after subtraction of a flat high-q background (source: derived; see the
+            analysis entry). Blank when AUTORG gave no result.
+          type: np.float64
+          unit: angstrom
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        guinier_rg_uncertainty:
+          description: "Standard deviation of guinier_rg reported by AUTORG."
+          type: np.float64
+          unit: angstrom
+          m_annotations:
+            eln:
+              component: NumberEditQuantity

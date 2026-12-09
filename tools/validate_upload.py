@@ -9,6 +9,10 @@
 3. For every other file, report which NOMAD parser would claim it (an unexpected match becomes
    an extra entry on the server, and can fail there).
 
+Uploads on the shared PRG schema upload (entries with m_def ../uploads/<id>/raw/schema/...; see
+schema/shared_upload.yaml) are checked in a temporary copy: the schema files are put back from this
+repository and the references made local, because offline NOMAD cannot read another upload.
+
 Usage (run from anywhere):
     python tools/validate_upload.py <upload dir> <output dir for processed archives>
 Requires `pip install nomad-lab pynxtools` (tested with 2.0.1 / 0.16.0, as on central NOMAD) and libmagic.
@@ -33,6 +37,27 @@ from nomad.parsing.parser import ArchiveParser
 
 upload, out = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
 out.mkdir(parents=True, exist_ok=True)
+
+# ------------------------------------------- shared schema upload: check a local copy
+SHARED_LINT = []
+_shared_ids = {m for f in upload.rglob('*.archive.yaml')
+               for m in re.findall(r'\.\./uploads/([^/\s]+)/raw/schema/', f.read_text())}
+if _shared_ids:
+    import shutil
+    import tempfile
+    _reg = yaml.safe_load((Path(__file__).resolve().parents[1] / 'schema/shared_upload.yaml').read_text()) or {}
+    _sid = _reg.get('upload_id')
+    for _other in sorted(_shared_ids - {_sid}):
+        SHARED_LINT.append(f'entries point at schema upload {_other}, but schema/shared_upload.yaml names {_sid!r}')
+    _copy = Path(tempfile.mkdtemp(prefix='prg_validate_')) / upload.name
+    shutil.copytree(upload, _copy)
+    (_copy / 'schema').mkdir(exist_ok=True)
+    for _name, _src in (_reg.get('files') or {}).items():
+        shutil.copy(Path(__file__).resolve().parents[1] / _src, _copy / 'schema' / _name)
+    for _f in _copy.rglob('*.archive.yaml'):
+        _f.write_text(re.sub(r'\.\./uploads/[^/\s]+/raw/schema/', '../upload/raw/schema/', _f.read_text()))
+    print(f'shared schema upload {_sid}: checking a local copy with its schema files ({_copy})')
+    upload = _copy
 os.chdir(upload)
 # `nomad parse` resolves ../upload/raw/<path> against the *mainfile's* folder. On an Oasis these
 # paths are relative to the upload root, so we build the same client context pinned to the root.
@@ -84,7 +109,7 @@ class Collect:
 
 
 # ------------------------------------------------------------------ 1. lint
-lint = []
+lint = list(SHARED_LINT)
 _CORE_PLOT_SECTIONS = set()  # filled from schema files; core schema is read first below
 _core = upload / 'schema' / 'prg_eln.archive.yaml'
 if _core.exists():

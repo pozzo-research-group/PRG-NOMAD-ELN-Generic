@@ -1,0 +1,14 @@
+# The shared PRG schema upload on central NOMAD (CLAUDE.md, item 2; docs/dev/ONTOLOGY.md, NOMAD notes).
+#
+# Projects listed under `files` do not copy the schema into their uploads: their entries point at
+# this upload (m_def: ../uploads/<upload_id>/raw/schema/<file>#<Section>), so a field has the same
+# search key in every upload and NOMAD's filters work across projects (tested 2026-12-09, STATUS).
+#
+# Build the upload's folder with `python tools/schema_upload.py <dir>`, then create it once with
+# nomad_client.py upload (set upload_id here) or update it with nomad_client.py add. After a schema
+# change, reprocess every upload that uses it. Changes stay additive, as for the core.
+upload_id: oEI2c9aTTye-CJxeR-EBkQ
+server: https://nomad-lab.eu/prod/v1/api/v1
+files:   # file in the upload's schema/ folder -> its source in this repository
+  prg_eln.archive.yaml: schema/prg_eln.archive.yaml
+  prg_aupep.archive.yaml: examples/aupep-peptide-au/schema/prg_aupep.archive.yaml

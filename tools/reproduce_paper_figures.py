@@ -1,11 +1,11 @@
-"""Reproduce key figures of the three reference papers from data read back from NOMAD.
+"""Reproduce key figures of the reference papers from data read back from NOMAD.
 
 A validation check for the uploads: everything comes from the NOMAD API (searchable entry
 fields and the standard-format NeXus files in the uploads), nothing from local files. If a figure
 matches the published one, the samples, their fields, the sample-measurement links and the
 standard files are all working.
 
-    python tools/reproduce_paper_figures.py <out-dir> [--only P3HT|SILICA|CDSE]
+    python tools/reproduce_paper_figures.py <out-dir> [--only P3HT|SILICA|CDSE|AUPEP]
 
 Credentials: .env (as for the upload client). Needs numpy, matplotlib, h5py. Downloads are cached in
 <out-dir>/cache; delete it to re-read from NOMAD.
@@ -33,7 +33,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / '.claude/skills/nomad-upload/scripts'))
 import nomad_client as nc  # noqa: E402
 
-UPLOADS = {'P3HT': 'SCae7mfrS02QjOTpa7FbWQ', 'SILICA': 'ulsP0I3gQvutNuHFzPZasA', 'CDSE': '1xHgeAkORv2n8KqLaOWyVg'}
+UPLOADS = {'P3HT': 'SCae7mfrS02QjOTpa7FbWQ', 'SILICA': 'ulsP0I3gQvutNuHFzPZasA', 'CDSE': '1xHgeAkORv2n8KqLaOWyVg',
+           'AUPEP': '16CgxmDVSsCFqUTAlCRpAQ'}
 
 
 # ------------------------------------------------------------------ NOMAD access
@@ -327,6 +328,79 @@ def cdse(nm, out, report):
                           f'within 3 nm {np.mean(d <= 3):.0%}, n={len(d)}')
 
 
+# ------------------------------------------------------------------ AUPEP (Lachowski 2022, Fig. 2 and the USAXS grid)
+def aupep(nm, out, report):
+    """UV-Vis spectra and USAXS curves at 1 mM HEPES on the HAuCl4 x peptide grid, one colour per peptide
+    (cf. Fig. 2 of the paper and Figures/1.00E-03_HEPES_Grid.pdf, ..._USAXS_Grid.pdf in the dataset).
+    The two series have different designs; each grid takes its levels from the samples it plots."""
+    up = UPLOADS['AUPEP']
+    samples = {s['f']['lab_id']: s['f'] for s in nm.entries(up, 'AuPeptideSample')}
+    reads = [m['f'] for m in nm.entries(up, 'SpectroscopyMeasurement')]
+    sas = [m['f'] for m in nm.entries(up, 'ScatteringCurveMeasurement')]
+    report.append(f'AUPEP: {len(samples)} samples (expected 688), {len(reads)} plate reads (14), {len(sas)} USAXS curves (240)')
+    peptides = ['Z2', 'MZ2', 'MZ2R', 'PZ2', 'Z2M6I', 'Z2M246I', 'AG3']
+    colors = dict(zip(peptides, ['black', 'tab:blue', 'tab:cyan', 'tab:green', 'tab:orange', 'tab:red', 'tab:purple']))
+
+    def val(s, k):
+        return round(float(s[k]), 6)
+
+    def grid(curves, xlabel, ylabel, title, name, loglog=False, ylim=None):
+        sel = {sid: c for sid, c in curves.items()}
+        if not sel:
+            report.append(f'  {name}: nothing to plot (no data linked to samples; is the upload indexed?)')
+            return 0, {}
+        lv = {k: sorted({val(samples[sid], k) for sid in sel}) for k in
+              ('peptide_concentration', 'haucl4_concentration', 'hepes_concentration')}
+        hepes = lv['hepes_concentration'][-1]   # the highest level, 1 mM
+        rows, cols = lv['haucl4_concentration'][::-1], lv['peptide_concentration']
+        fig, axs = plt.subplots(len(rows), len(cols), figsize=(2.7 * len(cols), 2.2 * len(rows)), sharex=True, sharey=True)
+        n = 0
+        for sid, (x, y) in sel.items():
+            s = samples[sid]
+            if val(s, 'hepes_concentration') != hepes:
+                continue
+            ax = axs[rows.index(val(s, 'haucl4_concentration')), cols.index(val(s, 'peptide_concentration'))]
+            (ax.loglog if loglog else ax.plot)(x, y, color=colors.get(s['peptide'], 'grey'), lw=1)
+            n += 1
+        for r, au in enumerate(rows):
+            axs[r, 0].set_ylabel(f'{ylabel}\nHAuCl4 {au:g}')
+        for c, pep in enumerate(cols):
+            axs[0, c].set_title(f'peptide {pep:g}')
+            axs[-1, c].set_xlabel(xlabel)
+        if ylim:
+            axs[0, 0].set_ylim(*ylim)   # shared: desmeared curves have a few near-zero points
+        fig.legend(handles=[plt.Line2D([], [], color=colors[p], label=p) for p in peptides], loc='lower center',
+                   ncol=7, frameon=False, bbox_to_anchor=(0.5, -0.03))
+        fig.suptitle(f'{title}\n(concentrations in µM as stored in NOMAD; HEPES {hepes:g})')
+        save(fig, out, name, report)
+        return n, lv
+
+    files = nm.nexus(up, sorted({m['nexus_file'] for m in reads if m.get('nexus_file')}))
+    spectra = {}
+    for m in reads:
+        d = files[m['nexus_file']]['entry/data']
+        for row, sid in zip(d[d.attrs['signal']][()], d['sample_id'].asstr()[()]):
+            if sid in samples:
+                spectra[sid] = (d['wavelength'][()], row)
+    n, lv = grid(spectra, 'Wavelength (nm)', 'Absorbance', 'UV-Vis from NOMAD (cf. Lachowski 2022, Fig. 2)',
+                 'AUPEP_fig2_UVVis_grid_1mM_HEPES')
+    report.append(f'  spectra linked to samples: {len(spectra)} (expected 448); plotted at 1 mM HEPES: {n} (expected 112)')
+    report.append('  UV-Vis levels: ' + '; '.join(f'{k} {v}' for k, v in lv.items()))
+    top = {} if not lv else {sid: float(np.interp(400, *spectra[sid])) for sid, s in samples.items() if sid in spectra
+           and val(s, 'hepes_concentration') == lv['hepes_concentration'][-1]
+           and val(s, 'haucl4_concentration') == lv['haucl4_concentration'][-1]
+           and val(s, 'peptide_concentration') == lv['peptide_concentration'][-1]}
+    report.append('  A400 at the highest HAuCl4, peptide and HEPES: '
+                  + ', '.join(f'{samples[sid]["peptide"]} {a:.2f}' for sid, a in sorted(top.items(), key=lambda t: samples[t[0]]['peptide'])))
+    sfiles = nm.nexus(up, sorted({m['nexus_file'] for m in sas if m.get('nexus_file')}))
+    curves = {m['samples.0.lab_id']: curve(sfiles[m['nexus_file']]) for m in sas if m.get('samples.0.lab_id') in samples}
+    n, lv = grid(curves, 'Q (1/Å)', 'I (1/cm)', 'USAXS from NOMAD (cf. dataset Figures/1.00E-03_HEPES_USAXS_Grid.pdf)',
+                 'AUPEP_USAXS_grid_1mM_HEPES', loglog=True, ylim=(1e-2, 3e2))
+    report.append(f'  USAXS curves linked to samples: {len(curves)} (expected 240); plotted at 1 mM HEPES: {n} (expected 120)')
+    rg = [float(s['guinier_rg']) for s in samples.values() if s.get('guinier_rg') is not None]
+    report.append(f'  samples with Guinier Rg: {len(rg)} (expected 178)')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('out')
@@ -335,7 +409,7 @@ def main():
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     nm, report = Nomad(out / 'cache'), []
-    for name, fn in [('P3HT', p3ht), ('SILICA', silica), ('CDSE', cdse)]:
+    for name, fn in [('P3HT', p3ht), ('SILICA', silica), ('CDSE', cdse), ('AUPEP', aupep)]:
         if a.only in (None, name):
             fn(nm, out, report)
             print('\n'.join(report)); report.clear()

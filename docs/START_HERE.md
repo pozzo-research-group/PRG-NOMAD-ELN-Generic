@@ -33,7 +33,7 @@ Before submitting a paper: every figure traces back to samples, recipe and raw d
 ## Your first week
 
 1. Make a NOMAD account at [nomad-lab.eu](https://nomad-lab.eu/) and ask Lilo for access to the group's uploads.
-2. Open an example: the campaign entry (`PRG_<PROJECT>_CAMP_…`) shows the workflow graph; follow one sample from its chemicals to its data. Read the project READMEs ([P3HT](../examples/p3ht-sis-preview/project/README.md), [SILICA](../examples/silica-solgel/project/README.md), [CDSE](../examples/cdse-sonochem/project/README.md)).
+2. Open an example: the campaign entry (`PRG_<PROJECT>_CAMP_…`) shows the workflow graph; follow one sample from its chemicals to its data. Read the project READMEs ([P3HT](../examples/p3ht-sis-preview/project/README.md), [SILICA](../examples/silica-solgel/project/README.md), [CDSE](../examples/cdse-sonochem/project/README.md), [AUPEP](../examples/aupep-peptide-au/project/README.md)).
 3. Get your project code from Lilo and write your project README from the [template](templates/PROJECT_README.md).
 4. Start your campaign workbook with your mentor ([SPREADSHEET.md](SPREADSHEET.md), [NEW_PROJECT.md](NEW_PROJECT.md)).
 

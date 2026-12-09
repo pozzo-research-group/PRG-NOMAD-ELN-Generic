@@ -30,3 +30,11 @@ CDSE:
   schema: examples/cdse-sonochem/schema/prg_cdse.archive.yaml
   sample_section: CdSeSample
   descriptor: "Cd{cd_acetate_M:g}-Se{se_M:g}-OA{oleic_acid_M:g}-OAm{oleylamine_M:g}"
+
+AUPEP:
+  title: Peptide-directed synthesis of gold nanoparticles (OT-2 plates, UV-Vis and USAXS)
+  lead: K. J. Lachowski
+  papers: [10.1039/d2dd00017b]
+  schema: examples/aupep-peptide-au/schema/prg_aupep.archive.yaml
+  sample_section: AuPeptideSample
+  descriptor: "{peptide}-P{peptide_uM:int}-Au{haucl4_uM:int}-H{hepes_uM:int}"

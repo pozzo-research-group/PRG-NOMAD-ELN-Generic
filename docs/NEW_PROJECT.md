@@ -18,6 +18,7 @@ A project adds only a README, its design variables and, for old data, a translat
    - **Keep `nomad.datamodel.metainfo.plot.PlotSection` in its `base_sections`,** or sample plots will not render.
    - In `projects.yaml`, set `sample_section` and optionally a `descriptor` template that builds labels from design columns (`{col:g}`, `{col:pct}`, `{col:sig}`, `{col:int}`).
    - Fields another project could use go into the core schema (one reviewed pull request).
+   - **Shared schema upload** (new projects): add the schema to `files` in [`schema/shared_upload.yaml`](../schema/shared_upload.yaml), rebuild that upload (`python tools/schema_upload.py <dir>`, then `nomad_client.py add`), and build with `UploadBuilder(..., schema_upload=True)`. Example: [AUPEP](../examples/aupep-peptide-au/README.md).
 7. **Old records** (new work needs no script): either fill a workbook from them (`examples/*/workbook/make_workbook.py`), or copy an example's `tools/build_upload.py` and keep only what is specific. The toolkit [`tools/prg_eln/`](../tools/prg_eln/__init__.py) provides:
    - `UploadBuilder` (iCloud-safe, reproducible) and `Minter` (IDs);
    - `component`, `alias`, `issue`, `step`, `local_time`;
