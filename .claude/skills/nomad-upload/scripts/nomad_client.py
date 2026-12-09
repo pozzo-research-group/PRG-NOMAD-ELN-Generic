@@ -336,12 +336,15 @@ def main():
         uid = d['upload_id']
         print(f'created upload {uid} (unpublished)')
         group = a.group or os.environ.get('NOMAD_GROUP')
+        if a.no_wait and not group:
+            print('open in GUI:', gui_url(uid))
+            return
+        u = wait(uid, token)  # NOMAD refuses to edit an upload while it is processing
         if group:
             share(uid, group, 'reviewer', token)
         if a.no_wait:
             print('open in GUI:', gui_url(uid))
             return
-        u = wait(uid, token)
         summarize(u, list_entries(uid, token), a.report)
     elif a.cmd == 'share':
         share(a.upload_id, a.group, a.role, token)
