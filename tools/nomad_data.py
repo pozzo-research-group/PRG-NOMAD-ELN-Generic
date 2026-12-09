@@ -1,7 +1,7 @@
 """Read our NOMAD data from Python: a small helper for notebooks and scripts.
 
     import sys; sys.path.insert(0, "tools")          # from the repository root
-    from nomad_data import whoami, find, entry, nexus, items, UPLOADS
+    from nomad_data import whoami, find, search, entry, nexus, items, UPLOADS
 
 Needs numpy, h5py (and pandas, matplotlib for the examples in docs/USING_NOMAD_DATA.md).
 The token comes from NOMAD_TOKEN in the environment or in the repository's .env file; it is never
@@ -64,14 +64,42 @@ def find(upload_id, entry_type, owner="visible"):
 
     Field names are those of the schema (e.g. "press_temperature"); repeated parts are numbered
     ("samples.0.lab_id", "components.1.name"). A blank field is absent: read it with .get()."""
+    return _query({"upload_id": upload_id, "entry_type": entry_type}, owner)
+
+
+def search(entry_type=None, uploads=None, owner="shared", **where):
+    """Entries from every project at once, each as a dict {field: value} (as from find).
+
+    Searches your own uploads and all uploads shared with you or your NOMAD groups (published or
+    not), which can include other groups' uploads; uploads=[...] limits it to some upload IDs.
+    Conditions are exact field values; entry_type may be one type or a list:
+        search(kind="stock")                                 # stock solutions of all projects
+        search(entry_type=["P3HTFilmSample", "CdSeSample"])  # samples of two projects
+        search(kind="stock", uploads=UPLOADS.values())       # only the uploads named in UPLOADS
+    Use this rather than NOMAD's field keys, which differ between uploads (each upload carries its
+    own copy of the schema). Fields of repeated parts carry their position, as in find, with "__"
+    for the dots: search(components__0__name="PRG_SUB_RRa-P3HT_RiekeMetals-4007")."""
+    conditions = []
+    if uploads:
+        conditions.append({"upload_id:any": list(uploads)})
+    if entry_type:
+        conditions.append({"entry_type:any": [entry_type] if isinstance(entry_type, str) else list(entry_type)})
+    for field, value in where.items():
+        kind = {bool: "bool_value", int: "int_value", float: "float_value"}.get(type(value), "str_value.keyword")
+        conditions.append({"search_quantities": {"path_archive": "data." + field.replace("__", "."), kind: value}})
+    if not where and not entry_type:
+        raise ValueError("give entry_type or at least one field condition")
+    return _query({"and": conditions}, owner)
+
+
+def _query(query, owner):
     out, after = [], None
     while True:
         page = {"page_size": 500, **({"page_after_value": after} if after else {})}
-        d = call("/entries/query", {"owner": owner, "pagination": page,
-                                    "query": {"upload_id": upload_id, "entry_type": entry_type}})
+        d = call("/entries/query", {"owner": owner, "pagination": page, "query": query})
         for e in d["data"]:
-            f = {"entry_id": e["entry_id"], "upload_id": e["upload_id"]}
-            for q in e["search_quantities"]:
+            f = {"entry_id": e["entry_id"], "upload_id": e["upload_id"], "entry_type": e.get("entry_type")}
+            for q in e.get("search_quantities", []):
                 for k, v in q.items():
                     if k.endswith("_value"):
                         f[q["path_archive"].removeprefix("data.")] = v

@@ -1,10 +1,11 @@
 # Status
 
-> **Last updated:** 2026-12-08. Read first when resuming; update when uploads or findings change. Plan: [PLAN.md](PLAN.md) · model: [ONTOLOGY.md](ONTOLOGY.md) · agent instructions: [CLAUDE.md](../../CLAUDE.md).
+> **Last updated:** 2026-12-09. Read first when resuming; update when uploads or findings change. Plan: [PLAN.md](PLAN.md) · model: [ONTOLOGY.md](ONTOLOGY.md) · agent instructions: [CLAUDE.md](../../CLAUDE.md).
 
 ## Resume here
 
-- Last session (2026-12-08): the three uploads prepared for publication (below): field descriptions and `issues` on every entry type added to the schema (core v0.4); ESI PDFs removed; READMEs state licence and citation; final names, descriptions and references set; datasets created. `Background Docs/` is git-ignored except its READMEs (papers, ESI and data stay local). All live uploads updated and processed without errors or warnings.
+- Last session (2026-12-09): NOMAD group *Pozzo Research Group* is reviewer on all three uploads; `nomad_client.py share` and `upload --group` (or `NOMAD_GROUP`); cross-project field search `search()` in `tools/nomad_data.py`. PR #4 (publication preparation) merged after rebuild and validation of all three examples (0 files changed; 0 errors, 0 warnings).
+- 2026-12-08: the three uploads prepared for publication (below): field descriptions and `issues` on every entry type added to the schema (core v0.4); ESI PDFs removed; READMEs state licence and citation; final names, descriptions and references set; datasets created. `Background Docs/` is git-ignored except its READMEs (papers, ESI and data stay local). All live uploads updated and processed without errors or warnings.
 - 2026-12-07: [USING_NOMAD_DATA](../USING_NOMAD_DATA.md) rewritten (setup, `tools/nomad_data.py`, simple plots, statistics, an LLM-prompt example, NOMAD screenshots); project codes widened to 4–16 characters; consistency check of schema and docs (below). Live uploads unchanged.
 - Before that (2026-12-06): docs condensed, `CLAUDE.md` added, uploads validated against the papers, CdSe field fixed in NOMAD, upload client hardened against 504s.
 - Start with the next steps below. Before changing an upload, run `python tools/reproduce_paper_figures.py <out-dir>` once as a baseline (about 5 minutes; downloads cached).
@@ -59,7 +60,7 @@ After publication the uploads are frozen: new data for these projects goes into 
 
 ## Open items
 
-1. **Cross-project search:** project fields are searchable only within one upload. Fix: schema as a plugin on a group Oasis.
+1. **Cross-project search:** members of the NOMAD group *Pozzo Research Group* (group ID `X2hT6WMbRva0v-AZqKAulQ`, reviewer on all three uploads since 2026-12-09) see all group uploads in their searches. Project fields can be searched across uploads with `search` in `tools/nomad_data.py` (by field path); NOMAD's own filters key them by each upload's copy of the schema, so in the browser they work within one upload. Fix: schema as a plugin on a group Oasis.
 2. **Data ownership:** uploads belong to personal accounts (PLAN Q13).
 3. **Elements from volumes:** samples defined by volumes or molar concentrations get no elements.
 4. **Workbook route:** deleted rows stay in NOMAD; per-container arrays only for spectroscopy; no pilot with a real student yet.
@@ -78,7 +79,7 @@ After publication the uploads are frozen: new data for these projects goes into 
 
 ## Environment
 
-- **Credentials:** `.env` (git-ignored) with `NOMAD_URL` and a personal access token. Check with `python3 .claude/skills/nomad-upload/scripts/nomad_client.py whoami`.
+- **Credentials:** `.env` (git-ignored) with `NOMAD_URL`, a personal access token and optionally `NOMAD_GROUP` (new uploads are shared with that group as reviewers). Check with `python3 .claude/skills/nomad-upload/scripts/nomad_client.py whoami`.
 - **Validation and builds** use `~/.venvs/nomad` (installed 2026-12-08, nomad-lab 2.0.2 = central NOMAD) and `~/.venvs/magic` (libmagic):
   ```bash
   python3.12 -m venv ~/.venvs/nomad && ~/.venvs/nomad/bin/pip install nomad-lab==2.0.2 pynxtools==0.16.0   # match the server (nomad_client.py info)
