@@ -9,7 +9,7 @@ A generic electronic laboratory notebook for the Pozzo Research Group: one data 
 | An agent (Claude Code) | [CLAUDE.md](CLAUDE.md), the [`nomad-upload` skill](.claude/skills/nomad-upload/SKILL.md) |
 | A maintainer | [docs/dev](docs/dev/README.md): status, plan, data model |
 
-**Reference projects** (live on NOMAD): [P3HT](examples/p3ht-sis-preview/README.md) (manual films, SAXS), [SILICA](examples/silica-solgel/README.md) (robotic sol–gel, SAXS/USAXS), [CDSE](examples/cdse-sonochem/README.md) (plates, UV-Vis/PL, analyses).
+**Reference projects** (live on NOMAD): [P3HT](examples/p3ht-sis-preview/README.md) (manual films, SAXS), [SILICA](examples/silica-solgel/README.md) (robotic sol–gel, SAXS/USAXS), [CDSE](examples/cdse-sonochem/README.md) (plates, UV-Vis/PL, analyses), [AUPEP](examples/aupep-peptide-au/README.md) (plates, UV-Vis, synchrotron USAXS; first project on the shared schema upload).
 
 **Shared code:** [`schema/`](schema/) (core schema, project registry) · [`tools/prg_batch.py`](tools/prg_batch.py) (workbook → upload) · [`tools/prg_eln/`](tools/prg_eln/__init__.py) (toolkit) · [`tools/validate_upload.py`](tools/validate_upload.py) (checks) · [`tools/nomad_data.py`](tools/nomad_data.py) (read our NOMAD data from Python) · [`tools/reproduce_paper_figures.py`](tools/reproduce_paper_figures.py) (redraws published figures from NOMAD data, to validate uploads). Credentials: git-ignored `.env` (see `.env.example`). Generated upload folders are not in git.
 

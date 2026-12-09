@@ -18,7 +18,8 @@ from pathlib import Path
 import h5py
 
 API = os.environ.get("NOMAD_URL", "https://nomad-lab.eu/prod/v1/api/v1").rstrip("/")
-UPLOADS = {"P3HT": "SCae7mfrS02QjOTpa7FbWQ", "SILICA": "ulsP0I3gQvutNuHFzPZasA", "CDSE": "1xHgeAkORv2n8KqLaOWyVg"}
+UPLOADS = {"P3HT": "SCae7mfrS02QjOTpa7FbWQ", "SILICA": "ulsP0I3gQvutNuHFzPZasA", "CDSE": "1xHgeAkORv2n8KqLaOWyVg",
+           "AUPEP": "16CgxmDVSsCFqUTAlCRpAQ"}
 
 
 def _token():

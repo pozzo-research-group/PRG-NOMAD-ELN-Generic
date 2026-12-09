@@ -48,7 +48,7 @@ Validation needs `nomad-lab` and `pynxtools` at the server's version (setup in `
 
 - **Large uploads:** thousands of entries take an hour or more to process; run them in the background (`--no-wait` is available).
 - **504 Gateway Time-out on `add`:** the files may or may not have arrived. The client waits up to 10 minutes for processing to start, re-sends if it does not (3 attempts), and fails if the upload still shows its previous state. Afterwards, confirm one changed value through the API.
-- **HTTP 413 on `add`** (seen 2026-12-08 for a 14.6 MB zip; 6 MB passed): send only new or changed files.
+- **HTTP 413** (request too large): on 2026-12-09 central NOMAD refused 3.7 MB on both `upload` and `add` (6 MB had passed on 2026-12-08). The client therefore sends at most `--max-mb` (default 1) per request, in dependency order, waiting for processing between requests; a large first upload takes several minutes per MB. Lower `--max-mb` if 413 returns.
 - **Busy uploads:** a second `add` during processing is refused; send many files as one `add` (one zip), not file by file.
 - **Dropped connections:** the client retries GETs and idempotent PUTs.
 - **`NotUniqueError … package_definition`** on one entry is a transient race; fix it with `replace` or `reprocess`.

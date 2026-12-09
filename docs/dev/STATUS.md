@@ -4,7 +4,8 @@
 
 ## Resume here
 
-- Last session (2026-12-09): NOMAD group *Pozzo Research Group* is reviewer on all three uploads; `nomad_client.py share` and `upload --group` (or `NOMAD_GROUP`); cross-project field search `search()` in `tools/nomad_data.py`. PR #4 (publication preparation) merged after rebuild and validation of all three examples (0 files changed; 0 errors, 0 warnings).
+- Last session (2026-12-09, later): fourth project **AUPEP** (Lachowski 2022, peptide-directed Au nanoparticles; UV-Vis and USAXS) built, validated (lint 0, 0 errors) and uploaded (1227 entries, 0 errors, 0 warnings; figure check matches the dataset's UV-Vis and USAXS grids) as the first project on the shared **PRG schema** upload (below). Toolkit: `UploadBuilder(schema_upload=True)`, `tools/schema_upload.py`, validator checks shared-schema uploads on a local copy; client sends at most 1 MB per request (central NOMAD now returns HTTP 413 at 3.7 MB). Figure check extended to AUPEP. Branch `au-peptide-project`, not yet merged.
+- Earlier on 2026-12-09: shared-schema test on central NOMAD passed (below); options paper [central NOMAD vs Oasis](https://claude.ai/artifact/TYyzmU2gB8sFCdZja5Qnr6) recommends central NOMAD for the pilot, an Oasis when a trigger is reached; `upload` now shares with the group after processing (PR #6). Also: NOMAD group *Pozzo Research Group* is reviewer on all three uploads; `nomad_client.py share` and `upload --group` (or `NOMAD_GROUP`); cross-project field search `search()` in `tools/nomad_data.py`. PR #4 (publication preparation) merged after rebuild and validation of all three examples (0 files changed; 0 errors, 0 warnings).
 - 2026-12-08: the three uploads prepared for publication (below): field descriptions and `issues` on every entry type added to the schema (core v0.4); ESI PDFs removed; READMEs state licence and citation; final names, descriptions and references set; datasets created. `Background Docs/` is git-ignored except its READMEs (papers, ESI and data stay local). All live uploads updated and processed without errors or warnings.
 - 2026-12-07: [USING_NOMAD_DATA](../USING_NOMAD_DATA.md) rewritten (setup, `tools/nomad_data.py`, simple plots, statistics, an LLM-prompt example, NOMAD screenshots); project codes widened to 4–16 characters; consistency check of schema and docs (below). Live uploads unchanged.
 - Before that (2026-12-06): docs condensed, `CLAUDE.md` added, uploads validated against the papers, CdSe field fixed in NOMAD, upload client hardened against 504s.
@@ -12,8 +13,8 @@
 
 ## Where things stand
 
-- All work is on `main`; no open PR. Start new work on a branch.
-- Three projects (P3HT, SILICA, CDSE) are translated and live on central NOMAD as private living uploads, with workflow graphs, NeXus entries and per-sample plots confirmed in the interface. They are the reference for future projects.
+- Work in progress on branch `au-peptide-project` (AUPEP and the shared schema upload). Start other new work on a branch.
+- Four projects are translated and live on central NOMAD as private living uploads. P3HT, SILICA and CDSE carry their own schema copy and are ready to publish; AUPEP uses the shared PRG schema upload and is the reference for new projects .
 - Students: [START_HERE](../START_HERE.md), [SPREADSHEET](../SPREADSHEET.md), [rules](../rules/README.md). Setup: [NEW_PROJECT](../NEW_PROJECT.md).
 
 ## Uploads on central NOMAD (private, unpublished, ready to publish)
@@ -24,7 +25,11 @@
 | SILICA | `ulsP0I3gQvutNuHFzPZasA` | 359 | [campaign](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA/entries/NfU5dHoPNAk6QzRcxD7tFo0iYuFi), [sample](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA/entries/rqCYHbh7Q_Qwb2eJCm6yvwI25X4D) |
 | CDSE | `1xHgeAkORv2n8KqLaOWyVg` | 2795 | [campaign](https://nomad-lab.eu/projects/1xHgeAkORv2n8KqLaOWyVg/entries/JNiyzk92d6BxXErzOcpBDpcyJ278), [sample](https://nomad-lab.eu/projects/1xHgeAkORv2n8KqLaOWyVg/entries/jGjMi6FSF4PBaYrXOCAf2OPJ7xby), [plate read](https://nomad-lab.eu/projects/1xHgeAkORv2n8KqLaOWyVg/entries/S-3_OFHFIRmFHlPzPGjrGJR8s-cq) |
 
-All entries processed without errors or warnings (all three updated 2026-12-08). To update one: rebuild, validate, `nomad_client.py add <upload_id> <folder>` (entry IDs kept). Delete uploads only on request.
+| AUPEP | `16CgxmDVSsCFqUTAlCRpAQ` | 1227 | uploaded 2026-12-09 in 1 MB requests; shared schema; 0 errors, 0 warnings; [project](https://nomad-lab.eu/projects/16CgxmDVSsCFqUTAlCRpAQ) |
+| PRG schema | `oEI2c9aTTye-CJxeR-EBkQ` | 2 | the shared schema upload (core + AUPEP schema); [`schema/shared_upload.yaml`](../../schema/shared_upload.yaml) |
+
+All uploads are shared with the NOMAD group *Pozzo Research Group* (reviewers). P3HT, SILICA and CDSE: all entries processed without errors or warnings (updated 2026-12-08).
+To update one: rebuild, validate, `nomad_client.py add <upload_id> <folder>` (entry IDs kept). Delete uploads only on request.
 
 ## Validation (2026-12-06)
 
@@ -58,9 +63,18 @@ Before publishing (the PI):
 
 After publication the uploads are frozen: new data for these projects goes into a new upload.
 
+## Shared-schema test (2026-12-09)
+
+Entries can use a schema stored in another upload (`m_def: ../uploads/<schema upload ID>/raw/schema/<file>#<Section>`). Then a field has the same search key in every upload, so NOMAD's own filters work across projects.
+
+- **Test:** TEST uploads on central NOMAD, shared with the group: schema `cZl3bGFRTMO4X2-2VnBM8g` (core + SILICA schema), projects A `bGbv-PqvQK26er4Qc9bW1Q` and B `Bpac9F98ReaU-1FXlKwYpQ` (a substance, a stock and a silica sample each); deleted 2026-12-09 after the test.
+- **Results:** all entries processed; keys for `kind`, `lab_id`, `ctab_concentration` identical in A and B; one key filter (`kind = stock`; `ctab_concentration > 0`) found the entry in each upload; after replacing the schema file and reprocessing, keys were unchanged.
+- **Rule found:** in the schema upload, project schemas must point at the core with `../uploads/<schema upload ID>/raw/schema/prg_eln.archive.yaml#…`, not `../upload/…` (that resolves in the entry's upload: "Archive contains definitions that have validation errors").
+- **Caveats:** a key includes the entry's own type (`lab_id` of `PRGSample` and of `SilicaSolGelSample` are two keys); a schema change needs every dependent upload reprocessed; not yet tested: viewing by a second group member, publishing (a published upload probably needs its schema upload published, which freezes a schema version), entry pages and plots in the browser.
+
 ## Open items
 
-1. **Cross-project search:** members of the NOMAD group *Pozzo Research Group* (group ID `X2hT6WMbRva0v-AZqKAulQ`, reviewer on all three uploads since 2026-12-09) see all group uploads in their searches. Project fields can be searched across uploads with `search` in `tools/nomad_data.py` (by field path); NOMAD's own filters key them by each upload's copy of the schema, so in the browser they work within one upload. Fix: schema as a plugin on a group Oasis.
+1. **Cross-project search:** members of the NOMAD group *Pozzo Research Group* (group ID `X2hT6WMbRva0v-AZqKAulQ`, reviewer on all three uploads since 2026-12-09) see all group uploads in their searches. Project fields can be searched across uploads with `search` in `tools/nomad_data.py` (by field path); NOMAD's own filters key them by each upload's copy of the schema, so in the browser they work within one upload. Fix on central: a shared schema upload (tested, above); full fix: schema as a plugin on a group Oasis.
 2. **Data ownership:** uploads belong to personal accounts (PLAN Q13).
 3. **Elements from volumes:** samples defined by volumes or molar concentrations get no elements.
 4. **Workbook route:** deleted rows stay in NOMAD; per-container arrays only for spectroscopy; no pilot with a real student yet.

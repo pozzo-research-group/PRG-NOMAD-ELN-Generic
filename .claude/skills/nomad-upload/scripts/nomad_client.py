@@ -15,7 +15,10 @@ Commands:
   reprocess UPLOAD_ID [--report F]       re-run processing of an upload (token needs uploads:process)
   add UPLOAD_ID DIR [--report F]         add a batch to an existing upload: DIR's files go in at the same
                                          relative paths (new files added, same-named files replaced),
-                                         then NOMAD processes once. The way to grow a campaign's living upload.
+                                         then NOMAD processes. The way to grow a campaign's living upload.
+  upload and add send at most --max-mb (default 1) of zipped files per request: central NOMAD refuses
+  larger requests (HTTP 413; 3.7 MB refused on 2026-12-09). Larger folders go in several requests, in
+  dependency order (inventory, protocols, samples, runs, data files, measurements, analyses, campaign).
   replace UPLOAD_ID FILE --root DIR      re-send one file (path relative to DIR) and reprocess it (uploads:write)
   remove UPLOAD_ID PATH...               delete files from an unpublished upload (not entry files: their IDs would go)
   metadata UPLOAD_ID [--name N] [--description TEXT] [--reference URL ...] [--dataset NAME]
@@ -45,6 +48,7 @@ import urllib.parse
 import urllib.request
 import uuid
 import zipfile
+import zlib
 from pathlib import Path
 
 DEFAULT_URL = 'https://nomad-lab.eu/prod/v1/api/v1'
@@ -121,8 +125,8 @@ def _request(method, path, token, data, headers, query, timeout, gateway_ok=Fals
             print(f'  gateway returned HTTP {e.code}; checking whether the server received the files')
             return e.code, None
         if e.code == 413:
-            sys.exit(f'HTTP 413 on {method} {path}: the server refused a request this large. Send only new or '
-                     'changed files (the builder\'s outgoing folder), or split the batch.')
+            sys.exit(f'HTTP 413 on {method} {path}: the server refused a request this large. Use a smaller --max-mb, '
+                     'or send only new or changed files (the builder\'s outgoing folder).')
         body = e.read().decode(errors='replace')
         try:
             detail = json.loads(body).get('detail', body)
@@ -206,6 +210,62 @@ def zip_dir(src: Path) -> bytes:
     return buf.getvalue()
 
 
+# PRG folder order: entries are processed after what they refer to.
+ORDER = ['README.md', 'schema', 'inventory', 'protocols', 'samples', 'runs', 'instrument_data', 'measurements',
+         'analysis', 'samplesets', 'campaign']
+
+
+def zip_batches(src: Path, max_mb: float):
+    """The folder as one or more zips of at most `max_mb` (compressed), in dependency order."""
+    files = [p for p in sorted(src.rglob('*')) if p.is_file() and p.name != '.DS_Store' and '__pycache__' not in p.parts]
+    if any(SYNC_COPY.search(p.name) for p in files):
+        return [zip_dir(src)]          # zip_dir refuses and explains
+
+    def rank(p):
+        top = p.relative_to(src).parts[0]
+        return ORDER.index(top) if top in ORDER else len(ORDER)
+    files.sort(key=lambda p: (rank(p), p.relative_to(src).as_posix()))
+    out, buf, z, n = [], None, None, 0
+    for p in files:
+        if z is None:
+            buf, n = io.BytesIO(), 0
+            z = zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED)
+        size = len(zlib.compress(p.read_bytes(), 6))
+        if n and buf.tell() + size > max_mb * 1e6:
+            z.close()
+            out.append((buf.getvalue(), n))
+            buf, n = io.BytesIO(), 0
+            z = zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED)
+        z.write(p, p.relative_to(src).as_posix())
+        n += 1
+    z.close()
+    out.append((buf.getvalue(), n))
+    print(f'zipped {len(files)} files from {src}: {len(out)} request(s) of at most {max_mb:g} MB')
+    return [b for b, _ in out]
+
+
+def send_batch(upload_id, body, token):
+    """PUT one zip into an unpublished upload and wait until NOMAD has processed it."""
+    _, d = request('GET', f'/uploads/{upload_id}', token)
+    before = d['data'].get('complete_time')
+    data, ctype = multipart('file', 'batch.zip', body)
+    for attempt in range(3):
+        code, _ = request('PUT', f'/uploads/{upload_id}/raw/', token, data=data, headers={'Content-Type': ctype},
+                          query={'wait_for_processing': 'false'}, timeout=600, idempotent=True)
+        if code not in (502, 503, 504) or started(upload_id, token, before):
+            break
+        # A gateway timeout does not tell whether the server received the files: if processing has not
+        # started after 10 minutes, they were lost. Re-sending is harmless.
+        print(f'  processing did not start: the files were not received; re-sending ({attempt + 2}/3)')
+    else:
+        sys.exit('the server did not receive the files after 3 attempts; try again later')
+    time.sleep(10)
+    u = wait(upload_id, token, every=20, limit=4 * 3600)
+    if u.get('complete_time') == before:
+        sys.exit('processing did not run: the upload still shows its previous state; nothing was added')
+    return u
+
+
 def started(upload_id, token, before, limit=600):
     """After a gateway timeout: True once processing runs or has completed since `before`."""
     t0 = time.time()
@@ -279,6 +339,7 @@ def main():
     p.add_argument('--group', help='user group to share with as reviewers (default: $NOMAD_GROUP)')
     p.add_argument('--report')
     p.add_argument('--no-wait', action='store_true')
+    p.add_argument('--max-mb', type=float, default=1.0)
     p = sub.add_parser('share')
     p.add_argument('upload_id')
     p.add_argument('--group', required=True)
@@ -295,6 +356,7 @@ def main():
     p.add_argument('upload_id')
     p.add_argument('directory')
     p.add_argument('--report')
+    p.add_argument('--max-mb', type=float, default=1.0)
     p = sub.add_parser('replace')
     p.add_argument('upload_id')
     p.add_argument('file')
@@ -330,11 +392,17 @@ def main():
         src = Path(a.directory).resolve()
         if not src.is_dir():
             sys.exit(f'not a directory: {src}')
-        body, ctype = multipart('file', 'upload.zip', zip_dir(src))
+        batches = zip_batches(src, a.max_mb)
+        body, ctype = multipart('file', 'upload.zip', batches[0])
         _, d = request('POST', '/uploads', token, data=body, headers={'Content-Type': ctype},
                        query={'upload_name': a.name, 'file_name': 'upload.zip'})
         uid = d['upload_id']
         print(f'created upload {uid} (unpublished)')
+        if len(batches) > 1:
+            wait(uid, token)
+            for k, b in enumerate(batches[1:], 2):
+                print(f'request {k}/{len(batches)}')
+                send_batch(uid, b, token)
         group = a.group or os.environ.get('NOMAD_GROUP')
         if a.no_wait and not group:
             print('open in GUI:', gui_url(uid))
@@ -371,25 +439,14 @@ def main():
         if d['data'].get('process_running'):
             sys.exit('upload is still processing; try again when it has finished')
         print(f"adding to {a.upload_id} '{d['data'].get('upload_name')}'")
-        # One zip: NOMAD unpacks it at the upload root and processes once (single-file PUTs sent
-        # back-to-back fail with "blocked by another process"). Re-sending the same files is
-        # harmless, so the PUT is retried if the connection drops.
-        body, ctype = multipart('file', 'batch.zip', zip_dir(src))
-        before = d['data'].get('complete_time')
-        for attempt in range(3):
-            code, _ = request('PUT', f'/uploads/{a.upload_id}/raw/', token, data=body, headers={'Content-Type': ctype},
-                              query={'wait_for_processing': 'false'}, timeout=600, idempotent=True)
-            if code not in (502, 503, 504) or started(a.upload_id, token, before):
-                break
-            # A gateway timeout does not tell whether the server received the files: if processing has not
-            # started after 10 minutes, they were lost. Re-sending is harmless.
-            print(f'  processing did not start: the files were not received; re-sending ({attempt + 2}/3)')
-        else:
-            sys.exit('the server did not receive the files after 3 attempts; try again later')
-        time.sleep(10)
-        u = wait(a.upload_id, token, every=20, limit=4 * 3600)
-        if u.get('complete_time') == before:
-            sys.exit('processing did not run: the upload still shows its previous state; nothing was added')
+        # Zips are unpacked at the upload root and processed together (single-file PUTs sent back-to-back
+        # fail with "blocked by another process"). Re-sending the same files is harmless, so a PUT is
+        # retried if the connection drops. Folders over --max-mb go in several requests, in dependency order.
+        batches = zip_batches(src, a.max_mb)
+        for k, b in enumerate(batches, 1):
+            if len(batches) > 1:
+                print(f'request {k}/{len(batches)}')
+            u = send_batch(a.upload_id, b, token)
         summarize(u, list_entries(a.upload_id, token), a.report)
     elif a.cmd == 'replace':
         root, f = Path(a.root).resolve(), Path(a.file).resolve()

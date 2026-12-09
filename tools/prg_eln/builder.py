@@ -4,6 +4,9 @@ The NOMAD patterns that every project needs, learned on central NOMAD 2.0.1 (doc
 
 - the shared core schema and the project schema are copied into <upload>/schema/;
 - `m_def` uses the raw form ../upload/raw/schema/<file>#<Section>;
+- or, with `schema_upload` (projects on the shared PRG schema upload, schema/shared_upload.yaml), no
+  schema files are copied and `m_def` points into that upload: ../uploads/<id>/raw/schema/<file>#<Section>.
+  Then every upload uses the same schema definitions, so NOMAD's search keys agree across projects;
 - every reference uses the processed-archive form ../upload/archive/mainfile/<path>#data
   (the raw form is not resolvable in the GUI and leaves workflow links empty);
 - no folder may be called raw/ (the GUI strips a leading raw/ from paths);
@@ -21,6 +24,15 @@ import yaml
 
 REPO = Path(__file__).resolve().parents[2]
 CORE_SCHEMA = REPO / 'schema/prg_eln.archive.yaml'
+SHARED = REPO / 'schema/shared_upload.yaml'
+
+
+def shared_schema_upload():
+    """The shared PRG schema upload: {'upload_id': ..., 'projects': [...]} from schema/shared_upload.yaml."""
+    d = yaml.safe_load(SHARED.read_text()) or {}
+    if not d.get('upload_id'):
+        raise ValueError(f'{SHARED}: no upload_id (create the schema upload first: tools/schema_upload.py)')
+    return d
 WORKFLOW = 'nomad.datamodel.metainfo.workflow.Workflow'
 
 
@@ -31,7 +43,7 @@ class UploadBuilder:
     (iCloud Drive, Dropbox, OneDrive) makes the sync service add 'name 2.ext' copies, which
     would then be uploaded as extra entries."""
 
-    def __init__(self, out, project_schema=None, generated_by='', readme=None):
+    def __init__(self, out, project_schema=None, generated_by='', readme=None, schema_upload=False):
         self.target = Path(out)
         o = self.target.resolve()
         if o == REPO or o in REPO.parents or o == Path.home() or (o / '.git').exists():
@@ -42,6 +54,11 @@ class UploadBuilder:
         self.project_schema = Path(project_schema).name if project_schema else None
         if project_schema:
             shutil.copy(project_schema, self.out / 'schema' / self.project_schema)
+        # Shared schema upload: entries are written with ../upload/raw/schema/ as usual; finish()
+        # points them at the shared upload and leaves the schema files out.
+        self.schema_upload = shared_schema_upload()['upload_id'] if schema_upload else None
+        if self.schema_upload and self.project_schema and self.project_schema not in shared_schema_upload().get('files', {}):
+            raise ValueError(f'{self.project_schema} is not in {SHARED} (files); add it and update the schema upload')
         self.generated_by = generated_by
         self.files = []
         self._sample_views = {}   # sample entry path -> curves and images to show on that sample's entry
@@ -124,6 +141,10 @@ class UploadBuilder:
         With `outgoing`, the written (new or changed) files are also copied there, at the same
         relative paths: that folder is what to add to the campaign's living upload."""
         self._write_sample_figures()
+        if self.schema_upload:
+            shutil.rmtree(self.out / 'schema')
+            for f in self.out.rglob('*.archive.yaml'):
+                f.write_text(f.read_text().replace('../upload/raw/schema/', f'../uploads/{self.schema_upload}/raw/schema/'))
         staged = {p.relative_to(self.out) for p in self.out.rglob('*') if p.is_file()}
         written, unchanged, removed = [], 0, 0
         for rel in sorted(staged):
