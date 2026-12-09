@@ -29,7 +29,7 @@
 | PRG schema | `oEI2c9aTTye-CJxeR-EBkQ` | 2 | the shared schema upload (core + AUPEP schema); [`schema/shared_upload.yaml`](../../schema/shared_upload.yaml) |
 
 All uploads are shared with the NOMAD group *Pozzo Research Group* (reviewers). P3HT, SILICA and CDSE: all entries processed without errors or warnings (updated 2026-12-08).
-TEST uploads from the shared-schema test (`cZl3bGFRTMO4X2-2VnBM8g`, `bGbv-PqvQK26er4Qc9bW1Q`, `Bpac9F98ReaU-1FXlKwYpQ`) remain; delete on request. To update one: rebuild, validate, `nomad_client.py add <upload_id> <folder>` (entry IDs kept). Delete uploads only on request.
+To update one: rebuild, validate, `nomad_client.py add <upload_id> <folder>` (entry IDs kept). Delete uploads only on request.
 
 ## Validation (2026-12-06)
 
@@ -67,7 +67,7 @@ After publication the uploads are frozen: new data for these projects goes into 
 
 Entries can use a schema stored in another upload (`m_def: ../uploads/<schema upload ID>/raw/schema/<file>#<Section>`). Then a field has the same search key in every upload, so NOMAD's own filters work across projects.
 
-- **Test:** TEST uploads on central NOMAD, shared with the group: schema `cZl3bGFRTMO4X2-2VnBM8g` (core + SILICA schema), projects A `bGbv-PqvQK26er4Qc9bW1Q` and B `Bpac9F98ReaU-1FXlKwYpQ` (a substance, a stock and a silica sample each).
+- **Test:** TEST uploads on central NOMAD, shared with the group: schema `cZl3bGFRTMO4X2-2VnBM8g` (core + SILICA schema), projects A `bGbv-PqvQK26er4Qc9bW1Q` and B `Bpac9F98ReaU-1FXlKwYpQ` (a substance, a stock and a silica sample each); deleted 2026-12-09 after the test.
 - **Results:** all entries processed; keys for `kind`, `lab_id`, `ctab_concentration` identical in A and B; one key filter (`kind = stock`; `ctab_concentration > 0`) found the entry in each upload; after replacing the schema file and reprocessing, keys were unchanged.
 - **Rule found:** in the schema upload, project schemas must point at the core with `../uploads/<schema upload ID>/raw/schema/prg_eln.archive.yaml#…`, not `../upload/…` (that resolves in the entry's upload: "Archive contains definitions that have validation errors").
 - **Caveats:** a key includes the entry's own type (`lab_id` of `PRGSample` and of `SilicaSolGelSample` are two keys); a schema change needs every dependent upload reprocessed; not yet tested: viewing by a second group member, publishing (a published upload probably needs its schema upload published, which freezes a schema version), entry pages and plots in the browser.
