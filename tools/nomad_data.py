@@ -68,7 +68,37 @@ def find(upload_id, entry_type, owner="visible"):
     return _query({"upload_id": upload_id, "entry_type": entry_type}, owner)
 
 
-def search(entry_type=None, uploads=None, owner="shared", **where):
+_OPS = {"=": lambda a, b: a == b, ">": lambda a, b: a > b, ">=": lambda a, b: a >= b,
+        "<": lambda a, b: a < b, "<=": lambda a, b: a <= b}
+
+
+def parameters(fields, prefix="parameters"):
+    """The parameters of a search result as {name: (value or text, unit)}; prefix "properties" for substances."""
+    return {n: (v if v is not None else t, u) for n, v, t, u in zip(
+        items(fields, prefix, "name"), _column(fields, prefix, "value"),
+        _column(fields, prefix, "text_value"), _column(fields, prefix, "unit"))}
+
+
+def _column(fields, prefix, key):
+    n = len(items(fields, prefix, "name"))
+    return [fields.get(f"{prefix}.{i}.{key}") for i in range(n)]
+
+
+def _matches(have, cond):
+    """cond: a text or number (equal), or (op, number) or (op, number, unit) with op in = > >= < <=."""
+    value, unit = have
+    if not isinstance(cond, tuple):
+        return value == cond
+    op, target, *target_unit = cond
+    if value is None or isinstance(value, str):
+        return False
+    if target_unit and target_unit[0] != (unit or ""):
+        import pint  # only needed when the query unit differs from the entry's unit
+        target = pint.UnitRegistry().Quantity(target, target_unit[0]).to(unit or "").magnitude
+    return _OPS[op](value, target)
+
+
+def search(entry_type=None, uploads=None, owner="shared", params=None, **where):
     """Entries from every project at once, each as a dict {field: value} (as from find).
 
     Searches your own uploads and all uploads shared with you or your NOMAD groups (published or
@@ -79,8 +109,17 @@ def search(entry_type=None, uploads=None, owner="shared", **where):
         search(kind="stock", uploads=UPLOADS.values())       # only the uploads named in UPLOADS
     Use this rather than NOMAD's field keys, which differ between uploads (each upload carries its
     own copy of the schema). Fields of repeated parts carry their position, as in find, with "__"
-    for the dots: search(components__0__name="PRG_SUB_RRa-P3HT_RiekeMetals-4007")."""
+    for the dots: search(components__0__name="PRG_SUB_RRa-P3HT_RiekeMetals-4007").
+
+    params matches parameters by name and value together (names from schema/parameters.yaml):
+        search(params={"pH": (">", 7)})                                        # pH above 7
+        search(params={"molar concentration of HAuCl4": (">=", 50, "umol/L")}) # converted to the entry's unit
+        search(params={"sonicated": "yes", "replicate number": 1})            # equal to a text or number
+    NOMAD's search keeps a parameter's name and value apart, so NOMAD returns every entry that has
+    these names and the pairs are checked here."""
     conditions = []
+    for name in params or {}:
+        conditions.append({"search_quantities": {"str_value.keyword": name}})
     if uploads:
         conditions.append({"upload_id:any": list(uploads)})
     if entry_type:
@@ -88,9 +127,12 @@ def search(entry_type=None, uploads=None, owner="shared", **where):
     for field, value in where.items():
         kind = {bool: "bool_value", int: "int_value", float: "float_value"}.get(type(value), "str_value.keyword")
         conditions.append({"search_quantities": {"path_archive": "data." + field.replace("__", "."), kind: value}})
-    if not where and not entry_type:
-        raise ValueError("give entry_type or at least one field condition")
-    return _query({"and": conditions}, owner)
+    if not where and not entry_type and not params:
+        raise ValueError("give entry_type, params or at least one field condition")
+    found = _query({"and": conditions}, owner)
+    if params:
+        found = [f for f in found if all(n in (p := parameters(f)) and _matches(p[n], c) for n, c in params.items())]
+    return found
 
 
 def _query(query, owner):

@@ -33,6 +33,7 @@ Leave unknown or not-applicable cells empty (never "n/a", "-" or 0). Rows starti
 - **Old names** go in `alias <type>` columns (`alias robot uuid`, `alias plate and well`).
 - **IDs** are made from run date and sample label. Never change a label once uploaded.
 - **`group`** puts runs and measurements together in the workflow graph.
+- **Design columns** are the project's variables (e.g. `ctab_concentration`). Today they are fields of the project schema; with rule G10 they will become parameters named from the group's shared terms (coming with the conversion of P3HT and SILICA).
 
 **By technique:**
 - **Plate reads (UV-Vis, PL):** one row per read with the plate in `container`; samples carry `holder` (the plate) and `position` (well); file columns are wells or sample labels. BioTek Gen5 exports are read directly.

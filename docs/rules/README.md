@@ -16,6 +16,7 @@
 | **G7** | **Record deviations, conflicts and open questions as issues**; never resolve them silently. | An undocumented conflict cannot be checked later. |
 | **G8** | **Upload as you go**, after each batch, session or beamtime, into the campaign's one **living upload**. Never delete and rebuild it. | Records are most complete right after the work; links stay valid. |
 | **G9** | **Keep a project README** ([template](../templates/PROJECT_README.md)): goals, approach, design space, what sample names mean. | Readers need context before numbers make sense. |
+| **G10** | **Use the group's words:** core entry types only (no project sample types). Every design variable, condition and result is a parameter: a **quantity** from [`schema/parameters.yaml`](../../schema/parameters.yaml) (e.g. molar concentration, temperature, diameter), the **subject** it is of (HAuCl4, particles) and a **condition** if needed (press 2, 300–340 nm); unit, uncertainty and method with the value. No term fits: add a general one there (never rename one). | One quantity, one name: the same variable is found in every project, including ones we do not yet run. |
 
 **Your notebook still matters.** NOMAD does not replace the laboratory notebook. Keep dated observations, surprises and failed attempts there as you work, following group and university policy. Write lab IDs in the notebook and the notebook page in the NOMAD run or sample; anything that changes how data should be read also goes into NOMAD as a note or issue (G7).
 

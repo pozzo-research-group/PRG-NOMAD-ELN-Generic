@@ -1,6 +1,6 @@
 # Rules: microscopy (TEM, STEM, SEM, AFM, optical)
 
-> Adds to the [rules for all data](README.md) (G1–G9). Standards: NeXus **NXem** (electron microscopy), **NXafm/NXstm** (scanning probe); calibrated OME-TIFF for optical.
+> Adds to the [rules for all data](README.md) (G1–G10). Standards: NeXus **NXem** (electron microscopy), **NXafm/NXstm** (scanning probe); calibrated OME-TIFF for optical.
 
 | # | Rule |
 |---|---|

@@ -1,6 +1,6 @@
 # Rules: synthesis and sample preparation
 
-> Adds to the [rules for all data](README.md) (G1–G9). For anyone making samples by hand, robot or both.
+> Adds to the [rules for all data](README.md) (G1–G10). For anyone making samples by hand, robot or both.
 
 | # | Rule |
 |---|---|
@@ -20,11 +20,11 @@
 
 | | Run | Each sample |
 |---|---|---|
-| **Required** | protocol + version, date, operator, mode (manual/robotic/hybrid), instruments, steps, inputs | ID, kind, design values, ingredients with amounts and source, container + position |
+| **Required** | protocol + version, date, operator, mode (manual/robotic/hybrid), instruments, steps, inputs | ID, kind, design parameters (G10), ingredients with amounts and source, container + position |
 | **Recommended** | atmosphere, temperatures, deviations, robot files and log, code version | yield, appearance, storage, aliases, notes |
 
 Units in headers (`temperature_C`, `volume_uL`, `concentration_M`). Name chemicals so PubChem finds them.
 
 **Files:** the campaign workbook; robot files as produced (script, input CSV, configuration, log), never only a summary; notebook scans when they explain the run.
 
-**Schema:** `PRGSubstance`, `PRGSample` (+ project section), `PRGComponent`, `PRGProtocol`/`PRGProcessStep`, `PRGSynthesisRun` (`run_files`, `code_version`).
+**Schema:** `PRGSubstance`, `PRGSample` (design variables as parameters, G10), `PRGComponent`, `PRGProtocol`/`PRGProcessStep`, `PRGSynthesisRun` (`run_files`, `code_version`).

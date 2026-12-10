@@ -1,6 +1,6 @@
 # Rules: optical spectroscopy (UV-Vis, PL, fluorescence, IR, Raman)
 
-> Adds to the [rules for all data](README.md) (G1–G9). Standard: NeXus **NXoptical_spectroscopy** (NXraman for Raman). For plate reads, the plate map (well → sample ID) is part of the data.
+> Adds to the [rules for all data](README.md) (G1–G10). Standard: NeXus **NXoptical_spectroscopy** (NXraman for Raman). For plate reads, the plate map (well → sample ID) is part of the data.
 
 | # | Rule |
 |---|---|

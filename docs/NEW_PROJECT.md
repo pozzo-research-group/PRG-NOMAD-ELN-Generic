@@ -1,8 +1,8 @@
 # Setting up a project
 
-> **For:** a student and mentor, once per project. Part B is for the mentor or Claude Code. Rules: [data rules](rules/README.md). Examples: [P3HT](../examples/p3ht-sis-preview/README.md) (manual), [SILICA](../examples/silica-solgel/README.md) (robotic), [CDSE](../examples/cdse-sonochem/README.md) (plates, spectroscopy).
+> **For:** a student and mentor, once per project. Part B is for the mentor or Claude Code. Rules: [data rules](rules/README.md). Examples: [P3HT](../examples/p3ht-sis-preview/README.md) (manual), [SILICA](../examples/silica-solgel/README.md) (robotic), [CDSE](../examples/cdse-sonochem/README.md) (plates, spectroscopy), [AUPEP](../examples/aupep-peptide-au/README.md) (shared schema upload). Their project schemas predate G10; new projects have none.
 
-A project adds only a README, its design variables and, for old data, a translator. Everything else is shared.
+A project adds only a README, its parameters (from the shared terms) and, for old data, a translator. Everything else, including the schema, is shared.
 
 ## Part A: decide and describe (student with mentor)
 
@@ -14,11 +14,10 @@ A project adds only a README, its design variables and, for old data, a translat
 
 ## Part B: the NOMAD side (mentor or Claude Code)
 
-6. **Project schema**: copy [`prg_silica.archive.yaml`](../examples/silica-solgel/schema/prg_silica.archive.yaml). One section extending `PRGSample` with one field per design variable (unit; a `tabular` name = workbook header; `str`, not `Enum`, for text).
-   - **Keep `nomad.datamodel.metainfo.plot.PlotSection` in its `base_sections`,** or sample plots will not render.
-   - In `projects.yaml`, set `sample_section` and optionally a `descriptor` template that builds labels from design columns (`{col:g}`, `{col:pct}`, `{col:sig}`, `{col:int}`).
-   - Fields another project could use go into the core schema (one reviewed pull request).
-   - **Shared schema upload** (new projects): add the schema to `files` in [`schema/shared_upload.yaml`](../schema/shared_upload.yaml), rebuild that upload (`python tools/schema_upload.py <dir>`, then `nomad_client.py add`), and build with `UploadBuilder(..., schema_upload=True)`. Example: [AUPEP](../examples/aupep-peptide-au/README.md).
+6. **Parameters, no project schema** (G10): list each design variable, condition and result as a term of [`schema/parameters.yaml`](../schema/parameters.yaml) with its subject and condition (e.g. quantity `molar concentration`, subject `HAuCl4`). If no term fits, add a general one there (one reviewed pull request; never rename a term).
+   - Build with `UploadBuilder(..., schema_upload=True)` (entries point at the shared schema upload) and write values with `param(quantity=…, subject=…, condition=…, value=…, unit=…, role=…, source=…)`; plain `PRGSample`, no project section.
+   - In `projects.yaml`, optionally a `descriptor` template that builds labels from design columns (`{col:g}`, `{col:pct}`, `{col:sig}`, `{col:int}`).
+   - The workbook route (`prg_batch.py`) still writes design columns as fields of a project schema; parameter columns come with the conversion of P3HT and SILICA (STATUS).
 7. **Old records** (new work needs no script): either fill a workbook from them (`examples/*/workbook/make_workbook.py`), or copy an example's `tools/build_upload.py` and keep only what is specific. The toolkit [`tools/prg_eln/`](../tools/prg_eln/__init__.py) provides:
    - `UploadBuilder` (iCloud-safe, reproducible) and `Minter` (IDs);
    - `component`, `alias`, `issue`, `step`, `local_time`;
@@ -37,7 +36,7 @@ A project adds only a README, its design variables and, for old data, a translat
 | No synthesis date | Earliest documented date, plus an issue |
 | Sources disagree | Prefer the record made at the time (robot file, instrument header); add a `conflict` issue with both values |
 | Amounts planned, not logged | `amount_source: planned`; an issue if the log is lost |
-| Undocumented column | Keep the values as a parameter; add an `undocumented meaning` issue |
+| Undocumented column | Keep the values as a parameter (quantity `legacy column`, subject = column header); add an `undocumented meaning` issue |
 | File belongs to no sample | Keep it unlinked; list it in a campaign issue |
 | Placeholders ("0", "nan", "unknown") | Leave blank |
 | Missing axis or metadata recoverable from sibling files | Use it, plus an issue saying where it came from |

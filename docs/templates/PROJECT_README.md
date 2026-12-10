@@ -43,7 +43,8 @@ Delete these comments and any section that truly does not apply.
 ## Design space
 
 <!-- The variables you change on purpose, their units and ranges, and how points were chosen
-     (grid, DOE, Sobol, optimizer). These are the typed fields of the project schema. -->
+     (grid, DOE, Sobol, optimizer). Each becomes a parameter: quantity from schema/parameters.yaml,
+     subject and condition, e.g. 'molar concentration of HAuCl4'. -->
 
 | Variable | Unit | Range | Notes |
 |---|---|---|---|

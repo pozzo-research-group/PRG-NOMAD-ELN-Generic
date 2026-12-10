@@ -3,7 +3,8 @@
 1. Lint (no NOMAD needed): every lab_id follows the ID conventions (tools/prg_eln/ids.py), every
    ../upload/archive/mainfile/<path> reference points to a file in the upload, no folder is raw/,
    no folder holds more than 100 entries, and scattering/spectroscopy measurements carry their
-   standard-format file (rule G4, docs/rules/FORMATS.md).
+   standard-format file (rule G4, docs/rules/FORMATS.md); on the shared schema upload, every
+   parameter has a quantity from schema/parameters.yaml, a matching name and unit (rule G10).
 2. Process every entry with the installed NOMAD (parser + normalizers), report errors/warnings,
    and save the processed archives as JSON.
 3. For every other file, report which NOMAD parser would claim it (an unexpected match becomes
@@ -29,6 +30,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from prg_eln.ids import PATTERNS  # noqa: E402
+from prg_eln.vocabulary import check_parameter  # noqa: E402
 
 from nomad.client import normalize_all
 from nomad.datamodel import EntryArchive, EntryMetadata
@@ -151,6 +153,20 @@ for f in sorted(upload.rglob('*')):
             lint.append(f'{rel}: no standard-format file (nexus_file); see docs/rules/FORMATS.md (rule G4)')
         elif not (upload / nx).exists():
             lint.append(f'{rel}: nexus_file {nx} is not in the upload')
+    # Rule G10: on the shared schema upload, every parameter has a quantity from schema/parameters.yaml
+    if _shared_ids:
+        def _params(x):
+            if isinstance(x, dict):
+                for k, v in x.items():
+                    if k in ('parameters', 'properties', 'values') and isinstance(v, list):
+                        yield from (p for p in v if isinstance(p, dict))
+                    else:
+                        yield from _params(v)
+            elif isinstance(x, list):
+                for v in x:
+                    yield from _params(v)
+        for problem in sorted({m for p in _params(data) for m in check_parameter(p)}):
+            lint.append(f'{rel}: {problem}')
     if lab_id and not any(p.match(lab_id) for p in PATTERNS.values()):
         lint.append(f'{rel}: lab_id {lab_id!r} does not follow the PRG ID conventions')
 if not (upload / 'README.md').exists():
