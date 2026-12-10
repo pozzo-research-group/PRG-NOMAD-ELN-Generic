@@ -6,7 +6,7 @@
 
 - Four projects (P3HT, SILICA, CDSE, AUPEP) are live on central NOMAD as private living uploads, all on the shared PRG schema upload with core sections and parameters only (rule G10). Code on `main` (PR #9 merged). Start new work on a branch.
 - Substances carry their chemistry (core v0.6): formula, molar mass, SMILES (PubChem, CID pinned in `tools/prg_eln/pubchem_cache.yaml`), BigSMILES for polymers, sequences for peptides, peptoids, DNA and RNA, and a 2D drawing. 3D structures were tried on NOMAD and dropped (its viewers do not show molecules well).
-- Uncommitted on `main` (2026-12-10): PS-PI-PS molecular weight corrected (Mn 150.204 kg/mol; Mw 217 kg/mol as a parameter; live P3HT updated); validator reports fields NOMAD ignores; P3HT static preview removed; docs shortened.
+- PR #10 (open, 2026-12-10): PS-PI-PS molecular weights (Mn 150.204 kg/mol; Mw 217 kg/mol as a parameter; live P3HT updated); validator reports fields NOMAD ignores; AUPEP ready to publish; docs shortened.
 
 ## Uploads on central NOMAD (private, unpublished)
 
@@ -62,7 +62,7 @@ The four examples are enough as references. Further projects test whether schema
 
 ## Next steps
 
-1. Commit the uncommitted work above (user's go-ahead).
+1. Review and merge PR #10.
 2. Publication steps above; check the token step in USING_NOMAD_DATA against NOMAD's user menu.
 3. Review with the group (START_HERE, rules, one example, the validation report); settle PLAN Q7–Q13.
 4. Pilot one active project with a workbook and living upload; measure the effort; add its key figure to `reproduce_paper_figures.py`.
