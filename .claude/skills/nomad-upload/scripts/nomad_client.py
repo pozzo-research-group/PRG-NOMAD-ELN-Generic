@@ -20,7 +20,10 @@ Commands:
   larger requests (HTTP 413; 3.7 MB refused on 2026-12-09). Larger folders go in several requests, in
   dependency order (inventory, protocols, samples, runs, data files, measurements, analyses, campaign).
   replace UPLOAD_ID FILE --root DIR      re-send one file (path relative to DIR) and reprocess it (uploads:write)
-  remove UPLOAD_ID PATH...               delete files from an unpublished upload (not entry files: their IDs would go)
+  remove UPLOAD_ID PATH... [--retire-schema]
+                                         delete files from an unpublished upload (not entry files: their IDs would
+                                         go); --retire-schema allows schema/<file>.archive.yaml copies that no
+                                         entry uses any more (after moving to the shared schema upload)
   metadata UPLOAD_ID [--name N] [--description TEXT] [--reference URL ...] [--dataset NAME]
                                          set the upload's name and references (replacing them) and put all its
                                          entries in a dataset of yours (created if new; also after publishing)
@@ -364,6 +367,8 @@ def main():
     p = sub.add_parser('remove')
     p.add_argument('upload_id')
     p.add_argument('paths', nargs='+')
+    p.add_argument('--retire-schema', action='store_true',
+                   help='allow schema/<file>.archive.yaml: a schema copy no entry uses any more (rule G10 conversion)')
     p = sub.add_parser('metadata')
     p.add_argument('upload_id')
     p.add_argument('--name')
@@ -462,7 +467,10 @@ def main():
         if d['data'].get('published'):
             sys.exit('upload is published; published uploads cannot be changed')
         for path in a.paths:
-            if path.endswith(('.archive.yaml', '.archive.json', '.nxs')):
+            schema_copy = re.fullmatch(r'schema/[^/]+\.archive\.yaml', path)
+            if a.retire_schema and not schema_copy:
+                sys.exit(f'--retire-schema only removes schema/<file>.archive.yaml, not {path}')
+            if path.endswith(('.archive.yaml', '.archive.json', '.nxs')) and not (a.retire_schema and schema_copy):
                 sys.exit(f'refusing to remove {path}: it is an entry file (its entry ID would be lost)')
         for path in a.paths:
             wait(a.upload_id, token, every=10)

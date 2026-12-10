@@ -22,17 +22,17 @@ import h5py
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / 'tools'))
 from prg_eln.builder import (UploadBuilder, alias, component, entry_stem, issue, link, local_time,  # noqa: E402
-                             param, ref, step, subworkflow, task, workflow)
+                             param, ref, step, subject_of, subworkflow, task, workflow)
 from prg_eln.ids import Minter, instrument_id, protocol_id, substance_id  # noqa: E402
 from prg_eln.nxcansas import read_columns, read_xsact, write_nxcansas, xsact_to_nxcansas  # noqa: E402
 
 DATA, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 BATCH = DATA / 'synthesis_experiment_files/batch_synthesis'
 SCAT = DATA / 'scattering_data'
-B = UploadBuilder(OUT, project_schema=HERE.parent / 'schema/prg_silica.archive.yaml', readme=HERE.parent / 'project/README.md',
+B = UploadBuilder(OUT, readme=HERE.parent / 'project/README.md', schema_upload=True,
                   generated_by='examples/silica-solgel/tools/build_upload.py from Zenodo 10.5281/zenodo.16994907.')
 ID = Minter('SILICA')
-core, proj = B.core, B.proj
+core = B.core
 PAPER = 'Pelkie et al., Digital Discovery 2025, 4, 3018'
 XEUSS_TZ, APS_TZ = 'America/Los_Angeles', 'America/Chicago'
 
@@ -211,6 +211,13 @@ CONTROL_NOTES = {
     '5': 'Synthesized later in the campaign. ESI Fig. S2: different low-q behaviour indicating aggregation, '
          'attributed to a sample-specific discrepancy.',
 }
+# Design variables (paper Table 1): quantity, substance, column of the robot sample table, unit
+DESIGN = [('volume fraction', 'teos', 'TEOS volume fraction', None),
+          ('volume fraction', 'nh4oh', 'Ammonium hydroxide volume fraction', None),
+          ('volume fraction', 'water', 'Water volume fraction', None),
+          ('volume fraction', 'etoh', 'Ethanol volume fraction', None),
+          ('mass concentration', 'ctab', 'CTAB concentration [mg/mL]', 'mg/mL'),
+          ('mass concentration', 'f127', 'Pluronic F127 concentration [mg/mL]', 'mg/mL')]
 VOLUMES = [('ethanol_volume', 'etoh'), ('water_volume', 'water'), ('ammonia_volume', 'nh4oh'),
            ('ctab_volume', 'ctab'), ('F127_volume', 'f127'), ('teos_volume', 'teos')]
 # Sample descriptor = the composition, so names say what differs between samples:
@@ -255,20 +262,16 @@ for row in table:
     if row['SAXS filename'] == 'None':
         issues.append(issue('missing information', 'No laboratory SAXS curve in the published dataset.', 'measurements'))
     path = B.write(f'samples/{sid}.archive.yaml', {
-        'm_def': proj('SilicaSolGelSample'), 'name': sid, 'lab_id': sid, 'sample_label': desc,
+        'm_def': core('PRGSample'), 'name': sid, 'lab_id': sid, 'sample_label': desc,
         'kind': 'reference/control' if is_control else 'final', 'status': 'complete',
         'description': f'{description} {LEGEND}',
-        'teos_volume_fraction': float(row['TEOS volume fraction']),
-        'ammonia_volume_fraction': float(row['Ammonium hydroxide volume fraction']),
-        'water_volume_fraction': float(row['Water volume fraction']),
-        'ethanol_volume_fraction': float(row['Ethanol volume fraction']),
-        'ctab_concentration': float(row['CTAB concentration [mg/mL]']),
-        'f127_concentration': float(row['Pluronic F127 concentration [mg/mL]']),
         'total_volume': TARGET_ML,
         'components': comps,
         'aliases': aliases,
-        'parameters': [param('position in planned synthesis order (0-based row of the robot sample table)', order,
-                             role='observed', source='translated from existing records')],
+        'parameters': [param(quantity=q, subject=subject_of(SUB[k]), value=float(row[col]), unit=u, role='design',
+                             source='translated from existing records') for q, k, col, u in DESIGN]
+                      + [param(quantity='order position', condition='planned synthesis order, 0-based row of the robot sample table',
+                               value=order, role='observed', source='translated from existing records')],
         'issues': issues,
     })
     samples.append(dict(path=path, lab_id=sid, label=desc, uuid=uid, row=row))

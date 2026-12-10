@@ -1,16 +1,18 @@
 """Read our NOMAD data from Python: a small helper for notebooks and scripts.
 
     import sys; sys.path.insert(0, "tools")          # from the repository root
-    from nomad_data import whoami, find, search, entry, nexus, items, UPLOADS
+    from nomad_data import whoami, find, search, parameters, with_parameters, entry, nexus, items, UPLOADS
 
 Needs numpy, h5py (and pandas, matplotlib for the examples in docs/USING_NOMAD_DATA.md).
 The token comes from NOMAD_TOKEN in the environment or in the repository's .env file; it is never
 printed. Outside the repository, copy this file next to your notebook and set NOMAD_TOKEN.
 """
+import fnmatch
 import http.client
 import io
 import json
 import os
+import re
 import time
 import urllib.request
 from pathlib import Path
@@ -63,7 +65,7 @@ def whoami():
 def find(upload_id, entry_type, owner="visible"):
     """All entries of one type in an upload, each as a dict {field: value}.
 
-    Field names are those of the schema (e.g. "press_temperature"); repeated parts are numbered
+    Field names are those of the schema (e.g. "total_volume"; parameters: see parameters()); repeated parts are numbered
     ("samples.0.lab_id", "components.1.name"). A blank field is absent: read it with .get()."""
     return _query({"upload_id": upload_id, "entry_type": entry_type}, owner)
 
@@ -79,9 +81,21 @@ def parameters(fields, prefix="parameters"):
         _column(fields, prefix, "text_value"), _column(fields, prefix, "unit"))}
 
 
+def with_parameters(fields):
+    """The fields of a result plus one entry per parameter, keyed by its name (value, or text for text
+    parameters), ready for a table: pd.DataFrame(with_parameters(s) for s in find(upload, "PRGSample"))."""
+    return {**fields, **{n: v for n, (v, u) in parameters(fields).items()}}
+
+
 def _column(fields, prefix, key):
     n = len(items(fields, prefix, "name"))
     return [fields.get(f"{prefix}.{i}.{key}") for i in range(n)]
+
+
+def _quantity_of(pattern):
+    """The quantity part of a parameter name or pattern: 'molar concentration of peptide-*' -> 'molar concentration'."""
+    head = re.split(r"[*?\[]", pattern)[0]
+    return head.rsplit(" of ", 1)[0].strip() if " of " in head else head.split(" (")[0].strip()
 
 
 def _matches(have, cond):
@@ -105,7 +119,7 @@ def search(entry_type=None, uploads=None, owner="shared", params=None, **where):
     not), which can include other groups' uploads; uploads=[...] limits it to some upload IDs.
     Conditions are exact field values; entry_type may be one type or a list:
         search(kind="stock")                                 # stock solutions of all projects
-        search(entry_type=["P3HTFilmSample", "CdSeSample"])  # samples of two projects
+        search(entry_type="PRGSample", kind="final")        # final samples of every project
         search(kind="stock", uploads=UPLOADS.values())       # only the uploads named in UPLOADS
     Use this rather than NOMAD's field keys, which differ between uploads (each upload carries its
     own copy of the schema). Fields of repeated parts carry their position, as in find, with "__"
@@ -114,12 +128,13 @@ def search(entry_type=None, uploads=None, owner="shared", params=None, **where):
     params matches parameters by name and value together (names from schema/parameters.yaml):
         search(params={"pH": (">", 7)})                                        # pH above 7
         search(params={"molar concentration of HAuCl4": (">=", 50, "umol/L")}) # converted to the entry's unit
-        search(params={"sonicated": "yes", "replicate number": 1})            # equal to a text or number
+        search(params={"treatment (sonication)": "yes", "replicate number": 1})  # equal to a text or number
+        search(params={"molar concentration of peptide-*": (">", 50, "umol/L")})  # any peptide (* ? [] patterns)
     NOMAD's search keeps a parameter's name and value apart, so NOMAD returns every entry that has
     these names and the pairs are checked here."""
     conditions = []
-    for name in params or {}:
-        conditions.append({"search_quantities": {"str_value.keyword": name}})
+    for name in params or {}:   # narrow on the server; names and values are paired below
+        conditions.append({"search_quantities": {"str_value.keyword": _quantity_of(name) if _WILD.search(name) else name}})
     if uploads:
         conditions.append({"upload_id:any": list(uploads)})
     if entry_type:
@@ -131,8 +146,17 @@ def search(entry_type=None, uploads=None, owner="shared", params=None, **where):
         raise ValueError("give entry_type, params or at least one field condition")
     found = _query({"and": conditions}, owner)
     if params:
-        found = [f for f in found if all(n in (p := parameters(f)) and _matches(p[n], c) for n, c in params.items())]
+        found = [f for f in found if all(_any_match(parameters(f), n, c) for n, c in params.items())]
     return found
+
+
+_WILD = re.compile(r"[*?\[]")
+
+
+def _any_match(have, name, cond):
+    if not _WILD.search(name):
+        return name in have and _matches(have[name], cond)
+    return any(fnmatch.fnmatchcase(n, name) and _matches(v, cond) for n, v in have.items())
 
 
 def _query(query, owner):

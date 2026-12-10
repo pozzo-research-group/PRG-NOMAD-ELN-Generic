@@ -81,15 +81,26 @@ samples, measurements = [], []
 by_path = {}
 for f in sorted((UP / 'samples').glob('*.archive.yaml')):
     by_path[f'samples/{f.name}'] = load(f)
+def pv(s):
+    """A sample's parameters as {name: value or text} (rule G10)."""
+    return {p['name']: p.get('value', p.get('text_value')) for p in s.get('parameters', [])}
+
+
+# workbook column (parameter name [unit]) -> parameter name in the translator's upload
+DESIGN = {'role of PS-PI-PS': 'role of PS-PI-PS', 'role of chloroform': 'role of chloroform',
+          'role of RRa-P3HT': 'role of RRa-P3HT', 'mass fraction of RRa-P3HT': 'mass fraction of RRa-P3HT',
+          'mode (press)': 'mode (press)', 'temperature (press) [degC]': 'temperature (press)',
+          'duration (press 1) [minute]': 'duration (press 1)', 'duration (press 2) [minute]': 'duration (press 2)',
+          'duration (press 3) [minute]': 'duration (press 3)', 'duration (rest) [minute]': 'duration (rest)'}
 for path, s in by_path.items():
-    t = s.get('press_temperature')
+    p = pv(s)
+    t = p.get('temperature (press)')
     castfilm = s['kind'] == 'intermediate'
+    loc = s.get('location', {})
     row = {'run': 'cast' if (t is None or castfilm) else f'press{int(t)}', 'sample_label': s['sample_label'],
-           'kind': s['kind'], 'holder': s.get('holder', ''), 'position': s.get('position', '')}
-    for col in ('matrix', 'solvent', 'conjugated_polymer', 'cp_weight_percent', 'press_mode'):
-        row[col] = s.get(col, '')
-    if t is not None and not castfilm:
-        row.update(press_temperature_C=t, press_time_1_min=5, press_time_2_min=5, press_time_3_min=15, rest_time_min=30)
+           'kind': s['kind'], 'holder': loc.get('container', ''), 'position': loc.get('position', '')}
+    for col, name in DESIGN.items():
+        row[col] = p.get(name, '')
     for c in s.get('components', []):
         key = 'RRa-P3HT' if 'P3HT' in c['name'] else 'SIS'
         row[f'amount {key} [wt%]'] = round(100 * c['mass_fraction'], 4)
@@ -105,7 +116,7 @@ for path, s in by_path.items():
 for f in sorted((UP / 'measurements').glob('*.archive.yaml')):
     m = load(f)
     label = m['samples'][0]['lab_id'].split('_')[2]
-    t = next(s.get('press_temperature') for s in by_path.values() if s['sample_label'] == label)
+    t = next(pv(s).get('temperature (press)') for s in by_path.values() if s['sample_label'] == label)
     src = m['data_file'].split('/')[-1]
     root = (HERE / ESI).resolve()
     series = root / ('SAXS_solid/Radially_Aligned/RRa-P3HT' if m['technique'] == 'SAXS' else 'USAXS_solid/150_RRa_P3HT')
@@ -118,8 +129,7 @@ for f in sorted((UP / 'measurements').glob('*.archive.yaml')):
         data_reduction=m.get('data_reduction', ''), group='As cast' if t is None else f'Pressed {int(t)} °C',
         issue='' if m.get('datetime') else 'Measurement date not in the file; series date used.'))
 
-design = ['matrix', 'solvent', 'conjugated_polymer', 'cp_weight_percent', 'press_mode', 'press_temperature_C',
-          'press_time_1_min', 'press_time_2_min', 'press_time_3_min', 'rest_time_min']
+design = list(DESIGN)
 extra = sorted({k for r in samples for k in r if k.startswith(('amount ', 'alias '))})
 sheets = {
     'campaign': (['field', 'value'], [{'field': f, 'value': v} for f, v in campaign]),

@@ -25,7 +25,7 @@ import openpyxl
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / 'tools'))
 from prg_eln.batch import descriptor_from_template  # noqa: E402
-from prg_eln.builder import (UploadBuilder, alias, component, entry_stem, issue, link, local_time, param,  # noqa: E402
+from prg_eln.builder import (UploadBuilder, alias, component, entry_stem, issue, link, local_time, param, subject_of,  # noqa: E402
                              ref, step, subworkflow, task, workflow)
 from prg_eln.ids import PROJECTS, Minter, instrument_id, protocol_id, substance_id  # noqa: E402
 from prg_eln.nxcansas import read_xsact, xsact_to_nxcansas  # noqa: E402
@@ -37,10 +37,10 @@ OUTGOING = Path(sys.argv[4]) if len(sys.argv) > 4 else None   # new or changed f
 SPEC = DATA / 'Spectral_Data'
 FILES = SPEC / 'Spectral_Data_Files'
 SAXS = DATA / 'SAXS_Data'
-B = UploadBuilder(OUT, project_schema=HERE.parent / 'schema/prg_cdse.archive.yaml', readme=HERE.parent / 'project/README.md',
+B = UploadBuilder(OUT, readme=HERE.parent / 'project/README.md', schema_upload=True,
                   generated_by='examples/cdse-sonochem/tools/build_upload.py from Zenodo 10.5281/zenodo.7709445.')
 ID = Minter('CDSE')
-core, proj = B.core, B.proj
+core = B.core
 PAPER = 'Politi et al., Digital Discovery 2023, 2, 1042'
 TZ = 'America/Los_Angeles'
 TEMPLATE = PROJECTS['CDSE']['descriptor']
@@ -208,6 +208,28 @@ RESULT_COLS = [('abs_peak_wavelength', ('Run_{r}_peak_position',)),
                ('abs_mean_300_340nm', ('Run_{r}_abs_avg', 'Run_{r}_peak_abs_avg')),
                ('estimated_diameter', ('Run_{r}_Diameter',)), ('pl_peak_wavelength', ('Run_{r}_Pl_Peak_Position',)),
                ('pl_peak_intensity', ('Run_{r}_Pl_Peak_Intensity',)), ('stokes_shift', ('Run_{r}_Stokes_shift',))]
+PUBLISHED = 'published analysis (CdSe_Summary_Final.csv)'
+# result field -> parameter (rule G10; schema/parameters.yaml); descriptions from the former CdSeSample schema
+RESULT_PARAM = {
+    'abs_peak_wavelength': dict(quantity='peak wavelength', subject='absorbance', condition='first excitonic peak', unit='nm'),
+    'abs_mean_300_340nm': dict(quantity='absorbance', condition='mean 300-340 nm'),
+    'estimated_diameter': dict(quantity='diameter', subject='particles', unit='nm',
+                               method='estimated from the first excitonic peak (published analysis)'),
+    'pl_peak_wavelength': dict(quantity='peak wavelength', subject='photoluminescence', condition='excitation 325 nm', unit='nm'),
+    'pl_peak_intensity': dict(quantity='peak intensity', subject='photoluminescence', condition='diluted 1:100'),
+    'stokes_shift': dict(quantity='Stokes shift', unit='nm'),
+}
+
+
+def design_params(cd, se, oa, oam, sonicated, rep=None):
+    """Design variables of a sample as parameters: molar concentrations, sonication, replicate."""
+    out = [param(quantity='molar concentration', subject=subject_of(CHEM[k]), value=float(v), unit='mol/L', role='design',
+                 source='translated from existing records') for k, v in (('Cd', cd), ('Se', se), ('OA', oa), ('OAm', oam))]
+    out.append(param(quantity='treatment', condition='sonication', text='yes' if sonicated else 'no', role='design',
+                     source='translated from existing records'))
+    if rep is not None:
+        out.append(param(quantity='replicate number', value=rep, role='design', source='translated from existing records'))
+    return out
 _summary_cols = set(next(iter(summary.values())))
 for _field, _cols in RESULT_COLS:
     for _r in (1, 2, 3):
@@ -238,13 +260,13 @@ def make_sample(rep, code, stage):
     sid = ID.sample(label, date)
     # one folder per plate (<= 96 entries): NOMAD warns when a folder holds many entry files
     sub = (f'r1-formulated/plate{c["plate"]}' if stage == 'formulated' else f'r{rep}/plate{c["plate"]}')
-    d = {'m_def': proj('CdSeSample'), 'name': sid, 'lab_id': sid, 'sample_label': label,
+    d = {'m_def': core('PRGSample'), 'name': sid, 'lab_id': sid, 'sample_label': label,
          'kind': 'intermediate' if stage == 'formulated' else 'final', 'status': 'complete',
          'description': (f'Precursor mixture in well {code} of replicate {rep}, measured before sonication.'
                          if stage == 'formulated' else f'Well {code} of replicate {rep}.'),
-         'cd_acetate_concentration': c['cd_acetate_M'], 'se_concentration': c['se_M'],
-         'oleic_acid_concentration': c['oleic_acid_M'], 'oleylamine_concentration': c['oleylamine_M'],
-         'total_volume': 0.5, 'replicate': rep, 'sonicated': stage == 'sonicated',
+         'total_volume': 0.5,
+         'parameters': design_params(c['cd_acetate_M'], c['se_M'], c['oleic_acid_M'], c['oleylamine_M'],
+                                     stage == 'sonicated', rep),
          'components': components_for(c, rep),
          'location': {'container': f'CDSE-r{rep}-plate{c["plate"]}', 'position': c['well']},
          'aliases': [alias('lab label', code), alias('plate and well', f'r{rep}-plate{c["plate"]}:{c["well"]}')]}
@@ -252,15 +274,13 @@ def make_sample(rep, code, stage):
         d['aliases'].append(alias('lab label', c['uid']))
     if stage == 'sonicated':
         s = summary[code]
-        params = []
         for field, cols in RESULT_COLS:
             col = next(c.format(r=rep) for c in cols if c.format(r=rep) in s)
             v = s[col]
             if v not in ('NA', ''):
-                d[field] = float(v)
-                params.append(field)
-        if params:
-            d['parameters'] = [param('optical results', text=', '.join(params), role='result', source='derived')]
+                spec = dict(RESULT_PARAM[field])
+                spec.setdefault('method', PUBLISHED)
+                d['parameters'].append(param(**spec, value=float(v), role='result', source='derived'))
     if rep == 1 and stage == 'sonicated':
         d['derived_from'] = [ref(samples[(1, code, 'formulated')]['path'])]
     iss = date_issue(rep)
@@ -456,13 +476,12 @@ for name, v in SX.items():
         label = descriptor_from_template(TEMPLATE, design) + '-sx' + ('' if sonicated else '-unsonicated')
         sid = ID.sample(label, SX_DATE)
         path = B.write(f'samples/saxs_subset/{sid}.archive.yaml', {
-            'm_def': proj('CdSeSample'), 'name': sid, 'lab_id': sid, 'sample_label': label,
+            'm_def': core('PRGSample'), 'name': sid, 'lab_id': sid, 'sample_label': label,
             'kind': 'final' if sonicated else 'reference/control', 'status': 'complete',
             'description': f'SAXS subset sample {name}, {"sonicated" if sonicated else "formulated but not sonicated"} '
                            f'(well {well}). The subset was made again for SAXS ({PAPER}, section 3.4).',
-            'cd_acetate_concentration': float(v['cd']), 'se_concentration': float(v['se']),
-            'oleic_acid_concentration': float(v['oa']), 'oleylamine_concentration': float(v['oam']),
-            'total_volume': 0.5, 'sonicated': sonicated,
+            'total_volume': 0.5,
+            'parameters': design_params(v['cd'], v['se'], v['oa'], v['oam'], sonicated),
             'components': components_for({'cd_acetate_M': v['cd'], 'se_M': v['se'], 'oleic_acid_M': v['oa'],
                                           'oleylamine_M': v['oam']}, rep=None),
             'location': {'container': 'CDSE-saxs-subset-plate', 'position': well},
@@ -580,19 +599,21 @@ for stage, sonicated in (('POST', True), ('PRE', False)):
         stats = next(f for f in files if 'stats_radius' in f.name)
         lines = [line.split() for line in open(stats) if line.strip()]
         st = dict(zip(lines[0], lines[1]))
-        pars = [param('mean radius (volume-weighted)', float(st['mean']) * 1e9, 'nm', role='result', source='parsed'),
-                param('mean radius uncertainty', float(st['meanStd']) * 1e9, 'nm', role='result', source='parsed'),
-                param('radius variance', float(st['variance']) * 1e18, 'nm^2', role='result', source='parsed'),
-                param('skew', float(st['skew']), role='result', source='parsed'),
-                param('kurtosis', float(st['kurtosis']), role='result', source='parsed'),
-                param('radius range of the histogram', text=f'{float(st["lower"]) * 1e9:g}-{float(st["upper"]) * 1e9:g} nm',
-                      role='fixed', source='parsed')]
+        R = dict(quantity='radius', subject='particles', method='McSAS (spheres)', source='parsed')
+        pars = [param(**R, statistic='mean', condition='volume-weighted', value=float(st['mean']) * 1e9, unit='nm',
+                      uncertainty=float(st['meanStd']) * 1e9, role='result'),
+                param(**R, statistic='variance', condition='volume-weighted', value=float(st['variance']) * 1e18, unit='nm^2', role='result'),
+                param(**R, statistic='skewness', condition='volume-weighted', value=float(st['skew']), role='result'),
+                param(**R, statistic='kurtosis', condition='volume-weighted', value=float(st['kurtosis']), role='result'),
+                param(quantity='fit setting', subject='histogram radius range', method='McSAS (spheres)', source='parsed',
+                      text=f'{float(st["lower"]) * 1e9:g}-{float(st["upper"]) * 1e9:g} nm', role='fixed')]
         fp = fitpar.get(('Post-Diluted' if sonicated else 'Pre-Diluted', name))
         if fp and isinstance(fp[0], (int, float)):
-            pars += [param('fit q-range start (as given in the parameter table)', fp[0], role='fixed', source='translated from existing records'),
-                     param('fit q-range end (as given in the parameter table)', fp[1], role='fixed', source='translated from existing records'),
-                     param('convergence criterion X2', fp[2], role='fixed', source='translated from existing records'),
-                     param('background fitted', text=str(fp[3]), role='fixed', source='translated from existing records')]
+            T = dict(role='fixed', source='translated from existing records')
+            pars += [param(quantity='other', subject='fit q-range start, unit not stated', value=fp[0], **T),   # q-range: see issue
+                     param(quantity='other', subject='fit q-range end, unit not stated', value=fp[1], **T),
+                     param(quantity='convergence criterion', condition='X2', value=fp[2], **T),
+                     param(quantity='fit setting', subject='background fitted', text=str(fp[3]), **T)]
         fits.append(B.write(f'analysis/{fid}.archive.yaml', {
             'm_def': core('PRGAnalysis'), 'name': fid, 'lab_id': fid, 'method': 'McSAS size-distribution fit',
             'software': 'McSAS', 'code_reference': 'https://github.com/BAMresearch/McSAS',
@@ -612,9 +633,10 @@ CMP = B.write(f'analysis/{cmp_id}.archive.yaml', {
     'description': 'Peak position and diameter per subset composition (SAXS_Sample_Composition.xlsx), compared with SAXS.',
     'inputs': [{'name': uvid, 'reference': ref(SX_UV)}] + [{'name': m['id'], 'reference': ref(m['path'])} for m in saxs_meas.values()],
     'result_files': cmp_files,
-    'parameters': [param(f'{n}: UV-Vis peak position', v['peak'], 'nm', role='result', source='translated from existing records')
-                   for n, v in SX.items()] + [param(f'{n}: diameter', v['diam'], 'nm', role='result', source='translated from existing records')
-                                              for n, v in SX.items()],
+    'parameters': [param(quantity='peak wavelength', subject='absorbance', condition=n, value=v['peak'], unit='nm',
+                         role='result', source='translated from existing records') for n, v in SX.items()]
+                  + [param(quantity='diameter', subject='particles', condition=n, value=v['diam'], unit='nm',
+                           role='result', source='translated from existing records') for n, v in SX.items()],
     'issues': [issue('undocumented meaning', 'The table does not say whether peak position and diameter refer to the '
                      'sonicated or the unsonicated well; they are kept per composition here.', 'parameters')]})
 

@@ -82,3 +82,36 @@ def check_parameter(p):
     except Exception:  # noqa: BLE001 (pint raises several error types for unknown units)
         problems.append(f'parameter {label!r}: unit {unit!r} is not a pint unit')
     return problems
+
+
+def parse_parameter_name(name):
+    """The fields of a parameter name, or None if it does not start with a listed term:
+    'radius of particles (mean, volume-weighted)' -> {'quantity': 'radius', 'subject': 'particles',
+    'statistic': 'mean', 'condition': 'volume-weighted'}. Inverse of parameter_name()."""
+    for q in sorted(terms(), key=len, reverse=True):          # longest first: 'radius of gyration' before 'radius'
+        if name != q and not name.startswith((q + ' of ', q + ' (')):
+            continue
+        rest, subject, extra = name[len(q):], None, None
+        if rest.endswith(')') and ' (' in rest:
+            rest, extra = rest[:rest.index(' (')], rest[rest.index(' (') + 2:-1]
+        if rest.startswith(' of '):
+            subject = rest[4:]
+        elif rest:
+            continue
+        statistic, condition = None, extra
+        if extra:
+            head, _, tail = extra.partition(', ')
+            if head in STATISTICS:
+                statistic, condition = head, tail or None
+        if parameter_name(q, subject, condition, statistic) == name:
+            return {'quantity': q, 'subject': subject, 'condition': condition, 'statistic': statistic}
+    return None
+
+
+def parse_column(header):
+    """A workbook column 'molar concentration of HAuCl4 [mM]' -> (name, fields, unit), or None if the header is
+    not a parameter name. The unit in brackets is optional (none for text and dimensionless terms)."""
+    import re
+    m = re.match(r'^\s*(.+?)\s*(?:\[([^\]]*)\])?\s*$', header)
+    fields = parse_parameter_name(m.group(1)) if m else None
+    return (m.group(1), fields, (m.group(2) or '').strip()) if fields else None

@@ -248,6 +248,15 @@ def component(system, amount_source, name=None, **amounts):
 
 
 # ------------------------------------------------------------ small pieces
+def subject_of(substance):
+    """The subject name of a substance for parameters (rule G10): the <substance> part of its PRG_SUB_ ID,
+    from the ID or the entry path, e.g. 'PRG_SUB_HAuCl4-trihydrate_SigmaAldrich' -> 'HAuCl4-trihydrate'."""
+    stem = entry_stem(substance) if '/' in substance or substance.endswith('.archive.yaml') else substance
+    if not stem.startswith('PRG_SUB_'):
+        raise ValueError(f'{substance!r} is not a PRG_SUB_ substance ID')
+    return stem.split('_')[2]
+
+
 def step(name, action, duration_s=None, temperature_c=None, comment=None, **extra):
     s = {'name': name, 'action': action}
     if duration_s is not None:

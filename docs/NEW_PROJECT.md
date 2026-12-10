@@ -1,6 +1,6 @@
 # Setting up a project
 
-> **For:** a student and mentor, once per project. Part B is for the mentor or Claude Code. Rules: [data rules](rules/README.md). Examples: [P3HT](../examples/p3ht-sis-preview/README.md) (manual), [SILICA](../examples/silica-solgel/README.md) (robotic), [CDSE](../examples/cdse-sonochem/README.md) (plates, spectroscopy), [AUPEP](../examples/aupep-peptide-au/README.md) (shared schema upload). Their project schemas predate G10; new projects have none.
+> **For:** a student and mentor, once per project. Part B is for the mentor or Claude Code. Rules: [data rules](rules/README.md). Examples: [P3HT](../examples/p3ht-sis-preview/README.md) (manual), [SILICA](../examples/silica-solgel/README.md) (robotic), [CDSE](../examples/cdse-sonochem/README.md) (plates, spectroscopy), [AUPEP](../examples/aupep-peptide-au/README.md) (shared schema upload). All four follow G10: core sections and parameters only.
 
 A project adds only a README, its parameters (from the shared terms) and, for old data, a translator. Everything else, including the schema, is shared.
 
@@ -17,7 +17,7 @@ A project adds only a README, its parameters (from the shared terms) and, for ol
 6. **Parameters, no project schema** (G10): list each design variable, condition and result as a term of [`schema/parameters.yaml`](../schema/parameters.yaml) with its subject and condition (e.g. quantity `molar concentration`, subject `HAuCl4`). If no term fits, add a general one there (one reviewed pull request; never rename a term).
    - Build with `UploadBuilder(..., schema_upload=True)` (entries point at the shared schema upload) and write values with `param(quantity=…, subject=…, condition=…, value=…, unit=…, role=…, source=…)`; plain `PRGSample`, no project section.
    - In `projects.yaml`, optionally a `descriptor` template that builds labels from design columns (`{col:g}`, `{col:pct}`, `{col:sig}`, `{col:int}`).
-   - The workbook route (`prg_batch.py`) still writes design columns as fields of a project schema; parameter columns come with the conversion of P3HT and SILICA (STATUS).
+   - Workbook route (`prg_batch.py`): head each design column with the parameter name and unit, e.g. `molar concentration of HAuCl4 [mM]`, `temperature (press) [degC]`; `total_volume_mL` fills the core field. Optional `columns` in `projects.yaml` pre-fills them in `prg_batch.py template`.
 7. **Old records** (new work needs no script): either fill a workbook from them (`examples/*/workbook/make_workbook.py`), or copy an example's `tools/build_upload.py` and keep only what is specific. The toolkit [`tools/prg_eln/`](../tools/prg_eln/__init__.py) provides:
    - `UploadBuilder` (iCloud-safe, reproducible) and `Minter` (IDs);
    - `component`, `alias`, `issue`, `step`, `local_time`;

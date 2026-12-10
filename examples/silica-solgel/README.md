@@ -2,7 +2,7 @@
 
 Robotic campaign translated into the group's standard. Source: Pelkie, Yung, Wylie, Pozzo, *Accelerated sol–gel synthesis of nanoporous silica via integrated small angle X-ray scattering with an open-source automation platform*, Digital Discovery 2025, 4, 3018 ([10.1039/d5dd00274e](https://doi.org/10.1039/d5dd00274e)), and its dataset ([Zenodo 10.5281/zenodo.16994907](https://doi.org/10.5281/zenodo.16994907)).
 
-Contents of the upload: [project/README.md](project/README.md). Shared rules, core schema and toolkit as for every project ([NEW_PROJECT.md](../../docs/NEW_PROJECT.md)).
+Contents of the upload: [project/README.md](project/README.md). Shared rules, core schema and toolkit as for every project ([NEW_PROJECT.md](../../docs/NEW_PROJECT.md)). Samples are plain core samples; composition, processing and results are parameters named from the group's terms ([rule G10](../../docs/rules/README.md), [`schema/parameters.yaml`](../../schema/parameters.yaml)), so they search together with every other project.
 
 ## Contents
 
@@ -10,9 +10,8 @@ Contents of the upload: [project/README.md](project/README.md). Shared rules, co
 |---|---|
 | [`project/README.md`](project/README.md) | Project introduction; copied into the upload |
 | [`workbook/SILICA_campaign.xlsx`](workbook/SILICA_campaign.xlsx) | The campaign as a student would record it (same samples and IDs as the translator); made by [`make_workbook.py`](workbook/make_workbook.py) |
-| [`schema/prg_silica.archive.yaml`](schema/prg_silica.archive.yaml) | `SilicaSolGelSample`: six design variables and total volume |
 | [`tools/build_upload.py`](tools/build_upload.py) | Translator from the published records |
-| `upload/` (generated, not in git) | 359 entries |
+| `upload/` (generated, not in git) | 357 entries |
 
 ## How the records were mapped
 
