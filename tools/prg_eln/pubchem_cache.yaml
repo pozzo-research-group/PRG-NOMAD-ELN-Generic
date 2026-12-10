@@ -1,0 +1,82 @@
+# PubChem lookups by name (tools/prg_eln/chemistry.py). Reviewed: each name maps to the
+# compound meant. Delete an entry to look it up again.
+1-hexanol:
+  cid: 8103
+  formula: C6H14O
+  molar_mass: 102.17
+  smiles: CCCCCCO
+1-octadecene:
+  cid: 8217
+  formula: C18H36
+  molar_mass: 252.5
+  smiles: CCCCCCCCCCCCCCCCC=C
+Gold(III) chloride trihydrate:
+  cid: 44134746
+  formula: AuCl4H7O3
+  molar_mass: 393.8
+  smiles: O.O.O.Cl.Cl[Au](Cl)Cl
+HEPES:
+  cid: 23831
+  formula: C8H18N2O4S
+  molar_mass: 238.31
+  smiles: C1CN(CCN1CCO)CCS(=O)(=O)O
+ammonium hydroxide:
+  cid: 14923
+  formula: H5NO
+  molar_mass: 35.046
+  smiles: '[NH4+].[OH-]'
+cadmium acetate:
+  cid: 10986
+  formula: C4H6CdO4
+  molar_mass: 230.5
+  smiles: CC(=O)[O-].CC(=O)[O-].[Cd+2]
+cetyltrimethylammonium bromide:
+  cid: 5974
+  formula: C19H42BrN
+  molar_mass: 364.4
+  smiles: CCCCCCCCCCCCCCCC[N+](C)(C)C.[Br-]
+chloroform:
+  cid: 6212
+  formula: CHCl3
+  molar_mass: 119.37
+  smiles: C(Cl)(Cl)Cl
+decane:
+  cid: 15600
+  formula: C10H22
+  molar_mass: 142.28
+  smiles: CCCCCCCCCC
+ethanol:
+  cid: 702
+  formula: C2H6O
+  molar_mass: 46.07
+  smiles: CCO
+oleic acid:
+  cid: 445639
+  formula: C18H34O2
+  molar_mass: 282.5
+  smiles: CCCCCCCC/C=C\CCCCCCCC(=O)O
+oleylamine:
+  cid: 5356789
+  formula: C18H37N
+  molar_mass: 267.5
+  smiles: CCCCCCCC/C=C\CCCCCCCCN
+selenium:
+  cid: 6326970
+  formula: Se
+  molar_mass: 78.97
+  smiles: '[Se]'
+tetraethyl orthosilicate:
+  cid: 6517
+  formula: C8H20O4Si
+  molar_mass: 208.33
+  smiles: CCO[Si](OCC)(OCC)OCC
+trioctylphosphine:
+  cid: 20851
+  formula: C24H51P
+  molar_mass: 370.6
+  smiles: CCCCCCCCP(CCCCCCCC)CCCCCCCC
+water:
+  cid: 962
+  formula: H2O
+  molar_mass: 18.015
+  smiles: O

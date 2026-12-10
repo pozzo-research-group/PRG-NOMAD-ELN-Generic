@@ -20,7 +20,7 @@ Leave unknown or not-applicable cells empty (never "n/a", "-" or 0). Rows starti
 | Sheet | One row per | Required columns | Useful extras |
 |---|---|---|---|
 | **campaign** | setting | `project`, `campaign`, `title` | `goal`, `readme`, `files_folder`, `publication_doi` |
-| **chemicals** | bottle or batch | `key`, `substance`, `supplier` | `product`, `lot`, `grade`, `date_received`, `storage`, `pubchem_name`, `density_g_per_mL`, `id` (reuse a `PRG_SUB_…`) |
+| **chemicals** | bottle or batch | `key`, `substance`, `supplier` | `product`, `lot`, `grade`, `date_received`, `storage`, `pubchem_name`, `smiles`, `bigsmiles`, `sequence`, `sequence_type`, `sequence_modifications`, `density_g_per_mL`, `id` (reuse a `PRG_SUB_…`) |
 | **instruments** | instrument or robot | `key`, `name` | `time_zone`, `robot`, `facility` |
 | **protocols** | procedure | `key`, `name`, `descriptor`, `version` | `description`, `reference` |
 | **steps** | protocol step | `protocol`, `step`, `action` | `duration_min`, `temperature_C`, `tool`, `comment` |

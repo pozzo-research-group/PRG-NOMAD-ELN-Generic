@@ -68,7 +68,7 @@ Logarithmically spaced levels. The UV-Vis series is a 4 × 4 × 4 grid per pepti
 
 ## How to use and cite
 
-Open the campaign entry for the workflow graph: batches, plate reads, USAXS curves and the Guinier analysis. Each plate read plots every well's spectrum; each sample shows its own spectrum or USAXS curve and, where AUTORG gave one, its radius of gyration (`guinier_rg`). When using these data, cite the paper and the Zenodo dataset ([10.5281/zenodo.6588769](https://doi.org/10.5281/zenodo.6588769)).
+Open the campaign entry for the workflow graph: batches, plate reads, USAXS curves and the Guinier analysis. Each plate read plots every well's spectrum; each sample shows its own spectrum or USAXS curve and, where AUTORG gave one, its radius of gyration (parameter *radius of gyration*). When using these data, cite the paper and the Zenodo dataset ([10.5281/zenodo.6588769](https://doi.org/10.5281/zenodo.6588769)).
 
 **Schema.** Entries use the shared PRG schema upload on NOMAD; concentrations and results are parameters named as in every PRG project (e.g. *molar concentration of HAuCl4-trihydrate*, *radius of gyration*), so they can be searched together.
 

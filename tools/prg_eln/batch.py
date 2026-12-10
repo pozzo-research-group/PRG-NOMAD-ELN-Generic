@@ -117,6 +117,65 @@ class _Build:
     def warn(self, sheet, row, msg):
         self.warnings.append(f'{sheet} row {row.get("_row", "?") if isinstance(row, dict) else row}: {msg}')
 
+    def _structure(self, sheet, r, e):
+        """Structure columns of a chemicals row: `pubchem_name` (PubChem fills the fields), `smiles`,
+        `bigsmiles` (polymers), or a `sequence` with `sequence_type` (peptide, DNA, RNA: formula and structure
+        computed). False on error."""
+        from .chemistry import ACYL, FLAVOR, bigsmiles_fields, sequence_structure
+        bigsmiles = self.text(sheet, r, 'bigsmiles')
+        if bigsmiles:
+            try:
+                unit = bigsmiles_fields(bigsmiles)
+            except ValueError as err:
+                self.err(sheet, r, str(err))
+                return False
+            e['bigsmiles'] = bigsmiles
+            if unit and not (r.get('pubchem_name') or self.text(sheet, r, 'smiles')):
+                e['pure_substance'] = {'name': f'{r["substance"]} repeat unit', **unit}
+                return True
+        seq, kind, mods = (self.text(sheet, r, c) for c in ('sequence', 'sequence_type', 'sequence_modifications'))
+        smiles = self.text(sheet, r, 'smiles')
+        if seq:
+            if kind not in ('peptide', 'peptoid', 'DNA', 'RNA', 'other'):
+                self.err(sheet, r, 'sequence_type must be peptide, peptoid, DNA, RNA or other')
+                return False
+            e.update(sequence=seq, sequence_type=kind)
+            if mods:
+                e['sequence_modifications'] = mods
+        if r.get('pubchem_name'):
+            e['pure_substance'] = {'m_def': 'nomad.datamodel.metainfo.basesections.PubChemPureSubstanceSection',
+                                   'name': r['pubchem_name']}
+            if smiles:
+                e['pure_substance']['smile'] = smiles
+        elif smiles:
+            from .chemistry import smiles_fields
+            try:
+                e['pure_substance'] = {'name': r['substance'], **smiles_fields(smiles)}
+            except ValueError as err:
+                self.err(sheet, r, str(err))
+                return False
+        elif seq and kind in FLAVOR:
+            acyl = None
+            if mods:
+                m = re.fullmatch(r'N-terminal (\w+)', mods)
+                if not (m and m.group(1) in ACYL and kind == 'peptide'):
+                    e['issues'].append(issue('missing information', f'No structure computed: the modifications '
+                                             f'"{mods}" are not ones the tools can add; give the SMILES.', 'pure_substance'))
+                    return True
+                acyl = m.group(1)
+            try:
+                e['pure_substance'] = {'name': r['substance'], **sequence_structure(seq, kind, acyl)}
+            except ValueError as err:
+                self.err(sheet, r, str(err))
+                return False
+            if not mods:
+                e['issues'].append(issue('other', 'Inferred: modifications not recorded; formula and structure '
+                                         'computed for free termini, no counter-ions.', 'pure_substance'))
+        elif seq:
+            e['issues'].append(issue('missing information', f'No structure: the tools cannot build a {kind} from its '
+                                     'sequence; give the SMILES.', 'pure_substance'))
+        return True
+
     def need(self, sheet, row, *cols):
         ok = True
         for c in cols:
@@ -199,11 +258,11 @@ class _Build:
                 e['date_received'] = f'{day[:4]}-{day[4:6]}-{day[6:]}'
             if r.get('density_g_per_mL'):
                 e['density'] = _num(r['density_g_per_mL'])
-            if r.get('pubchem_name'):
-                e['pure_substance'] = {'m_def': 'nomad.datamodel.metainfo.basesections.PubChemPureSubstanceSection',
-                                       'name': r['pubchem_name']}
-            if r.get('issue'):
-                e['issues'] = [issue('other', r['issue'])]
+            e['issues'] = [issue('other', r['issue'])] if r.get('issue') else []
+            if not self._structure('chemicals', r, e):
+                continue
+            if not e['issues']:
+                del e['issues']
             if r['key'] in chem:
                 self.err('chemicals', r, f'key "{r["key"]}" is used twice')
             chem[r['key']] = B.write(f'inventory/substances/{sid}.archive.yaml', e)

@@ -29,6 +29,7 @@ sys.path.insert(0, str(HERE.parents[2] / 'tools'))
 from prg_eln.batch import descriptor_from_template  # noqa: E402
 from prg_eln.builder import (UploadBuilder, alias, component, entry_stem, issue, link, local_time, param, subject_of,  # noqa: E402
                              ref, step, subworkflow, task, workflow)
+from prg_eln.chemistry import sequence_structure  # noqa: E402
 from prg_eln.ids import PROJECTS, Minter, instrument_id, protocol_id, substance_id  # noqa: E402
 from prg_eln.nxcansas import write_nxcansas  # noqa: E402
 from prg_eln.nxoptical import write_nxoptical  # noqa: E402
@@ -101,12 +102,30 @@ for name, (seq, tail, mw) in PEPTIDES.items():
         issues.append(issue('conflict', 'Sequence: the paper (Table 1) gives KMKRMRM; the dataset README gives KMKMRMR. '
                             'The paper text calls MZ2R "a reversed sequence" of Z2 (RMRMKMK), whose reverse is KMKMRMR. '
                             'Not resolved here.', 'description'))
+    # Structure from the sequence: free termini (not stated in the sources) reproduce the script's molecular
+    # weights within 1 g/mol, so they are used and recorded as an inferred value. MZ2R's two candidate
+    # sequences have the same composition: formula and mass are known, SMILES is not.
+    struct = sequence_structure(seq or PEPTIDES['MZ2'][0], 'peptide', tail)
+    if abs(struct['molar_mass'] - mw) > 1.0:  # the script rounds some values (MZ2R 1190)
+        raise SystemExit(f'{name}: molar mass from the sequence {struct["molar_mass"]} differs from the script\'s {mw}')
+    pure = {'name': f'peptide {name}', 'molecular_formula': struct['molecular_formula'], 'molar_mass': struct['molar_mass'],
+            'monoisotopic_mass': struct['monoisotopic_mass']}
+    if seq:
+        pure.update(smile=struct['smile'], inchi=struct['inchi'], inchi_key=struct['inchi_key'])
+    issues.append(issue('other', f'Inferred: termini are not stated; formula, mass and structure assume a free N-terminus'
+                        f'{" (after the " + tail + " group)" if tail else ""} and a free C-terminal acid, which give '
+                        f'{struct["molar_mass"]} g/mol against {mw} g/mol in the OT-2 script. The trifluoroacetate '
+                        'counter-ions are not included.', 'pure_substance'))
     sid = substance_id(f'peptide-{name}', 'Biomatik')
-    CHEM[name] = B.write(f'inventory/substances/{sid}.archive.yaml', {
-        'm_def': core('PRGSubstance'), 'name': sid, 'lab_id': sid, 'source_type': 'purchased', 'supplier': 'Biomatik Corporation',
-        'grade': 'HPLC > 95 %, trifluoroacetate salt', 'description': desc,
-        'provenance_note': f'{PAPER}, section 2.1 and Table 1.', 'issues': issues,
-        'aliases': [alias('lab label', name)]})
+    d = {'m_def': core('PRGSubstance'), 'name': sid, 'lab_id': sid, 'source_type': 'purchased', 'supplier': 'Biomatik Corporation',
+         'grade': 'HPLC > 95 %, trifluoroacetate salt', 'description': desc,
+         'provenance_note': f'{PAPER}, section 2.1 and Table 1. Formula and structure computed from the sequence (RDKit).',
+         'sequence_type': 'peptide', 'pure_substance': pure, 'issues': issues, 'aliases': [alias('lab label', name)]}
+    if seq:
+        d['sequence'] = seq
+    if tail:
+        d['sequence_modifications'] = f'N-terminal {tail}'
+    CHEM[name] = B.write(f'inventory/substances/{sid}.archive.yaml', d)
 
 # ---------------------------------------------------------------- instruments
 def instrument(desc, name, **d):

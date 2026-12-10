@@ -109,7 +109,9 @@ SUB = {
     'f127': substance(substance_id('Pluronic-F127', 'Sigma'),
         source_type='purchased', supplier='Sigma-Aldrich', supplier_product_name='Pluronic F127',
         provenance_note=f'Supplier from {PAPER} (section 2.1). The robot constants file records manufacturer, '
-                        'lot and molecular weight as "unknown".',
+                        'lot and molecular weight as "unknown". Structure: Pluronic F127 is poloxamer 407, a '
+                        'PEO-PPO-PEO triblock copolymer; block lengths not recorded.',
+        bigsmiles='{[][<]CCO[>][<]}{[>][<]CC(C)O[>][<]}{[>][<]CCO[>][]}',
         issues=[issue('missing information', 'Lot number, date received and storage not recorded.', 'lot_number')]),
 }
 

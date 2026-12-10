@@ -67,6 +67,7 @@ SUB = {
         supplier='Rieke Metals (Lincoln, NE, USA)', catalog_number='4007',
         number_average_molecular_weight=63.0, dispersity=2.4,
         pure_substance={'name': 'poly(3-hexylthiophene-2,5-diyl) repeat unit', 'molecular_formula': 'C10H14S'},
+        bigsmiles='{[][$]C1=C(CCCCCC)C=C([$])S1[]}',  # non-directional [$]: regio-random couplings
         issues=[issue('missing information', 'Lot number, date received and storage were not recorded.', 'lot_number')]),
     'sis': substance('sis', substance_id('PS-PI-PS', 'Aldrich'),
         source_type='purchased',
@@ -75,8 +76,12 @@ SUB = {
                         'catalog number, lot, date received and storage not recorded.',
         description='22 wt% styrene, A229-B2490-A229 triblock; Mw 217 000 Da by GPC (ESI Fig. S1; ' + ESI_REF + ').',
         supplier='Aldrich Chemistry (St. Louis, MO, USA)', number_average_molecular_weight=217.0,
+        bigsmiles='{[][$]CC([$])c1ccccc1[$]}{[$][$]CC=C(C)C[$],[$]CC([$])C(C)=C,[$]CC(C)([$])C=C[$]}'
+                  '{[$][$]CC([$])c1ccccc1[]}',
         issues=[issue('missing information', 'Catalog number, lot, date received and storage were not recorded.',
-                      'catalog_number')]),
+                      'catalog_number'),
+                issue('missing information', 'Polyisoprene microstructure not recorded: the BigSMILES lists the '
+                      '1,4, 3,4 and 1,2 units of the middle block as alternatives.', 'bigsmiles')]),
     'cf': substance('cf', substance_id('chloroform', 'FisherChemical'),
         source_type='purchased', supplier_product_name='Chloroform',
         provenance_note='Supplier from Scheiwiller et al., Soft Matter 2024 (section 2a); '

@@ -18,7 +18,7 @@
 
 | Concept | Section (NOMAD base) | Key fields |
 |---|---|---|
-| Substance | `PRGSubstance` (`PureSubstance`) | name, supplier, product, lot, grade, received, storage, PubChem |
+| Substance | `PRGSubstance` (`PureSubstance`) | name, supplier, product, lot, grade, received, storage; structure in `pure_substance` (formula, SMILES, molar mass, InChI, CAS, PubChem CID; homopolymers: repeat unit), `bigsmiles` (polymers) and `sequence`, `sequence_type`, `sequence_modifications` (peptide, peptoid, DNA, RNA); a 2D drawing of the structure in `figures` |
 | Sample | `PRGSample` (`CompositeSystem`, `PlotSection`) | lab ID, kind, `total_volume`, parameters, components, `derived_from`, location, aliases, issues, figures |
 | Ingredient | `PRGComponent` (`SystemComponent`) | mass, volume, mass/molar concentration, fractions, `amount_source` |
 | Sample set | `PRGSampleSet` (`Collection`) | members, design files |
