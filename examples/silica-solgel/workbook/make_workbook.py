@@ -107,6 +107,9 @@ samples = [
      'amount_source': 'translated', 'notes': 'Three vials on the deck.'},
 ]
 template = PROJECTS['SILICA']['descriptor']
+COLUMN = {n: n + (' [mg/mL]' if n.startswith('mass concentration') else '') for n in (
+    'volume fraction of TEOS', 'volume fraction of ammonium-hydroxide', 'volume fraction of water',
+    'volume fraction of ethanol', 'mass concentration of CTAB', 'mass concentration of Pluronic-F127')}
 table = list(csv.DictReader(open(ROOT / 'sample_composition_information.csv')))
 planned = {r['uuid']: r for r in csv.DictReader(open(ROOT / BATCH / 'Mesoporous_SobolBaseline_APS_BatchMode_3_29_25.csv'))}
 CONTROL = {'2': 'ESI Fig. S2: different high-q scattering (different internal pore structure).',
@@ -114,11 +117,13 @@ CONTROL = {'2': 'ESI Fig. S2: different high-q scattering (different internal po
 label_of = {}
 for r in table:
     p = planned[r['Sample UUID']]
-    design = {'teos_volume_fraction': r['TEOS volume fraction'], 'ammonia_volume_fraction': r['Ammonium hydroxide volume fraction'],
-              'water_volume_fraction': r['Water volume fraction'], 'ethanol_volume_fraction': r['Ethanol volume fraction'],
-              'ctab_concentration_mg_per_mL': r['CTAB concentration [mg/mL]'],
-              'f127_concentration_mg_per_mL': r['Pluronic F127 concentration [mg/mL]'], 'total_volume_mL': 10}
-    row = {'run': 'robot', 'kind': 'final', **{k: float(v) for k, v in design.items()}}
+    # parameter name (rule G10) -> value; the workbook column adds the unit in brackets
+    design = {'volume fraction of TEOS': r['TEOS volume fraction'],
+              'volume fraction of ammonium-hydroxide': r['Ammonium hydroxide volume fraction'],
+              'volume fraction of water': r['Water volume fraction'], 'volume fraction of ethanol': r['Ethanol volume fraction'],
+              'mass concentration of CTAB': r['CTAB concentration [mg/mL]'],
+              'mass concentration of Pluronic-F127': r['Pluronic F127 concentration [mg/mL]']}
+    row = {'run': 'robot', 'kind': 'final', **{COLUMN[k]: float(v) for k, v in design.items()}, 'total_volume_mL': 10}
     if '_control_' in r['Sample Name']:
         n = r['Sample Name'].rsplit('_', 1)[1]
         row['kind'] = 'reference/control'
@@ -160,8 +165,7 @@ for r in table:
             holder_position=h.get('BIO_WELL', ''), background=h.get('Background', ''), group='SAXS on Xeuss 3.0',
             data_reduction='XSACT 2.10: empty-container subtracted, configurations merged'))
 
-design_cols = ['teos_volume_fraction', 'ammonia_volume_fraction', 'water_volume_fraction', 'ethanol_volume_fraction',
-               'ctab_concentration_mg_per_mL', 'f127_concentration_mg_per_mL', 'total_volume_mL']
+design_cols = list(COLUMN.values()) + ['total_volume_mL']
 extra = sorted({k for r in samples for k in r if k.startswith(('amount ', 'alias '))})
 sheets = {
     'campaign': (['field', 'value'], [{'field': f, 'value': v} for f, v in campaign]),

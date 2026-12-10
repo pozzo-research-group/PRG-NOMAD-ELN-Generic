@@ -11,6 +11,7 @@ Credentials: .env (as for the upload client). Needs numpy, matplotlib, h5py. Dow
 <out-dir>/cache; delete it to re-read from NOMAD.
 """
 import argparse
+import fnmatch
 import http.client
 import io
 import json
@@ -63,6 +64,28 @@ class Nomad:
             if not after:
                 return out
 
+    def samples(self, upload, old_type, legacy):
+        """Samples (not stocks) by lab ID, as fields. Converted uploads (rule G10) hold plain PRGSample entries with
+        parameters; `legacy` maps each field this script reads to (parameter name or pattern, conversion[, default]),
+        so the same figures are drawn before and after a conversion."""
+        out = {}
+        for e in self.entries(upload, old_type) + self.entries(upload, 'PRGSample'):
+            f = e['f']
+            if f.get('kind') == 'stock':
+                continue
+            p = parameters(f)
+            if p:
+                for field, (pattern, conv, *default) in legacy.items():
+                    if field in f:          # not converted yet: the old field is there
+                        continue
+                    hit = [(n, v) for n, v in p.items() if fnmatch.fnmatchcase(n, pattern)]
+                    if hit:
+                        f[field] = conv(*hit[0])
+                    elif default:
+                        f[field] = default[0]
+            out[f['lab_id']] = f
+        return out
+
     def raw(self, upload, path):
         """Download one raw file, cached under the output folder; backs off on 429 and 5xx."""
         cached = self.cache / upload / path
@@ -108,10 +131,48 @@ def save(fig, out, name, report):
     report.append(f'  wrote {p.name}')
 
 
+def parameters(f):
+    """{parameter name: value or text} from an entry's fields (parameters.<i>.name, .value, .text_value)."""
+    out, i = {}, 0
+    while f'parameters.{i}.name' in f:
+        v = f.get(f'parameters.{i}.value')
+        out[f[f'parameters.{i}.name']] = v if v is not None else f.get(f'parameters.{i}.text_value')
+        i += 1
+    return out
+
+
+VALUE = lambda n, v: v   # noqa: E731
+# Fields read below -> parameters of converted uploads (schema/parameters.yaml)
+LEGACY = {
+    'P3HT': {'press_temperature': ('temperature (press)', VALUE),
+             'cp_weight_percent': ('mass fraction of RRa-P3HT', lambda n, v: v * 100),
+             'conjugated_polymer': ('role of RRa-P3HT', lambda n, v: 'RRa-P3HT', 'none')},
+    'SILICA': {'teos_volume_fraction': ('volume fraction of TEOS', VALUE),
+               'ethanol_volume_fraction': ('volume fraction of ethanol', VALUE),
+               'ctab_concentration': ('mass concentration of CTAB', VALUE),
+               'f127_concentration': ('mass concentration of Pluronic-F127', VALUE)},
+    'CDSE': {'cd_acetate_concentration': ('molar concentration of cadmium-acetate', VALUE),
+             'se_concentration': ('molar concentration of selenium', VALUE),
+             'oleic_acid_concentration': ('molar concentration of oleic-acid', VALUE),
+             'oleylamine_concentration': ('molar concentration of oleylamine', VALUE),
+             'sonicated': ('treatment (sonication)', lambda n, v: v == 'yes'),
+             'replicate': ('replicate number', lambda n, v: int(v)),
+             'abs_peak_wavelength': ('peak wavelength of absorbance (first excitonic peak)', VALUE),
+             'abs_mean_300_340nm': ('absorbance (mean 300-340 nm)', VALUE),
+             'pl_peak_wavelength': ('peak wavelength of photoluminescence (excitation 325 nm)', VALUE),
+             'pl_peak_intensity': ('peak intensity of photoluminescence (diluted 1:100)', VALUE)},
+    'AUPEP': {'peptide_concentration': ('molar concentration of peptide-*', VALUE),
+              'peptide': ('molar concentration of peptide-*', lambda n, v: n.split('peptide-', 1)[1]),
+              'haucl4_concentration': ('molar concentration of HAuCl4-trihydrate', VALUE),
+              'hepes_concentration': ('molar concentration of HEPES', VALUE),
+              'guinier_rg': ('radius of gyration', VALUE)},
+}
+
+
 # ------------------------------------------------------------------ P3HT (Scheiwiller 2024, Fig. 10a)
 def p3ht(nm, out, report):
     up = UPLOADS['P3HT']
-    samples = {s['f']['lab_id']: s['f'] for s in nm.entries(up, 'P3HTFilmSample')}
+    samples = nm.samples(up, 'P3HTFilmSample', LEGACY['P3HT'])
     saxs = [m['f'] for m in nm.entries(up, 'ScatteringCurveMeasurement') if m['f'].get('technique') == 'SAXS']
     report.append(f'P3HT: {len(samples)} samples, {len(saxs)} SAXS measurements')
     pick = {}
@@ -151,7 +212,7 @@ def p3ht(nm, out, report):
 # ------------------------------------------------------------------ SILICA (Pelkie 2025, Figs. 4 and 5)
 def silica(nm, out, report):
     up = UPLOADS['SILICA']
-    samples = {s['f']['lab_id']: s['f'] for s in nm.entries(up, 'SilicaSolGelSample')}
+    samples = nm.samples(up, 'SilicaSolGelSample', LEGACY['SILICA'])
     usaxs = [m['f'] for m in nm.entries(up, 'ScatteringCurveMeasurement') if m['f'].get('technique') == 'USAXS']
     report.append(f'SILICA: {len(samples)} samples, {len(usaxs)} USAXS measurements')
     by_sample = {m.get('samples.0.lab_id'): m['nexus_file'] for m in usaxs if m.get('nexus_file')}
@@ -205,7 +266,7 @@ def silica(nm, out, report):
 # ------------------------------------------------------------------ CDSE (Politi 2023, Figs. 2, 4, 5, 6)
 def cdse(nm, out, report):
     up = UPLOADS['CDSE']
-    samples = {s['f']['lab_id']: s['f'] for s in nm.entries(up, 'CdSeSample')}
+    samples = nm.samples(up, 'CdSeSample', LEGACY['CDSE'])
     reads = [m['f'] for m in nm.entries(up, 'SpectroscopyMeasurement')]
     report.append(f'CDSE: {len(samples)} samples, {len(reads)} plate reads')
     files = nm.nexus(up, sorted({m['nexus_file'] for m in reads if m.get('nexus_file')}))
@@ -334,7 +395,7 @@ def aupep(nm, out, report):
     (cf. Fig. 2 of the paper and Figures/1.00E-03_HEPES_Grid.pdf, ..._USAXS_Grid.pdf in the dataset).
     The two series have different designs; each grid takes its levels from the samples it plots."""
     up = UPLOADS['AUPEP']
-    samples = {s['f']['lab_id']: s['f'] for s in nm.entries(up, 'AuPeptideSample')}
+    samples = nm.samples(up, 'AuPeptideSample', LEGACY['AUPEP'])
     reads = [m['f'] for m in nm.entries(up, 'SpectroscopyMeasurement')]
     sas = [m['f'] for m in nm.entries(up, 'ScatteringCurveMeasurement')]
     report.append(f'AUPEP: {len(samples)} samples (expected 688), {len(reads)} plate reads (14), {len(sas)} USAXS curves (240)')

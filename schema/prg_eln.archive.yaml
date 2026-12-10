@@ -1,14 +1,14 @@
-# PRG generic ELN: core schema package (draft v0.5)
+# PRG generic ELN: core schema package (draft v0.6)
 #
 # Shared by every project. Implements the core concepts of docs/dev/ONTOLOGY.md on top of NOMAD base
 # sections. Nothing in this file is specific to one project. Projects on the shared schema upload use
 # these sections only: project variables and results are PRGParameter entries whose terms come from
 # schema/parameters.yaml (rule G10), so every field searches across projects.
 #
-# Older uploads (P3HT, SILICA, CDSE, AUPEP; to be converted) add a project schema file whose section
-# extends a core section across files:
-#   base_sections: ['../upload/raw/schema/prg_eln.archive.yaml#PRGSample', nomad.datamodel.metainfo.plot.PlotSection]
-#   (list PlotSection again: the NOMAD interface does not find plots inherited across files)
+# Substances carry their structure in NOMAD's `pure_substance` (formula, SMILES, molar mass, InChI, CAS,
+# PubChem CID; formula and elements are searchable), polymers in `bigsmiles`, and peptides, peptoids, DNA
+# and RNA in `sequence`.
+# The builder draws each structure into the substance's `figures` (tools/prg_eln/chemistry.py).
 #
 # Identifier conventions (minted by tools/prg_eln/ids.py, rules in docs/rules/README.md):
 #   sample       PRG_<PROJECT>_<descriptor>_<YYYYMMDD>         (date the sample was made)
@@ -242,9 +242,13 @@ definitions:
       description: >-
         Source material used to make samples, identified down to the lot, with its provenance.
         Lab ID convention: PRG_SUB_<substance>_<supplier>-<product>_<lot> (unknown parts omitted).
+        Structure in `pure_substance` (molecular formula, SMILES, molar mass, InChI, CAS number, PubChem CID;
+        for a homopolymer, its repeat unit), for polymers in `bigsmiles`, and for sequence-defined molecules
+        in `sequence`. The entry page shows a drawing of the structure.
       base_sections:
         - nomad.datamodel.metainfo.basesections.PureSubstance
         - nomad.datamodel.data.EntryData
+        - nomad.datamodel.metainfo.plot.PlotSection
       quantities:
         source_type:
           description: "How the group obtained the material."
@@ -334,6 +338,41 @@ definitions:
           m_annotations:
             eln:
               component: NumberEditQuantity
+        bigsmiles:
+          type: str
+          description: >-
+            Polymer structure in BigSMILES (https://olsenlabmit.github.io/BigSMILES/docs/line_notation.html):
+            one stochastic object {...} per block, repeat units with bonding descriptors [$], [<], [>];
+            alternative units of one block separated by commas. E.g. polystyrene {[][$]CC([$])c1ccccc1[]};
+            a PEO-PPO-PEO triblock {[][<]CCO[>][<]}{[>][<]CC(C)O[>][<]}{[>][<]CCO[>][]}.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        sequence:
+          type: str
+          description: >-
+            Monomer sequence of a sequence-defined molecule: peptides N- to C-terminus in one-letter codes
+            (RMRMKMK); DNA and RNA 5' to 3' (ACGT, ACGU); peptoids as residue names separated by '-'
+            (Nae-Npe-Nspe). Terminal groups and other modifications go in sequence_modifications.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        sequence_type:
+          type:
+            type_kind: Enum
+            type_data: [peptide, peptoid, DNA, RNA, other]
+          description: Kind of sequence in `sequence`.
+          m_annotations:
+            eln:
+              component: EnumEditQuantity
+        sequence_modifications:
+          type: str
+          description: >-
+            Terminal groups and modifications as made, e.g. 'N-terminal myristoyl', 'C-terminal amide',
+            '5'-phosphate'; 'free termini' when that is stated. Blank when not recorded.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
         isotopic_labeling:
           type: str
           description: e.g. 'fully deuterated'.

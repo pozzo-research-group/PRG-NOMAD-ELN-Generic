@@ -17,8 +17,9 @@ from pathlib import Path
 import yaml
 
 from . import workbook as wbk
-from .builder import (CORE_SCHEMA, REPO, UploadBuilder, alias, component, issue, link, local_time, ref, step,
+from .builder import (CORE_SCHEMA, REPO, UploadBuilder, alias, component, issue, link, local_time, param, ref, step,
                       subworkflow, task, workflow)
+from .vocabulary import check_parameter, parse_column, terms
 from .ids import PROJECTS, Minter, check, instrument_id, protocol_id, substance_id, ymd
 from .nxcansas import read_columns, read_xsact, write_nxcansas, xsact_to_nxcansas
 from .nxoptical import write_nxoptical
@@ -116,6 +117,65 @@ class _Build:
     def warn(self, sheet, row, msg):
         self.warnings.append(f'{sheet} row {row.get("_row", "?") if isinstance(row, dict) else row}: {msg}')
 
+    def _structure(self, sheet, r, e):
+        """Structure columns of a chemicals row: `pubchem_name` (PubChem fills the fields), `smiles`,
+        `bigsmiles` (polymers), or a `sequence` with `sequence_type` (peptide, DNA, RNA: formula and structure
+        computed). False on error."""
+        from .chemistry import ACYL, FLAVOR, bigsmiles_fields, sequence_structure
+        bigsmiles = self.text(sheet, r, 'bigsmiles')
+        if bigsmiles:
+            try:
+                unit = bigsmiles_fields(bigsmiles)
+            except ValueError as err:
+                self.err(sheet, r, str(err))
+                return False
+            e['bigsmiles'] = bigsmiles
+            if unit and not (r.get('pubchem_name') or self.text(sheet, r, 'smiles')):
+                e['pure_substance'] = {'name': f'{r["substance"]} repeat unit', **unit}
+                return True
+        seq, kind, mods = (self.text(sheet, r, c) for c in ('sequence', 'sequence_type', 'sequence_modifications'))
+        smiles = self.text(sheet, r, 'smiles')
+        if seq:
+            if kind not in ('peptide', 'peptoid', 'DNA', 'RNA', 'other'):
+                self.err(sheet, r, 'sequence_type must be peptide, peptoid, DNA, RNA or other')
+                return False
+            e.update(sequence=seq, sequence_type=kind)
+            if mods:
+                e['sequence_modifications'] = mods
+        if r.get('pubchem_name'):
+            e['pure_substance'] = {'m_def': 'nomad.datamodel.metainfo.basesections.PubChemPureSubstanceSection',
+                                   'name': r['pubchem_name']}
+            if smiles:
+                e['pure_substance']['smile'] = smiles
+        elif smiles:
+            from .chemistry import smiles_fields
+            try:
+                e['pure_substance'] = {'name': r['substance'], **smiles_fields(smiles)}
+            except ValueError as err:
+                self.err(sheet, r, str(err))
+                return False
+        elif seq and kind in FLAVOR:
+            acyl = None
+            if mods:
+                m = re.fullmatch(r'N-terminal (\w+)', mods)
+                if not (m and m.group(1) in ACYL and kind == 'peptide'):
+                    e['issues'].append(issue('missing information', f'No structure computed: the modifications '
+                                             f'"{mods}" are not ones the tools can add; give the SMILES.', 'pure_substance'))
+                    return True
+                acyl = m.group(1)
+            try:
+                e['pure_substance'] = {'name': r['substance'], **sequence_structure(seq, kind, acyl)}
+            except ValueError as err:
+                self.err(sheet, r, str(err))
+                return False
+            if not mods:
+                e['issues'].append(issue('other', 'Inferred: modifications not recorded; formula and structure '
+                                         'computed for free termini, no counter-ions.', 'pure_substance'))
+        elif seq:
+            e['issues'].append(issue('missing information', f'No structure: the tools cannot build a {kind} from its '
+                                     'sequence; give the SMILES.', 'pure_substance'))
+        return True
+
     def need(self, sheet, row, *cols):
         ok = True
         for c in cols:
@@ -154,10 +214,12 @@ class _Build:
         if not readme.is_file():
             self.warn('campaign', {'_row': '-'}, f'no project README at {readme.name}; write one from docs/templates/PROJECT_README.md')
             readme = None
-        schema = REPO / cfg['schema']
-        section = cfg.get('sample_section')
+        # Projects with a project schema (older uploads) write design columns as its fields; all others are on the
+        # shared schema upload (rule G10) and write parameter columns (header = parameter name [unit]).
+        schema = REPO / cfg['schema'] if cfg.get('schema') else None
+        section = cfg.get('sample_section') if schema else None
         design = _design_columns(schema, section) if section else {}
-        self.B = B = UploadBuilder(self.out, project_schema=schema, readme=readme,
+        self.B = B = UploadBuilder(self.out, project_schema=schema, readme=readme, schema_upload=schema is None,
                                    generated_by='tools/prg_batch.py from the campaign workbook')
         ID = Minter(project)
         actions = set(_core_enum('PRGProcessStep', 'action'))
@@ -196,11 +258,11 @@ class _Build:
                 e['date_received'] = f'{day[:4]}-{day[4:6]}-{day[6:]}'
             if r.get('density_g_per_mL'):
                 e['density'] = _num(r['density_g_per_mL'])
-            if r.get('pubchem_name'):
-                e['pure_substance'] = {'m_def': 'nomad.datamodel.metainfo.basesections.PubChemPureSubstanceSection',
-                                       'name': r['pubchem_name']}
-            if r.get('issue'):
-                e['issues'] = [issue('other', r['issue'])]
+            e['issues'] = [issue('other', r['issue'])] if r.get('issue') else []
+            if not self._structure('chemicals', r, e):
+                continue
+            if not e['issues']:
+                del e['issues']
             if r['key'] in chem:
                 self.err('chemicals', r, f'key "{r["key"]}" is used twice')
             chem[r['key']] = B.write(f'inventory/substances/{sid}.archive.yaml', e)
@@ -286,11 +348,39 @@ class _Build:
             if r['run'] not in runs:
                 self.err('samples', r, f'run "{r["run"]}" is not in the runs sheet')
                 continue
-            values, extra_cols = {}, []
+            values, extra_cols, params, total_volume = {}, [], [], None
             for col, v in r.items():
                 if col.startswith('_') or col in wbk.COLUMNS['samples'] or col in wbk.SAMPLE_TAIL:
                     continue
                 if AMOUNT.match(col) or ALIAS.match(col):
+                    continue
+                if col == 'total_volume_mL':
+                    if v:
+                        try:
+                            total_volume = float(v)
+                        except ValueError:
+                            self.err('samples', r, f'"{col}" must be a number, not "{v}"')
+                    continue
+                pc = None if col in design else parse_column(col)
+                if pc:
+                    name, fields, unit = pc
+                    if v.lower() in PLACEHOLDERS and v.lower() != 'none':
+                        self.err('samples', r, f'"{col}" is "{v}": leave it empty when unknown or not applicable')
+                    elif v != '':
+                        values[name] = (None, v)                     # for the name template
+                        text = terms()[fields['quantity']]['unit'] == 'text'
+                        try:
+                            num = None if text else float(v)
+                        except ValueError:
+                            num = None
+                            if terms()[fields['quantity']]['unit'] != 'any':
+                                self.err('samples', r, f'"{col}" must be a number, not "{v}"')
+                                continue
+                        p = param(**{k: x for k, x in fields.items() if x}, value=num, unit=unit or None,
+                                  text=None if num is not None else v, role='design', source='entered')
+                        for problem in check_parameter(p):
+                            self.err('samples', r, f'"{col}": {problem}')
+                        params.append(p)
                     continue
                 if col in design:
                     numeric = 'float' in design[col][1] or 'int' in design[col][1]
@@ -313,7 +403,8 @@ class _Build:
                 elif v:
                     extra_cols.append(col)
             for col in extra_cols:
-                self.warn('samples', r, f'column "{col}" is not a field of the project schema; ignored (add it to the schema or remove it)')
+                self.warn('samples', r, f'column "{col}" is not a parameter name from schema/parameters.yaml'
+                          + (' or a field of the project schema' if design else '') + '; ignored (rename it or remove it)')
             label = r.get('sample_label', '')
             if not label:
                 if not cfg.get('descriptor'):
@@ -332,7 +423,8 @@ class _Build:
                 continue
             run = runs[r['run']]
             sid = ID.sample(label, run['date'])
-            samples[label] = dict(row=r, label=label, kind=kind, run=r['run'], values=values, id=sid,
+            samples[label] = dict(row=r, label=label, kind=kind, run=r['run'], values=values, params=params,
+                                  total_volume=total_volume, id=sid,
                                   path=f'samples/{"stocks/" if kind == "stock" else ""}{sid}.archive.yaml')
             run['samples'].append(label)
 
@@ -380,7 +472,11 @@ class _Build:
             sec = cfg.get('sample_section')
             e = {'m_def': B.proj(sec) if sec and s['values'] else core('PRGSample'),
                  'name': s['id'], 'lab_id': s['id'], 'sample_label': label, 'kind': s['kind'], 'status': 'complete'}
-            e.update({q: v for q, v in s['values'].values()})
+            e.update({q: v for q, v in s['values'].values() if q is not None})
+            if s['total_volume'] is not None:
+                e['total_volume'] = s['total_volume']
+            if s['params']:
+                e['parameters'] = s['params']
             if r.get('holder') or r.get('position'):
                 e['location'] = {k: r[c] for k, c in (('container', 'holder'), ('position', 'position')) if r.get(c)}
             if comps:

@@ -53,7 +53,7 @@ Validation needs `nomad-lab` and `pynxtools` at the server's version (setup in `
 - **Dropped connections:** the client retries GETs and idempotent PUTs.
 - **`NotUniqueError … package_definition`** on one entry is a transient race; fix it with `replace` or `reprocess`.
 - **File-sync duplicates** (`name 2.ext`, iCloud/Dropbox) become extra entries; the client and validator refuse them.
-- **"No definition for property data/figures"** in the GUI means a project section (older uploads) lacks `PlotSection` in its own `base_sections`.
+- **"No definition for property data/figures"** in the GUI means a schema section lacks `PlotSection` in its `base_sections` (only possible in a hand-written schema; the core has it).
 - **"Many aux files in its directory"** means more than ~100 entry files in a folder.
 - **Offline validation:** it cannot resolve two-level references or create tabular-parser entries (reported as offline-only). `SyntaxWarning: … not derived from its definition` is harmless.
 - **Tabular parser:** values in template units; `str` instead of `Enum`; it creates extra entries named `<label>_<n>.<Section>.archive.yaml`.

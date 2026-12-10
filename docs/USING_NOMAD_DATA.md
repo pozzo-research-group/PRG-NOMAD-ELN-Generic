@@ -1,7 +1,7 @@
 # Using NOMAD data: in the browser and from Python
 
 > **For:** students who want to look at, search and analyze the group's data. Read [START_HERE.md](START_HERE.md) first.
-> All examples use the group's three reference uploads (P3HT, SILICA, CDSE). The code and its outputs were tested against central NOMAD on 2026-12-07.
+> All examples use the group's reference uploads (P3HT, SILICA, CDSE). The code and its outputs were tested against central NOMAD on 2026-12-09, after all uploads moved to the shared schema.
 
 ## 1. Set up (once)
 
@@ -56,27 +56,28 @@ A sample's **fields** and **parameters** hold what is known about it: compositio
    <img src="images/using-nomad/nomad_sample_fields.png" width="420" alt="Fields of a CdSe sample"> <img src="images/using-nomad/nomad_sample_page.png" width="420" alt="Plots card of the same sample: its UV-Vis spectrum">
 4. **Open a measurement**, then its data file (`nexus_file`): NOMAD opens it in the **H5Web** viewer, where you can zoom, pick single spectra, or show a whole plate as a map. The Files tab opens it too (`instrument_data/plate_reads/…`). Example: [a plate read's data file](https://nomad-lab.eu/projects/1xHgeAkORv2n8KqLaOWyVg/entries/iGHsp20A0_8uvgKcj94FBA9N3c9d).
    <img src="images/using-nomad/nomad_h5web.png" width="700" alt="A PL plate read opened in H5Web from the Files tab: heatmap of all 96 spectra">
-5. **Search:** *Explore* → **ELN** finds entries by lab ID, type or text across all uploads you can see. Fields of uploads on the shared schema upload filter across projects there; a parameter's name and value are filtered separately, so to ask for *pH above 7*, use `search(params=…)` (section 4). Older projects' own fields (such as `press_temperature`) filter only within one upload.
+5. **Search:** *Explore* → **ELN** finds entries by lab ID, type or text across all uploads you can see. Fields of uploads on the shared schema upload filter across projects there; a parameter's name and value are filtered separately, so to ask for *pH above 7*, use `search(params=…)` (section 4).
 
 ## 4. From Python
 
-The helper [`tools/nomad_data.py`](../tools/nomad_data.py) gives six functions:
+The helper [`tools/nomad_data.py`](../tools/nomad_data.py) gives these functions:
 
 | Function | Returns |
 |---|---|
-| `find(upload_id, entry_type)` | every entry of one type as a dict of its fields, e.g. `find(UPLOADS["P3HT"], "P3HTFilmSample")` |
+| `find(upload_id, entry_type)` | every entry of one type as a dict of its fields, e.g. `find(UPLOADS["P3HT"], "PRGSample")` (all samples) |
 | `search(entry_type=…, field=value, …)` | the same, from all group uploads at once, e.g. `search(kind="stock")` (stock solutions of every project) |
-| `search(params={name: condition})` | entries whose parameters match by name and value, e.g. `search(params={"pH": (">", 7)})`; names from [`schema/parameters.yaml`](../schema/parameters.yaml), units converted: `(">=", 50, "umol/L")` |
+| `search(params={name: condition})` | entries whose parameters match by name and value, e.g. `search(params={"pH": (">", 7)})`; names from [`schema/parameters.yaml`](../schema/parameters.yaml), units converted: `(">=", 50, "umol/L")`; patterns: `"molar concentration of peptide-*"` |
+| `with_parameters(fields)` | the fields plus one key per parameter name, for tables: `pd.DataFrame(with_parameters(s) for s in find(…))` |
 | `items(fields, "components", "name")` | the values of a repeated part, e.g. a sample's ingredients |
 | `nexus(upload_id, path)` | a data file (e.g. a measurement's `nexus_file`), opened with `h5py` |
 | `entry(entry_id)` | everything on one entry's page, including its plots |
 | `call(path, body)` | any other API request |
 
-Field names are those of the schema (`total_volume`, or `press_temperature` in an older project); `parameters(fields)` gives a result's parameters as `{name: (value, unit)}`. Repeated parts are numbered (`samples.0.lab_id`). A blank field is absent, so read it with `.get()`. Start every script or notebook from the repository root with:
+Field names are those of the core schema (`lab_id`, `kind`, `total_volume`); composition, processing and results are parameters, named as on the entry page (`parameters(fields)` gives `{name: (value, unit)}`). Repeated parts are numbered (`samples.0.lab_id`). A blank field is absent, so read it with `.get()`. Start every script or notebook from the repository root with:
 
 ```python
 import sys; sys.path.insert(0, "tools")
-from nomad_data import find, search, parameters, items, nexus, entry, call, UPLOADS
+from nomad_data import find, search, parameters, with_parameters, items, nexus, entry, call, UPLOADS
 ```
 
 ### 4.1 Plot scattering profiles of two samples
@@ -108,7 +109,7 @@ for ax, sample in zip(axs, wanted):
 
 ### 4.2 Answer questions from the sample records
 
-Many questions need no data files at all: the sample fields are enough. `pandas` turns them into a table.
+Many questions need no data files at all: the sample fields and parameters are enough. `with_parameters` gives each parameter its own column (named as on the entry page, e.g. `"temperature (press)"`), and `pandas` turns the samples into a table.
 
 **What is in an upload?** The server counts entries for you, without downloading them:
 
@@ -120,7 +121,7 @@ for b in d["aggregations"]["types"]["terms"]["data"]:
     print(b["count"], b["value"])
 ```
 ```text
-2520 CdSeSample
+2526 PRGSample
 57 Optical_spectroscopy Experiment
 57 SpectroscopyMeasurement
 38 CanSAS Experiment
@@ -130,26 +131,28 @@ for b in d["aggregations"]["types"]["terms"]["data"]:
 …
 ```
 
+The 2526 samples are 2520 wells and 6 stock solutions (`kind` `final`, `intermediate` or `stock`).
+
 **Which samples were processed at the same temperature?**
 
 ```python
 import pandas as pd
-films = pd.DataFrame(find(UPLOADS["P3HT"], "P3HTFilmSample"))
-print(films.groupby("press_temperature", dropna=False).size())
-print(films[films.press_temperature == 150][["lab_id", "conjugated_polymer", "cp_weight_percent"]].to_string(index=False))
+films = pd.DataFrame(with_parameters(s) for s in find(UPLOADS["P3HT"], "PRGSample"))
+print(films.groupby("temperature (press)", dropna=False).size().to_string())
+print(films[films["temperature (press)"] == 150].sort_values("mass fraction of RRa-P3HT")[["lab_id", "mass fraction of RRa-P3HT"]].to_string(index=False))
 ```
 ```text
-press_temperature
+temperature (press)
 110.0     4
 150.0     5
 250.0     4
 NaN      17
-                            lab_id conjugated_polymer  cp_weight_percent
-PRG_P3HT_SIS-control-150C_20230816               none                0.0
-   PRG_P3HT_RRa-01wt-150C_20230816           RRa-P3HT                1.0
-   PRG_P3HT_RRa-05wt-150C_20230816           RRa-P3HT                5.0
-   PRG_P3HT_RRa-10wt-150C_20230816           RRa-P3HT               10.0
-   PRG_P3HT_RRa-15wt-150C_20230816           RRa-P3HT               15.0
+                            lab_id  mass fraction of RRa-P3HT
+PRG_P3HT_SIS-control-150C_20230816                       0.00
+   PRG_P3HT_RRa-01wt-150C_20230816                       0.01
+   PRG_P3HT_RRa-05wt-150C_20230816                       0.05
+   PRG_P3HT_RRa-10wt-150C_20230816                       0.10
+   PRG_P3HT_RRa-15wt-150C_20230816                       0.15
 ```
 
 `NaN`: the 17 films that were not pressed (cast films and intermediates).
@@ -158,7 +161,7 @@ PRG_P3HT_SIS-control-150C_20230816               none                0.0
 
 ```python
 uses = {}
-for s in find(UPLOADS["CDSE"], "CdSeSample"):
+for s in find(UPLOADS["CDSE"], "PRGSample"):
     for name in items(s, "components", "name"):
         uses.setdefault(name, []).append(s["lab_id"])
 for name, samples in sorted(uses.items()):
@@ -173,31 +176,34 @@ print(uses["PRG_CDSE_Se-TOP-1M-r2_20220504"][:3])      # every sample made with 
 500 PRG_CDSE_Se-TOP-1M-r2_20220504
 500 PRG_CDSE_Se-TOP-1M-r3_20220526
 2520 PRG_SUB_1-octadecene_SigmaAldrich
-20 PRG_SUB_cadmium-acetate_SigmaAldrich
+23 PRG_SUB_cadmium-acetate_SigmaAldrich
 2010 PRG_SUB_oleic-acid_SigmaAldrich
 2018 PRG_SUB_oleylamine_SigmaAldrich
-20 PRG_SUB_selenium_SigmaAldrich
+23 PRG_SUB_selenium_SigmaAldrich
+6 PRG_SUB_trioctylphosphine_SigmaAldrich
 ['PRG_CDSE_Cd0.025-Se0.075-OA0.5-OAm0.5-r2_20220504', 'PRG_CDSE_Cd0.075-Se0.075-OA0.125-OAm0.125-r2_20220504', 'PRG_CDSE_Cd0.05-Se0.025-OA0.375-OAm0-r2_20220504']
 ```
 
-Replicate 1 counts each stock twice because its precursor mixtures were measured and are samples of their own.
+Replicate 1 counts each stock twice because its precursor mixtures were measured and are samples of their own; the stocks themselves add the 3 cadmium acetate, 3 selenium and 6 trioctylphosphine uses.
 
 **How does an outcome depend on a design variable?**
 
 ```python
-cdse = pd.DataFrame(find(UPLOADS["CDSE"], "CdSeSample"))
-made = cdse[cdse.sonicated.eq(True) & cdse.replicate.isin([1, 2, 3])]
-print(made.groupby("oleylamine_concentration").agg(
-    samples=("lab_id", "count"), with_pl_peak=("pl_peak_wavelength", "count"),
-    mean_pl_peak_nm=("pl_peak_wavelength", "mean"), mean_stokes_shift_nm=("stokes_shift", "mean")).round(1).to_string())
+cdse = pd.DataFrame(with_parameters(s) for s in find(UPLOADS["CDSE"], "PRGSample"))
+made = cdse[cdse["treatment (sonication)"].eq("yes") & cdse["replicate number"].isin([1, 2, 3])]
+pl = "peak wavelength of photoluminescence (excitation 325 nm)"
+print(made.groupby("molar concentration of oleylamine").agg(
+    samples=("lab_id", "count"), with_pl_peak=(pl, "count"),
+    mean_pl_peak_nm=(pl, "mean"), mean_stokes_shift_nm=("Stokes shift", "mean")).round(1).to_string())
 ```
 ```text
-oleylamine_concentration  samples  with_pl_peak  mean_pl_peak_nm  mean_stokes_shift_nm
-0.000                         375           240            607.7                 149.3
-0.125                         375           240            484.6                  74.2
-0.250                         375           240            487.5                  70.9
-0.375                         375           239            511.8                  82.5
-0.500                         375           240            513.6                  73.9
+                                   samples  with_pl_peak  mean_pl_peak_nm  mean_stokes_shift_nm
+molar concentration of oleylamine                                                              
+0.000                                  375           240            607.7                 149.3
+0.125                                  375           240            484.6                  74.2
+0.250                                  375           240            487.5                  70.9
+0.375                                  375           239            511.8                  82.5
+0.500                                  375           240            513.6                  73.9
 ```
 
 **Everything about one sample:** `entry(entry_id)` returns all of its fields, ingredients, aliases, issues and plots, as shown on its page.
@@ -206,22 +212,24 @@ oleylamine_concentration  samples  with_pl_peak  mean_pl_peak_nm  mean_stokes_sh
 
 Larger analyses combine sample fields, data files and statistics. An AI coding assistant such as Claude Code, run in this repository, can write them from a plain description. Name the upload, the entry types and the fields you need, and describe each panel. This prompt produced the code and figure below:
 
-> Using `tools/nomad_data.py` in this repository, analyze the CdSe upload (`UPLOADS["CDSE"]`). Load all `CdSeSample` entries into a pandas DataFrame and keep the sonicated samples of replicates 1–3. Group them by the four concentrations and compute, per composition: the mean and standard deviation of `abs_peak_wavelength` across replicates, the number of replicates with a peak, and the means of `pl_peak_wavelength` and `pl_peak_intensity`. Then read the photoluminescence spectra from the `nexus_file` of each `SpectroscopyMeasurement` (one spectrum per `sample_id`) and interpolate them onto 370–700 nm. Make a three-panel figure: (a) first absorption peak against PL peak for compositions with a peak in at least two replicates, coloured by oleylamine concentration, with a y = x line; (b) a histogram of the replicate standard deviation of the absorption peak; (c) the replicate-averaged PL spectra of the four compositions with the highest mean PL intensity. Label all axes with units.
+> Using `tools/nomad_data.py` in this repository, analyze the CdSe upload (`UPLOADS["CDSE"]`). Load all `PRGSample` entries with `with_parameters` into a pandas DataFrame and keep the sonicated samples of replicates 1–3 (parameters `treatment (sonication)` and `replicate number`). Group them by the four `molar concentration of …` parameters and compute, per composition: the mean and standard deviation of `peak wavelength of absorbance (first excitonic peak)` across replicates, the number of replicates with a peak, and the means of `peak wavelength of photoluminescence (excitation 325 nm)` and `peak intensity of photoluminescence (diluted 1:100)`. Then read the photoluminescence spectra from the `nexus_file` of each `SpectroscopyMeasurement` (one spectrum per `sample_id`) and interpolate them onto 370–700 nm. Make a three-panel figure: (a) first absorption peak against PL peak for compositions with a peak in at least two replicates, coloured by oleylamine concentration, with a y = x line; (b) a histogram of the replicate standard deviation of the absorption peak; (c) the replicate-averaged PL spectra of the four compositions with the highest mean PL intensity. Label all axes with units.
 
 ```python
 import numpy as np, pandas as pd
 import matplotlib.pyplot as plt
 
 upload = UPLOADS["CDSE"]
-conc = ["cd_acetate_concentration", "se_concentration", "oleic_acid_concentration", "oleylamine_concentration"]
+conc = [f"molar concentration of {c}" for c in ("cadmium-acetate", "selenium", "oleic-acid", "oleylamine")]
+ab = "peak wavelength of absorbance (first excitonic peak)"
+pl = "peak wavelength of photoluminescence (excitation 325 nm)"
+pli = "peak intensity of photoluminescence (diluted 1:100)"
 
 # sample fields: one row per sample, then one row per composition (mean and spread over replicates)
-samples = pd.DataFrame(find(upload, "CdSeSample"))
-made = samples[samples.sonicated.eq(True) & samples.replicate.isin([1, 2, 3])]
+samples = pd.DataFrame(with_parameters(s) for s in find(upload, "PRGSample"))
+made = samples[samples["treatment (sonication)"].eq("yes") & samples["replicate number"].isin([1, 2, 3])]
 per_comp = made.groupby(conc).agg(
-    abs_nm=("abs_peak_wavelength", "mean"), abs_sd=("abs_peak_wavelength", "std"),
-    n_abs=("abs_peak_wavelength", "count"), pl_nm=("pl_peak_wavelength", "mean"),
-    pl_int=("pl_peak_intensity", "mean")).reset_index()
+    abs_nm=(ab, "mean"), abs_sd=(ab, "std"), n_abs=(ab, "count"),
+    pl_nm=(pl, "mean"), pl_int=(pli, "mean")).reset_index()
 
 # PL spectra from the plate reads' data files, keyed by sample ID
 wl = np.arange(370, 701)
@@ -234,7 +242,7 @@ for m in find(upload, "SpectroscopyMeasurement"):
 
 fig, axs = plt.subplots(1, 3, figsize=(15, 4.3))
 both = per_comp[(per_comp.n_abs >= 2) & per_comp.pl_nm.notna()]
-sc = axs[0].scatter(both.abs_nm, both.pl_nm, c=both.oleylamine_concentration, cmap="viridis", s=25)
+sc = axs[0].scatter(both.abs_nm, both.pl_nm, c=both[conc[3]], cmap="viridis", s=25)
 axs[0].plot([380, 460], [380, 460], "k--", lw=0.8)
 axs[0].set(xlabel="First absorption peak (nm)", ylabel="PL peak (nm)", title="Absorption vs emission")
 fig.colorbar(sc, ax=axs[0], label="Oleylamine (M)")
@@ -261,7 +269,7 @@ Check what an assistant writes before you trust the figure. Does it filter the s
 - **`owner`:** `"visible"` (the default of `find`) includes uploads shared with you and all published data; `"shared"` (the default of `search`) only uploads that are yours or shared with you or your groups; `"user"` gives only your own; `"public"` gives only published data, and needs no token.
 - **Downloads:** files are fetched one at a time. When you repeat an analysis, save them locally instead of downloading again.
 - **Units:** numbers come in the unit defined in the schema. Check a field's unit on the entry page before combining fields.
-- **Across uploads:** `search` finds entries by field values in all uploads shared with you or your groups (`uploads=[…]` limits it), because it queries a field's path. NOMAD's own field keys, used by its filters, name the schema they come from: they agree across uploads that use the shared schema upload, and differ for older uploads that carry their own copy.
+- **Across uploads:** `search` finds entries by field values in all uploads shared with you or your groups (`uploads=[…]` limits it), because it queries a field's path. NOMAD's own field keys, used by its filters, name the schema they come from: all group uploads use the shared schema upload, so the keys agree across them.
 - **In NOMAD itself:** **NORTH** (left menu) runs Jupyter on NOMAD's servers; *Explore* → **AI Toolkit Notebooks** has machine-learning tutorials.
 
 ## 5. Sharing and publishing

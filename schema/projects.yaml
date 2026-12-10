@@ -2,39 +2,34 @@
 #
 # Rules for a code: 4-16 capital letters or digits, no separators; never reused or renamed once
 # entries exist. Register a new project here (one pull request) before minting its first IDs.
-# `schema` is the project's extension schema file; `sample_section` is its sample section, whose
-# `tabular` names are the design columns of the campaign workbook (docs/SPREADSHEET.md).
-# `descriptor` (optional) builds the sample descriptor from those columns when the workbook leaves
-# `sample_label` empty: {column} as written, {column:pct} x100 with 2 significant figures,
-# {column:sig} 2 significant figures, {column:g} shortest exact form (0.125), {column:int} rounded integer.
+# Projects have no schema of their own (rule G10): design variables are parameters, and in the campaign
+# workbook a design column is headed by the parameter name and unit, e.g. "molar concentration of HAuCl4 [mM]"
+# (docs/SPREADSHEET.md). `columns` (optional) lists such headers for `prg_batch.py template`.
+# `descriptor` (optional) builds the sample descriptor from design values when the workbook leaves
+# `sample_label` empty; {name} is a parameter name without its unit (translators may use their own keys):
+# {name} as written, {name:pct} x100 with 2 significant figures, {name:sig} 2 significant figures,
+# {name:g} shortest exact form (0.125), {name:int} rounded integer.
+# (`schema` and `sample_section` remain supported for a project schema, the form used before G10.)
 
 P3HT:
   title: Conjugated polymer / elastomer blend films (RRa-P3HT in PS-PI-PS)
   lead: S. C. Scheiwiller
   papers: [10.1039/d4sm00495g]
-  schema: examples/p3ht-sis-preview/schema/prg_p3ht.archive.yaml
-  sample_section: P3HTFilmSample
 
 SILICA:
   title: Automated sol-gel synthesis of mesoporous silica with integrated SAXS
   lead: B. Pelkie
   papers: [10.1039/d5dd00274e]
-  schema: examples/silica-solgel/schema/prg_silica.archive.yaml
-  sample_section: SilicaSolGelSample
-  descriptor: "T{teos_volume_fraction:pct}-N{ammonia_volume_fraction:pct}-E{ethanol_volume_fraction:pct}-C{ctab_concentration_mg_per_mL:sig}-F{f127_concentration_mg_per_mL:sig}"
+  descriptor: "T{volume fraction of TEOS:pct}-N{volume fraction of ammonium-hydroxide:pct}-E{volume fraction of ethanol:pct}-C{mass concentration of CTAB:sig}-F{mass concentration of Pluronic-F127:sig}"
 
 CDSE:
   title: Sonochemical high-throughput synthesis of CdSe nanocrystals with optical and SAXS screening
   lead: M. Politi
   papers: [10.1039/d3dd00033h]
-  schema: examples/cdse-sonochem/schema/prg_cdse.archive.yaml
-  sample_section: CdSeSample
   descriptor: "Cd{cd_acetate_M:g}-Se{se_M:g}-OA{oleic_acid_M:g}-OAm{oleylamine_M:g}"
 
 AUPEP:
   title: Peptide-directed synthesis of gold nanoparticles (OT-2 plates, UV-Vis and USAXS)
   lead: K. J. Lachowski
   papers: [10.1039/d2dd00017b]
-  schema: examples/aupep-peptide-au/schema/prg_aupep.archive.yaml
-  sample_section: AuPeptideSample
   descriptor: "{peptide}-P{peptide_uM:int}-Au{haucl4_uM:int}-H{hepes_uM:int}"

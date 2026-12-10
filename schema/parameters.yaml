@@ -63,7 +63,7 @@ mass:
 volume:
   unit: mL
   description: A volume other than the sample's total volume (that is the typed field total_volume).
-role of substance:
+role:
   unit: text
   subject: required
   description: What the subject does in the sample, e.g. solvent, matrix, ligand, template, buffer.
@@ -143,13 +143,13 @@ order position:
   subject: none
   description: Position in a planned order; condition says which order (e.g. 'synthesis order, 0-based').
 legacy column:
-  unit: text
+  unit: any
   subject: required
-  description: A column of an old record with no defined meaning, kept verbatim with an issue; subject is the column header.
+  description: A column of an old record with no defined meaning, kept verbatim (number or text) with an issue; subject is the column header.
 other:
-  unit: text
+  unit: any
   subject: required
-  description: Last resort for a value no term fits (subject says what it is); record an issue and propose a term.
+  description: Last resort for a value no term fits (number or text; subject says what it is); record an issue and propose a term.
 
 # ======================================================================= size, shape and structure
 diameter:

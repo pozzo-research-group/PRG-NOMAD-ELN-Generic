@@ -21,15 +21,15 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / 'tools'))
 from prg_eln.builder import (UploadBuilder, alias, component, issue, link, local_time, param,  # noqa: E402
-                             ref, step, subworkflow, task, workflow)
+                             ref, step, subject_of, subworkflow, task, workflow)
 from prg_eln.ids import Minter, instrument_id, protocol_id, substance_id  # noqa: E402
 from prg_eln.nxcansas import read_xsact, xsact_to_nxcansas  # noqa: E402
 
 ESI, OUT = Path(sys.argv[1]), Path(sys.argv[2])
-B = UploadBuilder(OUT, project_schema=HERE.parent / 'schema/prg_p3ht.archive.yaml', readme=HERE.parent / 'project/README.md',
+B = UploadBuilder(OUT, readme=HERE.parent / 'project/README.md', schema_upload=True,
                   generated_by='examples/p3ht-sis-preview/tools/build_upload.py from the Scheiwiller 2024 ESI.')
 ID = Minter('P3HT')
-core, proj = B.core, B.proj
+core = B.core
 OPERATOR = 'S. C. Scheiwiller'
 SAXS_DIR = ESI / 'SAXS_solid/Radially_Aligned/RRa-P3HT'
 USAXS_DIR = ESI / 'USAXS_solid/150_RRa_P3HT'
@@ -67,6 +67,7 @@ SUB = {
         supplier='Rieke Metals (Lincoln, NE, USA)', catalog_number='4007',
         number_average_molecular_weight=63.0, dispersity=2.4,
         pure_substance={'name': 'poly(3-hexylthiophene-2,5-diyl) repeat unit', 'molecular_formula': 'C10H14S'},
+        bigsmiles='{[][$]C1=C(CCCCCC)C=C([$])S1[]}',  # non-directional [$]: regio-random couplings
         issues=[issue('missing information', 'Lot number, date received and storage were not recorded.', 'lot_number')]),
     'sis': substance('sis', substance_id('PS-PI-PS', 'Aldrich'),
         source_type='purchased',
@@ -75,8 +76,12 @@ SUB = {
                         'catalog number, lot, date received and storage not recorded.',
         description='22 wt% styrene, A229-B2490-A229 triblock; Mw 217 000 Da by GPC (ESI Fig. S1; ' + ESI_REF + ').',
         supplier='Aldrich Chemistry (St. Louis, MO, USA)', number_average_molecular_weight=217.0,
+        bigsmiles='{[][$]CC([$])c1ccccc1[$]}{[$][$]CC=C(C)C[$],[$]CC([$])C(C)=C,[$]CC(C)([$])C=C[$]}'
+                  '{[$][$]CC([$])c1ccccc1[]}',
         issues=[issue('missing information', 'Catalog number, lot, date received and storage were not recorded.',
-                      'catalog_number')]),
+                      'catalog_number'),
+                issue('missing information', 'Polyisoprene microstructure not recorded: the BigSMILES lists the '
+                      '1,4, 3,4 and 1,2 units of the middle block as alternatives.', 'bigsmiles')]),
     'cf': substance('cf', substance_id('chloroform', 'FisherChemical'),
         source_type='purchased', supplier_product_name='Chloroform',
         provenance_note='Supplier from Scheiwiller et al., Soft Matter 2024 (section 2a); '
@@ -166,6 +171,22 @@ def components(wt, source='translated from existing records'):
     return comps
 
 
+def film_params(cp, wt, mode, t_c):
+    """Design and processing of a film as parameters (rule G10): roles of the substances, P3HT mass fraction, pressing."""
+    T = dict(role='design', source='translated from existing records')
+    out = [param(quantity='role', subject=subject_of(SUB['sis']), text='matrix', **T),
+           param(quantity='role', subject=subject_of(SUB['cf']), text='solvent', **T)]
+    if cp != 'none':
+        out.append(param(quantity='role', subject=subject_of(SUB['rra']), text='conjugated polymer', **T))
+    out.append(param(quantity='mass fraction', subject=subject_of(SUB['rra']), value=round(wt / 100, 6), **T))
+    out.append(param(quantity='mode', condition='press', text=mode, **T))
+    if t_c is not None:
+        out += [param(quantity='temperature', condition='press', value=float(t_c), unit='degC', **T)]
+        out += [param(quantity='duration', condition=c, value=v, unit='minute', **T)
+                for c, v in (('press 1', 5.0), ('press 2', 5.0), ('press 3', 15.0), ('rest', 30.0))]
+    return out
+
+
 def make_sample(cp, wt, mode, t_c, legacy_row, group, well):
     label = f"{'RRa' if cp == 'RRa-P3HT' else 'SIS'}-{int(wt):02d}wt-{'cast' if t_c is None else f'{int(t_c)}C'}"
     if cp == 'none':
@@ -183,31 +204,23 @@ def make_sample(cp, wt, mode, t_c, legacy_row, group, well):
     if well:
         aliases.append(alias('plate and well', f'{group}:{well}'))
     d = {
-        'm_def': proj('P3HTFilmSample'),
+        'm_def': core('PRGSample'),
         'name': lab_id,              # displayed name follows the ID convention; descriptor in sample_label
         'lab_id': lab_id,
         'kind': 'reference/control' if cp == 'none' else 'final',
         'status': 'complete',
         'sample_label': label,
-        'matrix': 'PS-PI-PS',
-        'solvent': 'chloroform',
-        'conjugated_polymer': cp,
-        'cp_weight_percent': float(wt),
-        'press_mode': mode,
+        'parameters': film_params(cp, wt, mode, t_c),
         'components': components(wt),
         'aliases': aliases,
         'description': DATE_NOTE,
         'issues': [DATE_ISSUE],
     }
-    if t_c is not None:
-        d.update(press_temperature=float(t_c), press_time_1=5.0, press_time_2=5.0,
-                 press_time_3=15.0, rest_time=30.0)
     if well:
-        d.update(holder=f'SAXS holder ({group})', position=well,
-                 location={'container': f'SAXS holder ({group})', 'position': well})
+        d['location'] = {'container': f'SAXS holder ({group})', 'position': well}
     if legacy_row and legacy_row.get('Align'):
-        d['parameters'] = [param('Align (legacy column)', legacy_row['Align'], role='observed',
-                                 source='translated from existing records')]
+        d['parameters'].append(param(quantity='legacy column', subject='Align', value=legacy_row['Align'], role='observed',
+                                     source='translated from existing records'))
         d['issues'].append(issue('undocumented meaning', 'The legacy sample table has an "Align" column whose '
                                  'meaning is not documented; its value is kept as a parameter.', 'parameters/Align'))
     path = B.write(f'samples/{lab_id}.archive.yaml', d)
@@ -216,7 +229,7 @@ def make_sample(cp, wt, mode, t_c, legacy_row, group, well):
                         'press_temperature_C': '' if t_c is None else t_c,
                         'press_time_1_min': '' if t_c is None else 5, 'press_time_2_min': '' if t_c is None else 5,
                         'press_time_3_min': '' if t_c is None else 15, 'rest_time_min': '' if t_c is None else 30,
-                        'holder': d.get('holder', ''), 'position': well or ''})
+                        'holder': f'SAXS holder ({group})' if well else '', 'position': well or ''})
     rec = dict(path=path, lab_id=lab_id, label=label, wt=wt, t=t_c, group=group, well=well, cp=cp)
     samples.append(rec)
     return rec
@@ -238,12 +251,11 @@ for fin in [x for x in samples if x['t'] is not None]:
     label = f"{fin['label']}-castfilm"
     lab_id = ID.sample(label, SERIES_DATE)
     path = B.write(f'samples/{lab_id}.archive.yaml', {
-        'm_def': proj('P3HTFilmSample'),
+        'm_def': core('PRGSample'),
         'name': lab_id, 'lab_id': lab_id, 'kind': 'intermediate', 'status': 'complete',
         'description': f"Solution-cast film before heat pressing into {fin['lab_id']}. "
                        'Not numbered in the legacy records; added from the published protocol. ' + DATE_NOTE,
-        'sample_label': label, 'matrix': 'PS-PI-PS', 'solvent': 'chloroform',
-        'conjugated_polymer': fin['cp'], 'cp_weight_percent': float(fin['wt']), 'press_mode': 'as cast',
+        'sample_label': label, 'parameters': film_params(fin['cp'], fin['wt'], 'as cast', None),
         'components': components(fin['wt']),
         'issues': [DATE_ISSUE],
     })

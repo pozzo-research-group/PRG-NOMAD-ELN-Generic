@@ -79,6 +79,6 @@ The date is the campaign start (2025-03-29); the per-sample synthesis log was no
 
 ## How to use and cite
 
-Start from the campaign entry: its workflow graph leads from the reagents to every sample and curve. Sample fields such as `ctab_concentration` and `teos_volume_fraction` are searchable within the upload. When using these data, cite the paper and the Zenodo dataset ([10.5281/zenodo.16994907](https://doi.org/10.5281/zenodo.16994907)).
+Start from the campaign entry: its workflow graph leads from the reagents to every sample and curve. Each sample's composition is recorded as parameters (e.g. *mass concentration of CTAB*, *volume fraction of TEOS*), named as in every PRG project so they can be searched together. When using these data, cite the paper and the Zenodo dataset ([10.5281/zenodo.16994907](https://doi.org/10.5281/zenodo.16994907)).
 
 **Licence.** This upload is published under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its sample, run and measurement entries are a structured translation of the published data; files are kept as in their source. Source: Zenodo 10.5281/zenodo.16994907 (CC BY 4.0). The paper's ESI is cited by DOI, not copied.

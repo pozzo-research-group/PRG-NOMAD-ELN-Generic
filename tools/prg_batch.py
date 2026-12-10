@@ -38,7 +38,9 @@ def cmd_template(project, out):
     if project not in PROJECTS:
         sys.exit(f'project "{project}" is not registered in schema/projects.yaml (ask your PI to add it)')
     cfg = PROJECTS[project]
-    design = list(_design_columns(REPO / cfg['schema'], cfg['sample_section'])) if cfg.get('sample_section') else []
+    # older projects: fields of the project schema; others: optional `columns` (parameter names [unit], rule G10)
+    design = (list(_design_columns(REPO / cfg['schema'], cfg['sample_section'])) if cfg.get('sample_section')
+              else list(cfg.get('columns', [])))
     design = [c for c in design if c not in wbk.COLUMNS['samples']]
     sheets = {name: (cols, []) for name, cols in wbk.COLUMNS.items()}
     sheets['campaign'] = (['field', 'value', 'help'],

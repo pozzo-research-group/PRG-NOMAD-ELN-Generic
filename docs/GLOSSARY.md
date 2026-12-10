@@ -9,7 +9,7 @@ Terms used in the group's data documents.
 | **App** | A NOMAD search page specialized for a kind of data (e.g. Solar Cells, NeXus, ELN). |
 | **Upload / project** | A container of files and entries, shown as a project at `nomad-lab.eu/projects/<upload ID>`; private until published. |
 | **Entry** | One record (sample, run, measurement…) created from a file in an upload. |
-| **Schema** | The definition of entry types and fields; the group's one schema is `schema/prg_eln.archive.yaml`, shared by every project (older uploads add a small project file until converted). |
+| **Schema** | The definition of entry types and fields; the group's one schema is `schema/prg_eln.archive.yaml`, shared by every project through the PRG schema upload. |
 | **Parameter** | One recorded value of a sample, step, measurement or analysis: a quantity (from `schema/parameters.yaml`), what it is of, the condition, value, unit and where it comes from, e.g. *molar concentration of HAuCl4 = 89 µmol/L*. |
 | **Lab ID / alias** | The permanent ID of a sample (`PRG_P3HT_RRa-01wt-150C_20230816`; rules in [data rules](rules/README.md#identifiers)) / any other name for it (old number, robot UUID, well). |
 | **Descriptor** | The middle part of a sample ID that says what the sample is (composition or processing), e.g. `RRa-05wt-150C`. |

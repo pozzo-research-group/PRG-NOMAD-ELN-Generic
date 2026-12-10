@@ -10,7 +10,9 @@ The NOMAD patterns that every project needs, learned on central NOMAD 2.0.1 (doc
 - every reference uses the processed-archive form ../upload/archive/mainfile/<path>#data
   (the raw form is not resolvable in the GUI and leaves workflow links empty);
 - no folder may be called raw/ (the GUI strips a leading raw/ from paths);
-- workflow2 tasks carry explicit inputs and outputs; sub-workflows nest.
+- workflow2 tasks carry explicit inputs and outputs; sub-workflows nest;
+- every substance with a structure (PubChem name, SMILES, BigSMILES or sequence) gets a drawing in its `figures`,
+  and a PubChem name is pinned to its compound ID (chemistry.py).
 """
 
 import datetime as _dt
@@ -136,11 +138,39 @@ class UploadBuilder:
             doc['data']['figures'] = figures
             self.write(path, doc['data'], workflow=doc.get('workflow2'))
 
+    def _write_substance_structures(self):
+        """Pin each substance's PubChem name to its compound ID (NOMAD then fills `pure_substance` from
+        that compound) and draw its structure into `figures` (from PubChem's SMILES or the entry's own)."""
+        from .chemistry import PUBCHEM_M_DEF, polymer_figure, pubchem, structure_figure
+        for path in self.files:
+            doc = self.read(path)
+            data = doc['data']
+            if not str(data.get('m_def', '')).endswith('#PRGSubstance'):
+                continue
+            if data.get('bigsmiles'):
+                data['figures'] = [polymer_figure(data['bigsmiles'], data.get('name', ''))]
+                self.write(path, data, workflow=doc.get('workflow2'))
+                continue
+            if 'pure_substance' not in data:
+                continue
+            ps = data['pure_substance']
+            smiles = ps.get('smile')
+            if ps.get('m_def') == PUBCHEM_M_DEF and not ps.get('pub_chem_cid'):
+                if not ps.get('name'):
+                    raise ValueError(f'{path}: a PubChem lookup needs pure_substance.name')
+                info = pubchem(ps['name'])
+                ps['pub_chem_cid'] = info['cid']
+                smiles = smiles or info['smiles']
+            if smiles:
+                data['figures'] = [structure_figure(smiles, ps.get('name') or data.get('name', ''))]
+            self.write(path, data, workflow=doc.get('workflow2'))
+
     def finish(self, outgoing=None):
         """Sync the staged build into the target folder; returns (written paths, unchanged, removed).
         With `outgoing`, the written (new or changed) files are also copied there, at the same
         relative paths: that folder is what to add to the campaign's living upload."""
         self._write_sample_figures()
+        self._write_substance_structures()
         if self.schema_upload:
             shutil.rmtree(self.out / 'schema')
             for f in self.out.rglob('*.archive.yaml'):
@@ -248,6 +278,15 @@ def component(system, amount_source, name=None, **amounts):
 
 
 # ------------------------------------------------------------ small pieces
+def subject_of(substance):
+    """The subject name of a substance for parameters (rule G10): the <substance> part of its PRG_SUB_ ID,
+    from the ID or the entry path, e.g. 'PRG_SUB_HAuCl4-trihydrate_SigmaAldrich' -> 'HAuCl4-trihydrate'."""
+    stem = entry_stem(substance) if '/' in substance or substance.endswith('.archive.yaml') else substance
+    if not stem.startswith('PRG_SUB_'):
+        raise ValueError(f'{substance!r} is not a PRG_SUB_ substance ID')
+    return stem.split('_')[2]
+
+
 def step(name, action, duration_s=None, temperature_c=None, comment=None, **extra):
     s = {'name': name, 'action': action}
     if duration_s is not None:

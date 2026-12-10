@@ -27,8 +27,9 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / 'tools'))
 from prg_eln.batch import descriptor_from_template  # noqa: E402
-from prg_eln.builder import (UploadBuilder, alias, component, entry_stem, issue, link, local_time, param,  # noqa: E402
+from prg_eln.builder import (UploadBuilder, alias, component, entry_stem, issue, link, local_time, param, subject_of,  # noqa: E402
                              ref, step, subworkflow, task, workflow)
+from prg_eln.chemistry import sequence_structure  # noqa: E402
 from prg_eln.ids import PROJECTS, Minter, instrument_id, protocol_id, substance_id  # noqa: E402
 from prg_eln.nxcansas import write_nxcansas  # noqa: E402
 from prg_eln.nxoptical import write_nxoptical  # noqa: E402
@@ -38,11 +39,11 @@ DATA, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 OUTGOING = Path(sys.argv[3]) if len(sys.argv) > 3 else None
 UV = DATA / 'Data/2021_12_30_Prepared_UV_Vis_Data'
 SAS = DATA / 'Data/USAXS'
-B = UploadBuilder(OUT, project_schema=HERE.parent / 'schema/prg_aupep.archive.yaml', readme=HERE.parent / 'project/README.md',
+B = UploadBuilder(OUT, readme=HERE.parent / 'project/README.md',
                   generated_by='examples/aupep-peptide-au/tools/build_upload.py from Zenodo 10.5281/zenodo.6588769.',
                   schema_upload=True)
 ID = Minter('AUPEP')
-core, proj = B.core, B.proj
+core = B.core
 PAPER = 'Lachowski et al., Digital Discovery 2022, 1, 427'
 DOI = 'https://doi.org/10.1039/d2dd00017b'
 LAB_TZ, APS_TZ = 'America/Los_Angeles', 'America/Chicago'
@@ -101,12 +102,30 @@ for name, (seq, tail, mw) in PEPTIDES.items():
         issues.append(issue('conflict', 'Sequence: the paper (Table 1) gives KMKRMRM; the dataset README gives KMKMRMR. '
                             'The paper text calls MZ2R "a reversed sequence" of Z2 (RMRMKMK), whose reverse is KMKMRMR. '
                             'Not resolved here.', 'description'))
+    # Structure from the sequence: free termini (not stated in the sources) reproduce the script's molecular
+    # weights within 1 g/mol, so they are used and recorded as an inferred value. MZ2R's two candidate
+    # sequences have the same composition: formula and mass are known, SMILES is not.
+    struct = sequence_structure(seq or PEPTIDES['MZ2'][0], 'peptide', tail)
+    if abs(struct['molar_mass'] - mw) > 1.0:  # the script rounds some values (MZ2R 1190)
+        raise SystemExit(f'{name}: molar mass from the sequence {struct["molar_mass"]} differs from the script\'s {mw}')
+    pure = {'name': f'peptide {name}', 'molecular_formula': struct['molecular_formula'], 'molar_mass': struct['molar_mass'],
+            'monoisotopic_mass': struct['monoisotopic_mass']}
+    if seq:
+        pure.update(smile=struct['smile'], inchi=struct['inchi'], inchi_key=struct['inchi_key'])
+    issues.append(issue('other', f'Inferred: termini are not stated; formula, mass and structure assume a free N-terminus'
+                        f'{" (after the " + tail + " group)" if tail else ""} and a free C-terminal acid, which give '
+                        f'{struct["molar_mass"]} g/mol against {mw} g/mol in the OT-2 script. The trifluoroacetate '
+                        'counter-ions are not included.', 'pure_substance'))
     sid = substance_id(f'peptide-{name}', 'Biomatik')
-    CHEM[name] = B.write(f'inventory/substances/{sid}.archive.yaml', {
-        'm_def': core('PRGSubstance'), 'name': sid, 'lab_id': sid, 'source_type': 'purchased', 'supplier': 'Biomatik Corporation',
-        'grade': 'HPLC > 95 %, trifluoroacetate salt', 'description': desc,
-        'provenance_note': f'{PAPER}, section 2.1 and Table 1.', 'issues': issues,
-        'aliases': [alias('lab label', name)]})
+    d = {'m_def': core('PRGSubstance'), 'name': sid, 'lab_id': sid, 'source_type': 'purchased', 'supplier': 'Biomatik Corporation',
+         'grade': 'HPLC > 95 %, trifluoroacetate salt', 'description': desc,
+         'provenance_note': f'{PAPER}, section 2.1 and Table 1. Formula and structure computed from the sequence (RDKit).',
+         'sequence_type': 'peptide', 'pure_substance': pure, 'issues': issues, 'aliases': [alias('lab label', name)]}
+    if seq:
+        d['sequence'] = seq
+    if tail:
+        d['sequence_modifications'] = f'N-terminal {tail}'
+    CHEM[name] = B.write(f'inventory/substances/{sid}.archive.yaml', d)
 
 # ---------------------------------------------------------------- instruments
 def instrument(desc, name, **d):
@@ -148,8 +167,8 @@ VOLUME_ISSUE = issue('missing information', 'Reaction volume per well not record
 def sample_record(row, series):
     """row: concentrations in mol/L, peptide name, UID. series: 'uvvis' or 'usaxs'."""
     pep = row['peptide_name']
-    design = dict(peptide=pep, peptide_uM=float(row['peptide']) * 1e6, haucl4_uM=float(row['HAuCl4']) * 1e6,
-                  hepes_uM=float(row['hepes']) * 1e6)
+    uM = lambda c: float(f'{float(c) * 1e6:.12g}')   # mol/L -> umol/L without float noise (6.84e-5 -> 68.4)
+    design = dict(peptide=pep, peptide_uM=uM(row['peptide']), haucl4_uM=uM(row['HAuCl4']), hepes_uM=uM(row['hepes']))
     label = descriptor_from_template(TEMPLATE, design)
     uid = row['UID']
     date = uid[:10]
@@ -162,9 +181,11 @@ def sample_record(row, series):
         comps.append(component(CHEM['HEPES'], 'planned', molar_concentration=float(row['hepes'])))
     comps.append(component(CHEM['water'], 'planned'))
     slot, well = uid.split('_')[-2][1:], uid.split('_')[-1]
-    d = {'m_def': proj('AuPeptideSample'), 'name': sid, 'lab_id': sid, 'sample_label': label, 'kind': 'final',
-         'status': 'complete', 'peptide': pep, 'peptide_concentration': design['peptide_uM'],
-         'haucl4_concentration': design['haucl4_uM'], 'hepes_concentration': design['hepes_uM'],
+    conc = [param(quantity='molar concentration', subject=subject_of(CHEM[k]), value=design[f'{c}_uM'], unit='umol/L',
+                  role='design', source='translated from existing records')
+            for k, c in ((pep, 'peptide'), ('HAuCl4', 'haucl4'), ('HEPES', 'hepes'))]
+    d = {'m_def': core('PRGSample'), 'name': sid, 'lab_id': sid, 'sample_label': label, 'kind': 'final',
+         'status': 'complete', 'parameters': conc,
          'description': (f'Well {well} (deck slot {slot}) of the {pep} batch of {date}'
                          + (' (no-peptide control of this batch).' if design['peptide_uM'] == 0 else '.')),
          'components': comps,
@@ -331,20 +352,22 @@ for s in sas_samples:
         'issues': [issue('missing information', 'Blank (empty cell) measurement not in the dataset.', 'background')]})))
 
 # AUTORG: Rg per sample from dsm_rg.csv, written to the samples (source: derived)
+AUTORG = 'Guinier fit (ATSAS AUTORG), dsm_rg.csv'
 no_rg = []
 for m in usaxs:
     s = m['sample']
     r = RG.get(Path(s['row']['Filename']).stem)
     pars = []
     if r and r['Rg'] not in ('', 'nan'):
-        s['data']['guinier_rg'] = float(r['Rg'])
-        s['data']['guinier_rg_uncertainty'] = float(r['Rg StDev'])
-        pars = [param('Guinier analysis (AUTORG)', text='guinier_rg, guinier_rg_uncertainty', role='result', source='derived'),
-                param('AUTORG quality', float(r['Quality']), role='result', source='parsed'),
-                param('AUTORG "Aggregated"', float(r['Aggregated']), role='result', source='parsed')]
-        s['data']['parameters'] = pars
+        pars = [param(quantity='radius of gyration', value=float(r['Rg']), unit='angstrom', uncertainty=float(r['Rg StDev']),
+                      method=AUTORG, role='result', source='derived'),
+                param(quantity='fit quality', condition='Guinier', value=float(r['Quality']), method=AUTORG,
+                      role='result', source='parsed'),
+                param(quantity='other', subject='AUTORG Aggregated', value=float(r['Aggregated']), method=AUTORG,
+                      role='result', source='parsed')]
+        s['data']['parameters'] = s['data']['parameters'] + pars
         s['data']['issues'] = s['data']['issues'] + [issue('other', 'Inferred: Rg unit taken as angstrom because q is in 1/angstrom; '
-                                                           'dsm_rg.csv states no unit.', 'guinier_rg')]
+                                                           'dsm_rg.csv states no unit.', 'radius of gyration')]
         B.write(s['path'], s['data'])
     else:
         no_rg.append(s['id'])
@@ -358,11 +381,11 @@ AN = B.write(f'analysis/{aid}.archive.yaml', {
     'method': 'Guinier analysis', 'software': 'AUTORG (ATSAS)', 'code_reference': 'https://doi.org/10.5281/zenodo.6588769',
     'description': f'Radius of gyration from the desmeared curves after subtraction of a flat high-q background ({PAPER}, '
                    f'section 2.5). Results for {len(usaxs) - len(no_rg)} of {len(usaxs)} samples are written to the samples '
-                   '(guinier_rg, source: derived); AUTORG gave no result for the others.',
+                   '(parameter "radius of gyration", source: derived); AUTORG gave no result for the others.',
     'inputs': [{'name': m['id'], 'reference': ref(m['path'])} for m in usaxs], 'result_files': rg_files,
     'issues': [issue('undocumented meaning', 'dsm_rg.csv column "Aggregated" (values -1 to 1) is not described in the dataset; '
-                     'kept as a parameter on each sample.', 'parameters'),
-               issue('missing information', f'No AUTORG result for {len(no_rg)} samples.', 'guinier_rg')]
+                     'kept as a parameter on each sample ("other of AUTORG Aggregated").', 'parameters'),
+               issue('missing information', f'No AUTORG result for {len(no_rg)} samples.', 'radius of gyration')]
     + ([issue('data quality', f'dsm_rg.csv has results for files not in USAXS_SI.csv: {", ".join(unmatched)}; not linked.',
               'result_files')] if unmatched else [])
     + [issue('missing information', 'Analysis date not recorded; the ID uses the last USAXS measurement date.', 'lab_id date')]})

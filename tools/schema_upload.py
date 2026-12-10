@@ -20,10 +20,10 @@ from prg_eln.builder import REPO, SHARED, UploadBuilder  # noqa: E402
 
 README = """# PRG ELN schema (Pozzo Research Group, University of Washington)
 
-The shared schema of the group's electronic lab notebook on NOMAD: the core
-(`schema/prg_eln.archive.yaml`) and the schemas of the projects that use this upload. Entries in
-the projects' uploads refer to these definitions, so the same field has the same meaning and the
-same search key in every project.
+The shared schema of the group's electronic lab notebook on NOMAD (`schema/prg_eln.archive.yaml`).
+Entries in every project's upload refer to these definitions, so the same field has the same meaning
+and the same search key in every project. Project variables and results are parameters named from
+general terms (schema/parameters.yaml in the repository).
 
 Source, rules and change history: https://github.com/LiloUW/PRG-NOMAD-ELN-Generic (schema/).
 Changes are additive: fields are added, never renamed or removed.
