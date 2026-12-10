@@ -37,7 +37,7 @@ chemicals = [
          pubchem_name='', notes='Regio-random poly(3-hexylthiophene). Supplier GPC and NMR in ESI Fig. S2/S3.',
          issue='Lot, date received and storage not recorded.'),
     dict(key='SIS', substance='PS-PI-PS', supplier='Aldrich', grade='22 wt% styrene',
-         notes='Polystyrene-block-polyisoprene-block-polystyrene; Mw 217 kDa by GPC (ESI Fig. S1).',
+         notes='Polystyrene-block-polyisoprene-block-polystyrene; Mw 217 kDa, Mn 150.2 kDa by GPC (ESI Fig. S1).',
          issue='Catalog number, lot, date received and storage not recorded.'),
     dict(key='chloroform', substance='chloroform', supplier='FisherChemical', pubchem_name='chloroform'),
 ]

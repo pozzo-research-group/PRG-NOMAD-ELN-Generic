@@ -1,6 +1,6 @@
-# Plan: PRG generic ELN on NOMAD (v0.6)
+# Plan: PRG generic ELN on NOMAD
 
-> Data model: [ONTOLOGY.md](ONTOLOGY.md) · rules: [docs/rules](../rules/README.md) · current state: [STATUS.md](STATUS.md). Evidence: the 11 group papers in [`Background Docs/`](../../Background%20Docs/README.md) and three translated campaigns (P3HT, SILICA, CDSE).
+> Data model: [ONTOLOGY.md](ONTOLOGY.md) · rules: [docs/rules](../rules/README.md) · current state: [STATUS.md](STATUS.md). Evidence: the 11 group papers in [`Background Docs/`](../../Background%20Docs/README.md) and four translated campaigns (P3HT, SILICA, CDSE, AUPEP).
 
 ## Purpose
 
@@ -12,11 +12,9 @@ Out of scope: replacing instrument software or reduction pipelines, inventory, f
 
 ## Principles
 
-- **One standard** for new and old data. Old records are translated into the same model; what cannot be recovered stays blank and conflicts become issues.
 - **Low burden:** the campaign workbook is the entry point; machines capture what they know; small required core; every rule ships with a tool.
-- **Community standards:** NOMAD base sections, NeXus application definitions, PubChem; versioned protocols and code; value provenance.
-- **Robotic and manual parity:** one model, run modes manual / robotic / hybrid; protocol (template) separate from run (what happened).
-- **One core for all projects:** shared schema, quantity terms and toolkit; a project adds only its README, parameters (from the shared terms) and, for old data, a translator.
+- **Community standards:** NOMAD base sections, NeXus, PubChem, BigSMILES; versioned protocols and code.
+- **Manual and robotic parity:** one model; run mode manual, robotic or hybrid.
 
 ## Architecture
 
@@ -61,7 +59,7 @@ Large raw data (detector images, multi-GB) stay on group storage with path and c
 
 ## Roadmap
 
-**Done:** shared core, toolkit, validator and upload client; rules by technique and standard formats; spreadsheet route; three campaigns translated and live on central NOMAD (manual films, robotic sol–gel, high-throughput plates with spectroscopy and analyses), with workflow graphs, NeXus entries and per-sample views confirmed in the interface.
+**Done:** shared core schema with parameters (G10) and substance structures, toolkit, validator and upload client; rules by technique and standard formats; spreadsheet route; four campaigns live on central NOMAD (manual films, robotic sol–gel, plates with spectroscopy and analyses, peptide-directed Au with synchrotron USAXS), checked against the published figures.
 
 **Next:**
 1. Review with 3–4 group members; settle Q7–Q13.

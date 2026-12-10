@@ -23,7 +23,7 @@
 | **Required** | protocol + version, date, operator, mode (manual/robotic/hybrid), instruments, steps, inputs | ID, kind, design parameters (G10), ingredients with amounts and source, container + position |
 | **Recommended** | atmosphere, temperatures, deviations, robot files and log, code version | yield, appearance, storage, aliases, notes |
 
-Units in headers (`temperature_C`, `volume_uL`, `concentration_M`). Name chemicals so PubChem finds them (`pubchem_name`); for what PubChem lacks give `smiles`, for polymers `bigsmiles` (one `{...}` per block, e.g. `{[][$]CC([$])c1ccccc1[]}`) or, for peptides, peptoids, DNA and RNA, `sequence`, `sequence_type` and `sequence_modifications` (e.g. `N-terminal myristoyl`). Formula, molar mass and a 2D structure drawing then come from these (polymers: the repeat units of each block). No 3D structures: tested on NOMAD, its viewers do not show molecules well.
+Units in headers (`temperature_C`, `volume_uL`, `concentration_M`). **Chemical identity:** a name PubChem finds (`pubchem_name`); otherwise `smiles`; polymers `bigsmiles` (one `{...}` per block, e.g. `{[][$]CC([$])c1ccccc1[]}`); peptides, peptoids, DNA and RNA `sequence`, `sequence_type`, `sequence_modifications` (e.g. `N-terminal myristoyl`). Formula, molar mass and a 2D drawing follow from these.
 
 **Files:** the campaign workbook; robot files as produced (script, input CSV, configuration, log), never only a summary; notebook scans when they explain the run.
 

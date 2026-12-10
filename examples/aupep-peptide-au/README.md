@@ -2,7 +2,7 @@
 
 OT-2 plate campaign with UV-Vis and synchrotron USAXS, translated into the group's standard. Source: Lachowski et al., *Multivariate analysis of peptide-driven nucleation and growth of Au nanoparticles*, Digital Discovery 2022, 1, 427 ([10.1039/d2dd00017b](https://doi.org/10.1039/d2dd00017b)); dataset [Zenodo 10.5281/zenodo.6588769](https://doi.org/10.5281/zenodo.6588769).
 
-Contents of the upload: [project/README.md](project/README.md). It is the first project on the **shared PRG schema upload** ([`schema/shared_upload.yaml`](../../schema/shared_upload.yaml)): its entries point at the schema there instead of carrying a copy, so its fields share search keys with other projects. Samples are plain core samples; composition, processing and results are parameters named from the group's terms ([rule G10](../../docs/rules/README.md), [`schema/parameters.yaml`](../../schema/parameters.yaml)), so they search together with every other project.
+Contents of the upload: [project/README.md](project/README.md). Like every project, it uses the shared core schema with parameters ([rule G10](../../docs/rules/README.md)).
 
 ## Contents
 

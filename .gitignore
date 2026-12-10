@@ -1,5 +1,6 @@
-# macOS
+# macOS and editor settings
 .DS_Store
+.vscode/
 
 # Source papers, ESI and downloaded datasets: kept locally only (journal PDFs are not ours to redistribute).
 # Only the READMEs (our notes and source links) are tracked.
@@ -15,6 +16,9 @@ __pycache__/
 
 # Generated NOMAD upload folders: rebuild with examples/<project>/tools/build_upload.py; the data live in NOMAD
 examples/*/upload/
+
+# Generality tests of further projects (translators and uploads stay local; findings in docs/dev/STATUS.md)
+trials/
 
 # Workbook builds: generated upload folders and outgoing batches
 examples/*/workbook/upload/

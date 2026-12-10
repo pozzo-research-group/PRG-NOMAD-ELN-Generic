@@ -74,8 +74,11 @@ SUB = {
         supplier_product_name='Polystyrene-block-polyisoprene-block-polystyrene, 22 wt% styrene',
         provenance_note='Supplier and GPC characterization from Scheiwiller et al., Soft Matter 2024 (section 2a, ESI Fig. S1); '
                         'catalog number, lot, date received and storage not recorded.',
-        description='22 wt% styrene, A229-B2490-A229 triblock; Mw 217 000 Da by GPC (ESI Fig. S1; ' + ESI_REF + ').',
-        supplier='Aldrich Chemistry (St. Louis, MO, USA)', number_average_molecular_weight=217.0,
+        description='22 wt% styrene, A229-B2490-A229 triblock; Mw 217 000 Da and Mn 150 204 Da by GPC '
+                    '(ESI Fig. S1; ' + ESI_REF + ').',
+        supplier='Aldrich Chemistry (St. Louis, MO, USA)', number_average_molecular_weight=150.204,
+        properties=[param(quantity='molecular weight', condition='weight-average', statistic='mean', value=217.0,
+                          unit='kg/mol', method='GPC', role='result', source='translated from existing records')],
         bigsmiles='{[][$]CC([$])c1ccccc1[$]}{[$][$]CC=C(C)C[$],[$]CC([$])C(C)=C,[$]CC(C)([$])C=C[$]}'
                   '{[$][$]CC([$])c1ccccc1[]}',
         issues=[issue('missing information', 'Catalog number, lot, date received and storage were not recorded.',

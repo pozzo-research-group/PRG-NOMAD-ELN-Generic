@@ -6,7 +6,8 @@
    standard-format file (rule G4, docs/rules/FORMATS.md); on the shared schema upload, every
    parameter has a quantity from schema/parameters.yaml, a matching name and unit (rule G10).
 2. Process every entry with the installed NOMAD (parser + normalizers), report errors/warnings,
-   and save the processed archives as JSON.
+   and save the processed archives as JSON. A field NOMAD drops because the schema has no such
+   field (NOMAD only ignores it) is reported as an error.
 3. For every other file, report which NOMAD parser would claim it (an unexpected match becomes
    an extra entry on the server, and can fail there).
 
@@ -184,6 +185,20 @@ for msg in lint:
     print('   ', msg)
 
 # -------------------------------------------------------------- 2. process
+def dropped_fields(given, kept, path='data'):
+    """Fields written in the entry file that are missing after processing: NOMAD silently ignores
+    a key its schema does not define (e.g. `parameters` where the section has `properties`)."""
+    if isinstance(given, dict) and isinstance(kept, dict):
+        for k, v in given.items():
+            if k not in kept:
+                yield f'{path}.{k}'
+            else:
+                yield from dropped_fields(v, kept[k], f'{path}.{k}')
+    elif isinstance(given, list) and isinstance(kept, list) and len(given) == len(kept):
+        for i, (a, b) in enumerate(zip(given, kept)):
+            yield from dropped_fields(a, b, f'{path}[{i}]')
+
+
 summary = []
 files = sorted(p for p in upload.rglob('*.archive.yaml')) + sorted(upload.rglob('*.nxs'))
 for f in files:
@@ -207,6 +222,8 @@ for f in files:
         ArchiveParser().parse_file(rel, io.StringIO(text), archive, logger=log)
         normalize_all(archive, logger=log)
         d = archive.m_to_dict(with_root_def=False)
+        for field in dropped_fields((yaml.safe_load(text) or {}).get('data'), d.get('data')):
+            log.events.append(('error', f'field not in the schema, ignored by NOMAD: {field}', {}))
         target = out / (rel.replace('/', '__') + '.json')
         target.write_text(json.dumps(d, default=str, indent=1))
         status = 'ok'

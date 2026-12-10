@@ -1,7 +1,7 @@
 # Using NOMAD data: in the browser and from Python
 
 > **For:** students who want to look at, search and analyze the group's data. Read [START_HERE.md](START_HERE.md) first.
-> All examples use the group's reference uploads (P3HT, SILICA, CDSE). The code and its outputs were tested against central NOMAD on 2026-12-09, after all uploads moved to the shared schema.
+> Examples use the group's reference uploads; code and outputs tested against central NOMAD on 2026-12-09.
 
 ## 1. Set up (once)
 
@@ -109,7 +109,7 @@ for ax, sample in zip(axs, wanted):
 
 ### 4.2 Answer questions from the sample records
 
-Many questions need no data files at all: the sample fields and parameters are enough. `with_parameters` gives each parameter its own column (named as on the entry page, e.g. `"temperature (press)"`), and `pandas` turns the samples into a table.
+Many questions need only sample fields and parameters. `with_parameters` gives each parameter its own column (named as on the entry page, e.g. `"temperature (press)"`) for a `pandas` table.
 
 **What is in an upload?** The server counts entries for you, without downloading them:
 
@@ -210,7 +210,7 @@ molar concentration of oleylamine
 
 ### 4.3 A multi-data analysis, written with an AI assistant
 
-Larger analyses combine sample fields, data files and statistics. An AI coding assistant such as Claude Code, run in this repository, can write them from a plain description. Name the upload, the entry types and the fields you need, and describe each panel. This prompt produced the code and figure below:
+An AI coding assistant such as Claude Code, run in this repository, can write larger analyses from a plain description: name the upload, entry types and fields, and describe each panel. This prompt produced the code and figure below:
 
 > Using `tools/nomad_data.py` in this repository, analyze the CdSe upload (`UPLOADS["CDSE"]`). Load all `PRGSample` entries with `with_parameters` into a pandas DataFrame and keep the sonicated samples of replicates 1–3 (parameters `treatment (sonication)` and `replicate number`). Group them by the four `molar concentration of …` parameters and compute, per composition: the mean and standard deviation of `peak wavelength of absorbance (first excitonic peak)` across replicates, the number of replicates with a peak, and the means of `peak wavelength of photoluminescence (excitation 325 nm)` and `peak intensity of photoluminescence (diluted 1:100)`. Then read the photoluminescence spectra from the `nexus_file` of each `SpectroscopyMeasurement` (one spectrum per `sample_id`) and interpolate them onto 370–700 nm. Make a three-panel figure: (a) first absorption peak against PL peak for compositions with a peak in at least two replicates, coloured by oleylamine concentration, with a y = x line; (b) a histogram of the replicate standard deviation of the absorption peak; (c) the replicate-averaged PL spectra of the four compositions with the highest mean PL intensity. Label all axes with units.
 
@@ -269,7 +269,7 @@ Check what an assistant writes before you trust the figure. Does it filter the s
 - **`owner`:** `"visible"` (the default of `find`) includes uploads shared with you and all published data; `"shared"` (the default of `search`) only uploads that are yours or shared with you or your groups; `"user"` gives only your own; `"public"` gives only published data, and needs no token.
 - **Downloads:** files are fetched one at a time. When you repeat an analysis, save them locally instead of downloading again.
 - **Units:** numbers come in the unit defined in the schema. Check a field's unit on the entry page before combining fields.
-- **Across uploads:** `search` finds entries by field values in all uploads shared with you or your groups (`uploads=[…]` limits it), because it queries a field's path. NOMAD's own field keys, used by its filters, name the schema they come from: all group uploads use the shared schema upload, so the keys agree across them.
+- **Across uploads:** `search` covers all uploads shared with you or your groups (`uploads=[…]` limits it); NOMAD's own filters also work across group uploads, as all use the shared schema.
 - **In NOMAD itself:** **NORTH** (left menu) runs Jupyter on NOMAD's servers; *Explore* → **AI Toolkit Notebooks** has machine-learning tutorials.
 
 ## 5. Sharing and publishing

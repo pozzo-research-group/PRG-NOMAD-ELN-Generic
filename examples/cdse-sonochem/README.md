@@ -2,7 +2,7 @@
 
 High-throughput plate campaign with optical spectroscopy, translated into the group's standard. Source: Politi et al., *A high-throughput workflow for the synthesis of CdSe nanocrystals using a sonochemical materials acceleration platform*, Digital Discovery 2023, 2, 1042 ([10.1039/d3dd00033h](https://doi.org/10.1039/d3dd00033h)); dataset [Zenodo 10.5281/zenodo.7709445](https://doi.org/10.5281/zenodo.7709445); SHAP code [pozzo-research-group/papers/qdots](https://github.com/pozzo-research-group/papers/tree/main/qdots).
 
-Contents of the upload: [project/README.md](project/README.md). It is the reference for plate reads (one entry per read, one result per well, NXoptical_spectroscopy) and analysis entries. Samples are plain core samples; composition, processing and results are parameters named from the group's terms ([rule G10](../../docs/rules/README.md), [`schema/parameters.yaml`](../../schema/parameters.yaml)), so they search together with every other project.
+Contents of the upload: [project/README.md](project/README.md). It is the reference for plate reads (one entry per read, one result per well, NXoptical_spectroscopy) and analysis entries. Like every project, it uses the shared core schema with parameters ([rule G10](../../docs/rules/README.md)).
 
 ## Contents
 

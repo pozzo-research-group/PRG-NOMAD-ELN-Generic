@@ -2,7 +2,7 @@
 
 Manual campaign (cast and pressed films, lab SAXS and USAXS) translated into the group's standard. Source: Scheiwiller, Mata & Pozzo, *Soft Matter* 2024, 20, 6247 ([10.1039/d4sm00495g](https://doi.org/10.1039/d4sm00495g)), and its ESI raw-data archive.
 
-Contents of the upload: [project/README.md](project/README.md). Samples are plain core samples; composition, processing and results are parameters named from the group's terms ([rule G10](../../docs/rules/README.md), [`schema/parameters.yaml`](../../schema/parameters.yaml)), so they search together with every other project.
+Contents of the upload: [project/README.md](project/README.md). Like every project, it uses the shared core schema with parameters ([rule G10](../../docs/rules/README.md)).
 
 ## Contents
 
@@ -11,7 +11,6 @@ Contents of the upload: [project/README.md](project/README.md). Samples are plai
 | [`project/README.md`](project/README.md) | Project introduction; copied into the upload |
 | [`workbook/P3HT_campaign.xlsx`](workbook/P3HT_campaign.xlsx) | The campaign as a student would record it (same samples and IDs as the translator); made by [`make_workbook.py`](workbook/make_workbook.py) |
 | [`tools/build_upload.py`](tools/build_upload.py) | Translator from the ESI tables and XSACT files |
-| [`preview/`](preview/), [`export_preview_data.py`](tools/export_preview_data.py) | Static preview of the processed entries |
 | `upload/` (generated, not in git) | 83 entries |
 
 ## How the records were mapped
@@ -48,5 +47,4 @@ Not yet included: the regioregular P3HT series, intentionally aligned films, SAN
 ESI="../../Background Docs/2024_SoftMatter_Scheiwiller_P3HT-SIS-Elastomer-Blends"
 python tools/build_upload.py "$ESI/data/RSC-ESI-d4sm00495g1_RawData" upload
 python ../../tools/validate_upload.py upload /tmp/p3ht-processed      # environment: docs/dev/STATUS.md
-python tools/export_preview_data.py upload /tmp/p3ht-processed preview/data.json
 ```
