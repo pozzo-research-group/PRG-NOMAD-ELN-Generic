@@ -1,6 +1,6 @@
 # Rules: small-angle scattering (SAXS, WAXS, USAXS, SANS, USANS)
 
-> Adds to the [rules for all data](README.md) (G1–G9). Follows canSAS (NXcanSAS) and the SAS reporting guidelines (Trewhella et al., *Acta Cryst.* D 2017).
+> Adds to the [rules for all data](README.md) (G1–G10). Follows canSAS (NXcanSAS) and the SAS reporting guidelines (Trewhella et al., *Acta Cryst.* D 2017).
 
 | # | Rule |
 |---|---|

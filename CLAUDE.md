@@ -1,15 +1,15 @@
 # Instructions for agents
 
-PRG's generic ELN: a shared NOMAD schema, a Python toolkit and rules that turn the group's synthesis and characterization records into NOMAD entries. Three projects are done and are the reference for how things should look: P3HT, SILICA and CDSE in `examples/`.
+PRG's generic ELN: a shared NOMAD schema, a Python toolkit and rules that turn the group's synthesis and characterization records into NOMAD entries. Four projects are done and are the reference for layout, IDs, workflows and plots: P3HT, SILICA, CDSE and AUPEP in `examples/`. Their project schemas predate rule G10 and are being converted (STATUS).
 
-**Read first:** [docs/dev/STATUS.md](docs/dev/STATUS.md) (current state, uploads, environment), [docs/rules/README.md](docs/rules/README.md) (rules G1–G9, IDs) and the technique page for the data at hand. Use the `nomad-upload` skill for anything on a NOMAD server.
+**Read first:** [docs/dev/STATUS.md](docs/dev/STATUS.md) (current state, uploads, environment), [docs/rules/README.md](docs/rules/README.md) (rules G1–G10, IDs) and the technique page for the data at hand. Use the `nomad-upload` skill for anything on a NOMAD server.
 
 ## Every upload must satisfy
 
 Run `python tools/validate_upload.py <upload-dir> <tmp>`: lint 0 problems, processing 0 errors. It checks most of this list.
 
 1. **IDs** follow [the conventions](docs/rules/README.md#identifiers), minted with `tools/prg_eln` (`Minter`); legacy names become aliases; descriptors describe composition or processing.
-2. **Schema:** entries use `m_def: ../upload/raw/schema/<file>#<Section>`; both `schema/prg_eln.archive.yaml` and the project's `schema/prg_<project>.archive.yaml` are in the upload. New projects instead use the shared PRG schema upload ([`schema/shared_upload.yaml`](schema/shared_upload.yaml); builder `schema_upload=True`): no schema files in the upload, `m_def: ../uploads/<id>/raw/schema/<file>#<Section>`, so search keys agree across projects. Project sections extend core sections across files **and list `nomad.datamodel.metainfo.plot.PlotSection` directly** if the core section is a plot section.
+2. **Schema (G10):** new projects use the shared PRG schema upload ([`schema/shared_upload.yaml`](schema/shared_upload.yaml); builder `schema_upload=True`): no schema files in the upload, `m_def: ../uploads/<id>/raw/schema/prg_eln.archive.yaml#<Section>`, **core sections only** (no project schema). Design variables, conditions and results are parameters built with `param(quantity=…, subject=…, condition=…)` from the terms in [`schema/parameters.yaml`](schema/parameters.yaml); add a general term there when none fits. Older uploads (until converted) carry `schema/prg_eln.archive.yaml` and a project schema with `m_def: ../upload/raw/schema/<file>#<Section>`; their project sections list `nomad.datamodel.metainfo.plot.PlotSection` directly.
 3. **References** between entries: `../upload/archive/mainfile/<path>#data`, plus the target's `lab_id`.
 4. **Standard formats** (G4, [FORMATS](docs/rules/FORMATS.md)): scattering → NXcanSAS, UV-Vis/PL → NXoptical_spectroscopy, linked via `nexus_file`; originals kept next to them.
 5. **Visible data** (G5): multi-sample measurements (e.g. plate reads) carry an overview figure in their own `figures` (never inside repeated sub-sections; no string `template` in the layout); scattering curves are plotted by their NXcanSAS entry; each sample entry gets its own plots or thumbnails through the builder (`add_sample_curve` / `_spectrum` / `_scattering` / `_image`). One read of many samples is one measurement with one result per sample.
@@ -20,7 +20,7 @@ Run `python tools/validate_upload.py <upload-dir> <tmp>`: lint 0 problems, proce
 
 ## Changing shared code or schema
 
-- Core schema changes are **additive**; a field moves into the core when a second project needs it.
+- Core schema changes are **additive**; a parameter becomes a typed core field when a second project filters on it in the browser. Terms in `schema/parameters.yaml` are added, never renamed or removed.
 - After changing the core or toolkit, rebuild all three examples (each example's README), validate them, and check that no existing entry or ID changes unintentionally. Updating the live uploads needs the user's go-ahead.
 - **Check uploads against the science:** `python tools/reproduce_paper_figures.py <out-dir>` redraws key published figures from NOMAD data only; extend it when a project is added.
 - **Translators fail loudly:** stop when an expected source column or file is missing (never `.get(..., default)` past it), and compare counts with the source.

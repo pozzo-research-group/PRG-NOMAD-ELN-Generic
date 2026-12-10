@@ -1,14 +1,12 @@
-# PRG generic ELN: core schema package (draft v0.4)
+# PRG generic ELN: core schema package (draft v0.5)
 #
 # Shared by every project. Implements the core concepts of docs/dev/ONTOLOGY.md on top of NOMAD base
-# sections. Nothing in this file is specific to one project: project-specific, searchable fields
-# live in a small project schema file that extends these sections, e.g.
+# sections. Nothing in this file is specific to one project. Projects on the shared schema upload use
+# these sections only: project variables and results are PRGParameter entries whose terms come from
+# schema/parameters.yaml (rule G10), so every field searches across projects.
 #
-#   examples/p3ht-sis-preview/schema/prg_p3ht.archive.yaml   (heat-pressed polymer films)
-#   examples/silica-solgel/schema/prg_silica.archive.yaml    (robotic sol-gel silica)
-#   examples/cdse-sonochem/schema/prg_cdse.archive.yaml      (high-throughput CdSe, optical spectra)
-#
-# A project section extends a core section across files:
+# Older uploads (P3HT, SILICA, CDSE, AUPEP; to be converted) add a project schema file whose section
+# extends a core section across files:
 #   base_sections: ['../upload/raw/schema/prg_eln.archive.yaml#PRGSample', nomad.datamodel.metainfo.plot.PlotSection]
 #   (list PlotSection again: the NOMAD interface does not find plots inherited across files)
 #
@@ -29,15 +27,44 @@ definitions:
     # ------------------------------------------------------------------ helpers
     PRGParameter:
       description: >-
-        Generic named value (ontology "Parameter"). Used for design variables, step settings and
-        results that have no typed field.
+        Generic value (ontology "Parameter"): design variables, conditions, settings, properties and
+        results of any material or technique. `quantity` is a term from schema/parameters.yaml, `subject`
+        says what it is of and `condition` in what context; `name` repeats them as one label
+        ("<quantity> of <subject> (<statistic>, <condition>)") so one search finds the same thing in
+        every project (rule G10).
       quantities:
         name:
-          description: "What the value is, e.g. \"stirring rate\" or \"fitted radius\"."
+          description: "Label built from the fields below, e.g. \"molar concentration of HAuCl4\", \"temperature (press)\", \"radius of particles (mean, volume-weighted)\"."
           type: str
           m_annotations:
             eln:
               component: StringEditQuantity
+        quantity:
+          description: "What kind of value it is: a term listed in schema/parameters.yaml (e.g. molar concentration, temperature, diameter, peak wavelength). Add a term there when none fits."
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        subject:
+          description: "What the quantity is of: a substance (the substance part of its PRG_SUB_ ID or a stock name), a phase, a feature or a signal, e.g. 'HAuCl4', 'particles', 'photoluminescence', 'pores'. Blank when it is the sample itself."
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        condition:
+          description: "Context that distinguishes values of the same quantity and subject, e.g. 'press 2', '300-340 nm', 'after 24 h', 'at 25 degC'."
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        statistic:
+          description: "For a value summarizing a distribution or repeats: which statistic it is. Blank for a single value."
+          type:
+            type_kind: Enum
+            type_data: [mean, median, mode, standard deviation, variance, skewness, kurtosis, minimum, maximum, dispersity]
+          m_annotations:
+            eln:
+              component: EnumEditQuantity
         value:
           description: "Numeric value, in the unit given in `unit`."
           type: np.float64
@@ -56,6 +83,24 @@ definitions:
           m_annotations:
             eln:
               component: StringEditQuantity
+        uncertainty:
+          description: "Standard uncertainty of `value`, in the same unit (say how it was obtained in `method`)."
+          type: np.float64
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        method:
+          description: "How the value was set, measured or derived: technique, model or software, e.g. 'Guinier fit (ATSAS AUTORG 2.8)', 'UV-Vis sizing curve (Yu et al. 2003)'. Details belong in the analysis entry (G6)."
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        term_iri:
+          description: "Optional IRI of the quantity in a public ontology or unit system (e.g. QUDT, CHMO, NCIt), for exchange with other databases."
+          type: str
+          m_annotations:
+            eln:
+              component: URLEditQuantity
         role:
           description: "design: chosen to vary; fixed: held constant; observed: recorded during the work; result: measured or derived."
           type:
@@ -353,6 +398,14 @@ definitions:
               name: sample_label
             eln:
               component: StringEditQuantity
+        total_volume:
+          description: "Total volume of the final sample after all additions. A typed field (not a parameter) so NOMAD's search page can filter it across projects."
+          type: np.float64
+          unit: mL
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+              defaultDisplayUnit: mL
         derived_from:
           description: "Samples this one was made from (stocks, intermediates, parent sample of an aliquot)."
           type: '#/PRGSample'

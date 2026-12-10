@@ -1,6 +1,6 @@
 # Rules: other techniques (electrochemistry, DLS, thermal, GPC, NMR, XRD, XPS, new techniques)
 
-> Adds to the [rules for all data](README.md) (G1–G9). File formats: [FORMATS](FORMATS.md).
+> Adds to the [rules for all data](README.md) (G1–G10). File formats: [FORMATS](FORMATS.md).
 
 ## Electrochemistry
 

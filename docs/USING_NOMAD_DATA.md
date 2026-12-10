@@ -44,7 +44,7 @@ flowchart LR
   C[Campaign] -. workflow graph .-> RUN & M & A
 ```
 
-A sample's **fields** hold what is known about it: composition, processing, derived results such as peak positions. The **files** of its measurements hold the curves and spectra.
+A sample's **fields** and **parameters** hold what is known about it: composition, processing, derived results such as peak positions. Parameters are named the same way in every project (e.g. *molar concentration of HAuCl4*, *peak wavelength of photoluminescence*; terms in [`schema/parameters.yaml`](../schema/parameters.yaml)). The **files** of its measurements hold the curves and spectra.
 
 ## 3. In the browser
 
@@ -56,7 +56,7 @@ A sample's **fields** hold what is known about it: composition, processing, deri
    <img src="images/using-nomad/nomad_sample_fields.png" width="420" alt="Fields of a CdSe sample"> <img src="images/using-nomad/nomad_sample_page.png" width="420" alt="Plots card of the same sample: its UV-Vis spectrum">
 4. **Open a measurement**, then its data file (`nexus_file`): NOMAD opens it in the **H5Web** viewer, where you can zoom, pick single spectra, or show a whole plate as a map. The Files tab opens it too (`instrument_data/plate_reads/…`). Example: [a plate read's data file](https://nomad-lab.eu/projects/1xHgeAkORv2n8KqLaOWyVg/entries/iGHsp20A0_8uvgKcj94FBA9N3c9d).
    <img src="images/using-nomad/nomad_h5web.png" width="700" alt="A PL plate read opened in H5Web from the Files tab: heatmap of all 96 spectra">
-5. **Search:** *Explore* → **ELN** finds entries by lab ID, type or text across all uploads you can see. A project's own fields (such as `press_temperature`) can be filtered only within one upload there; to search them across projects, use `search` (section 4).
+5. **Search:** *Explore* → **ELN** finds entries by lab ID, type or text across all uploads you can see. Fields of uploads on the shared schema upload filter across projects there; a parameter's name and value are filtered separately, so to ask for *pH above 7*, use `search(params=…)` (section 4). Older projects' own fields (such as `press_temperature`) filter only within one upload.
 
 ## 4. From Python
 
@@ -66,16 +66,17 @@ The helper [`tools/nomad_data.py`](../tools/nomad_data.py) gives six functions:
 |---|---|
 | `find(upload_id, entry_type)` | every entry of one type as a dict of its fields, e.g. `find(UPLOADS["P3HT"], "P3HTFilmSample")` |
 | `search(entry_type=…, field=value, …)` | the same, from all group uploads at once, e.g. `search(kind="stock")` (stock solutions of every project) |
+| `search(params={name: condition})` | entries whose parameters match by name and value, e.g. `search(params={"pH": (">", 7)})`; names from [`schema/parameters.yaml`](../schema/parameters.yaml), units converted: `(">=", 50, "umol/L")` |
 | `items(fields, "components", "name")` | the values of a repeated part, e.g. a sample's ingredients |
 | `nexus(upload_id, path)` | a data file (e.g. a measurement's `nexus_file`), opened with `h5py` |
 | `entry(entry_id)` | everything on one entry's page, including its plots |
 | `call(path, body)` | any other API request |
 
-Field names are those of the schema (`press_temperature`, `pl_peak_wavelength`). Repeated parts are numbered (`samples.0.lab_id`). A blank field is absent, so read it with `.get()`. Start every script or notebook from the repository root with:
+Field names are those of the schema (`total_volume`, or `press_temperature` in an older project); `parameters(fields)` gives a result's parameters as `{name: (value, unit)}`. Repeated parts are numbered (`samples.0.lab_id`). A blank field is absent, so read it with `.get()`. Start every script or notebook from the repository root with:
 
 ```python
 import sys; sys.path.insert(0, "tools")
-from nomad_data import find, search, items, nexus, entry, call, UPLOADS
+from nomad_data import find, search, parameters, items, nexus, entry, call, UPLOADS
 ```
 
 ### 4.1 Plot scattering profiles of two samples
@@ -260,7 +261,7 @@ Check what an assistant writes before you trust the figure. Does it filter the s
 - **`owner`:** `"visible"` (the default of `find`) includes uploads shared with you and all published data; `"shared"` (the default of `search`) only uploads that are yours or shared with you or your groups; `"user"` gives only your own; `"public"` gives only published data, and needs no token.
 - **Downloads:** files are fetched one at a time. When you repeat an analysis, save them locally instead of downloading again.
 - **Units:** numbers come in the unit defined in the schema. Check a field's unit on the entry page before combining fields.
-- **Across uploads:** `search` finds entries by field values in all uploads shared with you or your groups (`uploads=[…]` limits it), because it queries a field's path. NOMAD's own field keys, used by its filters, include the upload's copy of the schema and so differ between uploads; filtering on project fields in the browser across uploads needs the schema on a group Oasis (planned).
+- **Across uploads:** `search` finds entries by field values in all uploads shared with you or your groups (`uploads=[…]` limits it), because it queries a field's path. NOMAD's own field keys, used by its filters, name the schema they come from: they agree across uploads that use the shared schema upload, and differ for older uploads that carry their own copy.
 - **In NOMAD itself:** **NORTH** (left menu) runs Jupyter on NOMAD's servers; *Explore* → **AI Toolkit Notebooks** has machine-learning tutorials.
 
 ## 5. Sharing and publishing

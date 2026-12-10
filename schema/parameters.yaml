@@ -1,0 +1,309 @@
+# Shared quantity terms for PRGParameter (rule G10, docs/rules/README.md).
+#
+# A parameter is  quantity [of subject] [(statistic, condition)], e.g.
+#   quantity: molar concentration   subject: HAuCl4                      -> "molar concentration of HAuCl4"
+#   quantity: temperature           condition: press                     -> "temperature (press)"
+#   quantity: radius                subject: particles   statistic: mean
+#                                   condition: volume-weighted           -> "radius of particles (mean, volume-weighted)"
+# tools/prg_eln/builder.py param() builds the name; the validator checks every parameter of an upload on
+# the shared schema upload against this file; tools/nomad_data.py search(params=...) finds a name in
+# every project. A new material or technique usually needs only a new subject or condition, not a new term.
+#
+# Add a term when none fits (keep it general: "diameter", not "CdSe diameter"); never rename or remove one.
+#
+# Fields of a term:
+#   unit:     the dimension as a pint unit; values may use any unit of the same dimension.
+#             '' = dimensionless; any = any unit or none (give it); text = the value goes in text_value.
+#   subject:  required | optional | none  (default optional)
+#   description, examples
+#   iri:      optional public ontology term (QUDT, CHMO, ...)
+#   was:      fields of older project schemas this term replaces (project/field -> subject, condition)
+#
+# Typed core fields instead of parameters (filterable in NOMAD's search page): PRGSample.total_volume.
+# Older project fields that map to core fields, not terms: */total_volume -> PRGSample.total_volume;
+# P3HT/holder, P3HT/position -> location; P3HT/design_table -> the sample set's design_files;
+# AUPEP/peptide -> the peptide component (and the subject of its concentration);
+# AUPEP/guinier_rg_uncertainty -> uncertainty of 'radius of gyration'.
+# A term that the group filters often in the browser becomes a typed core field when a second project needs it.
+
+# ======================================================================= composition
+molar concentration:
+  unit: mol/L
+  subject: required
+  description: Amount of the subject (a substance) per volume of the sample.
+  was: {AUPEP/peptide_concentration: peptide-<name>, AUPEP/haucl4_concentration: HAuCl4,
+        AUPEP/hepes_concentration: HEPES, CDSE/cd_acetate_concentration: cadmium-acetate,
+        CDSE/se_concentration: selenium, CDSE/oleic_acid_concentration: oleic-acid,
+        CDSE/oleylamine_concentration: oleylamine}
+mass concentration:
+  unit: mg/mL
+  subject: required
+  description: Mass of the subject per volume of the sample.
+  was: {SILICA/ctab_concentration: CTAB, SILICA/f127_concentration: F127}
+volume fraction:
+  unit: ''
+  subject: required
+  description: Volume of the subject (as added) over the total volume.
+  was: {SILICA/teos_volume_fraction: TEOS, SILICA/ammonia_volume_fraction: ammonium-hydroxide,
+        SILICA/water_volume_fraction: water, SILICA/ethanol_volume_fraction: ethanol}
+mass fraction:
+  unit: ''
+  subject: required
+  description: Mass of the subject over the total mass (wt% / 100).
+  was: {P3HT/cp_weight_percent: conjugated polymer}
+mole fraction:
+  unit: ''
+  subject: required
+molar ratio:
+  unit: ''
+  subject: required
+  description: Ratio of two amounts; subject 'A to B', e.g. 'Si to CTAB'.
+mass:
+  unit: mg
+volume:
+  unit: mL
+  description: A volume other than the sample's total volume (that is the typed field total_volume).
+role of substance:
+  unit: text
+  subject: required
+  description: What the subject does in the sample, e.g. solvent, matrix, ligand, template, buffer.
+  was: {P3HT/solvent: '<substance>, text solvent', P3HT/matrix: '<substance>, text matrix',
+        P3HT/conjugated_polymer: '<substance>, text conjugated polymer'}
+
+# ======================================================================= process conditions
+temperature:
+  unit: degC
+  subject: none
+  description: Temperature of the sample or of a step; condition says which step if several.
+  was: {P3HT/press_temperature: 'condition press'}
+duration:
+  unit: minute
+  subject: none
+  description: How long a step or condition lasted; condition names the step ('press 1', 'rest', 'reaction').
+  was: {P3HT/press_time_1: 'condition press 1', P3HT/press_time_2: 'condition press 2',
+        P3HT/press_time_3: 'condition press 3', P3HT/rest_time: 'condition rest'}
+time since start:
+  unit: minute
+  subject: none
+  description: Time from a reference event (mixing, injection) to an observation; for kinetics put it in condition of the observed value or record it here.
+pressure:
+  unit: kPa
+  subject: none
+heating rate:
+  unit: K/minute
+  subject: none
+stirring rate:
+  unit: 1/minute
+  subject: none
+  description: Stirring or shaking speed (rpm).
+flow rate:
+  unit: mL/minute
+  subject: optional
+pH:
+  unit: ''
+  subject: none
+ionic strength:
+  unit: mol/L
+  subject: none
+atmosphere:
+  unit: text
+  subject: none
+  description: Gas over the sample, e.g. 'N2', 'air'.
+relative humidity:
+  unit: ''
+  subject: none
+irradiance:
+  unit: W/m^2
+  subject: optional
+voltage:
+  unit: V
+  subject: optional
+current:
+  unit: mA
+  subject: optional
+treatment:
+  unit: text
+  subject: none
+  description: "Whether a treatment was applied: condition names it, text 'yes' or 'no' (e.g. condition 'sonication')."
+  was: {CDSE/sonicated: 'condition sonication, text yes/no'}
+mode:
+  unit: text
+  subject: optional
+  description: Named way an operation was done, e.g. condition 'press', text 'radial 3-press'.
+  was: {P3HT/press_mode: 'condition press'}
+
+# ======================================================================= bookkeeping
+replicate number:
+  unit: ''
+  subject: none
+  description: Index among samples of the same nominal composition (1, 2, ...).
+  was: {CDSE/replicate: ''}
+order position:
+  unit: ''
+  subject: none
+  description: Position in a planned order; condition says which order (e.g. 'synthesis order, 0-based').
+legacy column:
+  unit: text
+  subject: required
+  description: A column of an old record with no defined meaning, kept verbatim with an issue; subject is the column header.
+other:
+  unit: text
+  subject: required
+  description: Last resort for a value no term fits (subject says what it is); record an issue and propose a term.
+
+# ======================================================================= size, shape and structure
+diameter:
+  unit: nm
+  subject: optional
+  description: Diameter of the subject (particles, pores, fibres, domains); method says how it was obtained.
+  was: {CDSE/estimated_diameter: 'subject particles, method UV-Vis sizing curve'}
+radius:
+  unit: nm
+  subject: optional
+length:
+  unit: nm
+  subject: optional
+  description: Length, thickness or other extent of the subject (rods, films, layers).
+thickness:
+  unit: nm
+  subject: optional
+aspect ratio:
+  unit: ''
+  subject: optional
+radius of gyration:
+  unit: angstrom
+  subject: optional
+  was: {AUPEP/guinier_rg: 'method Guinier fit; uncertainty from guinier_rg_uncertainty'}
+hydrodynamic diameter:
+  unit: nm
+  subject: optional
+polydispersity index:
+  unit: ''
+  subject: optional
+  description: Width of a size distribution as reported by the method (e.g. DLS PDI); for statistics of a fitted distribution use statistic.
+d-spacing:
+  unit: nm
+  subject: optional
+  description: Characteristic spacing from a diffraction or scattering peak (lattice, lamellar, domain).
+correlation length:
+  unit: nm
+  subject: optional
+specific surface area:
+  unit: m^2/g
+  subject: optional
+pore volume:
+  unit: cm^3/g
+  subject: optional
+crystallinity:
+  unit: ''
+  subject: optional
+molecular weight:
+  unit: kg/mol
+  subject: optional
+  description: Use statistic 'mean' and condition 'number-average' or 'weight-average'; statistic 'dispersity' for Mw/Mn.
+density:
+  unit: g/mL
+  subject: optional
+
+# ======================================================================= spectroscopy and optics
+peak wavelength:
+  unit: nm
+  subject: required
+  description: Wavelength of a spectral peak; subject is the signal ('absorbance', 'photoluminescence', 'plasmon').
+  was: {CDSE/abs_peak_wavelength: absorbance, CDSE/pl_peak_wavelength: photoluminescence}
+peak position:
+  unit: any
+  subject: required
+  description: Position of a peak on any axis (unit of that axis, e.g. 1/cm, eV, ppm, 1/nm); subject names the signal.
+peak width:
+  unit: any
+  subject: required
+  description: Width of a peak (FWHM unless condition says otherwise), in the axis unit.
+peak intensity:
+  unit: ''
+  subject: required
+  description: Height of a peak in instrument units (counts, absorbance).
+  was: {CDSE/pl_peak_intensity: photoluminescence}
+absorbance:
+  unit: ''
+  subject: optional
+  description: Absorbance at a wavelength or averaged over a range (condition, e.g. '400 nm' or 'mean 300-340 nm').
+  was: {CDSE/abs_mean_300_340nm: 'condition mean 300-340 nm'}
+transmittance:
+  unit: ''
+  subject: optional
+Stokes shift:
+  unit: nm
+  subject: none
+  was: {CDSE/stokes_shift: ''}
+band gap:
+  unit: eV
+  subject: optional
+quantum yield:
+  unit: ''
+  subject: optional
+refractive index:
+  unit: ''
+  subject: optional
+
+# ======================================================================= properties of materials
+viscosity:
+  unit: mPa*s
+  subject: optional
+surface tension:
+  unit: mN/m
+  subject: optional
+zeta potential:
+  unit: mV
+  subject: optional
+conductivity:
+  unit: S/m
+  subject: optional
+elastic modulus:
+  unit: MPa
+  subject: optional
+tensile strength:
+  unit: MPa
+  subject: optional
+strain at break:
+  unit: ''
+  subject: optional
+glass transition temperature:
+  unit: degC
+  subject: optional
+melting temperature:
+  unit: degC
+  subject: optional
+diffusion coefficient:
+  unit: m^2/s
+  subject: optional
+permeability:
+  unit: any
+  subject: optional
+  description: "Give the unit used; it differs by field (barrer, m^2, cm/s)."
+contact angle:
+  unit: degree
+  subject: optional
+yield:
+  unit: ''
+  subject: optional
+  description: Fraction of the theoretical amount obtained (0-1).
+
+# ======================================================================= analysis and fits
+fit quality:
+  unit: ''
+  subject: optional
+  description: Goodness-of-fit or quality score as defined by the method (chi-squared, R^2, software score).
+q-range start:
+  unit: 1/nm
+  subject: none
+q-range end:
+  unit: 1/nm
+  subject: none
+fit setting:
+  unit: text
+  subject: required
+  description: A named setting of a fit (subject names it, e.g. 'background', 'histogram radius range').
+convergence criterion:
+  unit: ''
+  subject: optional

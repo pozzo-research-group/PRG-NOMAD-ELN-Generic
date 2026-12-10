@@ -273,11 +273,28 @@ def issue(kind, description, affects=None, status='open', resolution=None):
     return d
 
 
-def param(name, value=None, unit=None, text=None, role=None, source=None):
+def param(name=None, value=None, unit=None, text=None, role=None, source=None, *, quantity=None,
+          subject=None, condition=None, statistic=None, uncertainty=None, method=None):
+    """One PRGParameter. On the shared schema upload give `quantity` (a term from
+    schema/parameters.yaml) and, as needed, subject, condition and statistic; the name is built from
+    them (rule G10):  param(quantity='molar concentration', subject='HAuCl4', value=89, unit='umol/L',
+    role='design').  Older projects pass a free `name`."""
+    if quantity is not None:
+        from .vocabulary import parameter_name, terms
+        if quantity not in terms():
+            raise ValueError(f'quantity {quantity!r} is not in schema/parameters.yaml: add the term there or use a listed one')
+        built = parameter_name(quantity, subject, condition, statistic)
+        if name is not None and name != built:
+            raise ValueError(f'name {name!r} differs from {built!r}, the name built from quantity, subject, condition, statistic')
+        name = built
+    if not name:
+        raise ValueError('give quantity (shared schema) or name')
     d = {'name': name}
-    for k, v in (('value', value), ('unit', unit), ('text_value', text), ('role', role), ('source', source)):
+    for k, v in (('quantity', quantity), ('subject', subject), ('condition', condition), ('statistic', statistic),
+                 ('value', value), ('unit', unit), ('text_value', text), ('uncertainty', uncertainty),
+                 ('method', method), ('role', role), ('source', source)):
         if v is not None:
-            d[k] = float(v) if k == 'value' else v
+            d[k] = float(v) if k in ('value', 'uncertainty') else v
     return d
 
 
