@@ -294,6 +294,14 @@ fit quality:
   unit: ''
   subject: optional
   description: Goodness-of-fit or quality score as defined by the method (chi-squared, R^2, software score).
+scale factor:
+  unit: ''
+  subject: optional
+  description: Scale of a model fit (e.g. sasmodels 'scale'); proportional to the amount (volume fraction) of the subject, absolute only when the data are on an absolute scale. Method names the model.
+classification:
+  unit: text
+  subject: optional
+  description: Class assigned by a classifier or a rule, as text (e.g. 'below threshold', 'plate'); condition names the classifier or the criterion.
 q-range start:
   unit: 1/nm
   subject: none
@@ -307,3 +315,28 @@ fit setting:
 convergence criterion:
   unit: ''
   subject: optional
+# Measurement settings (PRGMeasurement.parameters); accelerating voltage and beam current are
+# voltage / current with condition 'accelerating' / 'beam'.
+pixel size:
+  unit: nm
+  subject: none
+  description: Size of one image pixel in the sample plane (calibrated, from the instrument metadata); condition 'x' or 'y' if they differ.
+magnification:
+  unit: ''
+  subject: none
+  description: Nominal magnification as reported by the instrument (depends on the display; pixel size is the calibrated value).
+working distance:
+  unit: mm
+  subject: none
+exposure time:
+  unit: s
+  subject: none
+  description: Acquisition time of one frame or spectrum; condition 'per pixel' for a scanning dwell time.
+wavelength:
+  unit: nm
+  subject: optional
+  description: Wavelength of the probe (laser, excitation, X-rays) or of an observation; condition says which.
+detector:
+  unit: text
+  subject: none
+  description: Detector or signal used, as text (e.g. 'T1 (backscattered electrons)', 'ETD').

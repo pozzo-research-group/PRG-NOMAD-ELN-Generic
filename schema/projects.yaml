@@ -33,3 +33,9 @@ AUPEP:
   lead: K. J. Lachowski
   papers: [10.1039/d2dd00017b]
   descriptor: "{peptide}-P{peptide_uM:int}-Au{haucl4_uM:int}-H{hepes_uM:int}"
+
+AGPLATE:
+  title: Data-driven exploration of silver nanoplate formation (OT-2 iterations, UV-Vis, SAXS, TEM, SEM); generality test
+  lead: H. T. Chiang
+  papers: [10.1039/d4dd00211c]
+  descriptor: "P{PVP:int}-T{TA:int}-A{AA:int}-N{SN:int}-S{seeds:int}"

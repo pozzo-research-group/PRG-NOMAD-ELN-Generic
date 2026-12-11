@@ -93,20 +93,9 @@ class UploadBuilder:
     def add_sample_image(self, sample_path, technique, name, image, max_px=320):
         """A thumbnail of an image (micrograph, AFM map, photo) on the sample's entry; the full file
         stays with the measurement. Returns False if the image cannot be read."""
-        import base64
-        import io
-        try:
-            from PIL import Image
-            im = Image.open(image)
-            im.seek(0)
-            if im.mode not in ('L', 'RGB'):
-                im = im.convert('L') if im.mode in ('I', 'I;16', 'F', 'I;16B') else im.convert('RGB')
-            im.thumbnail((max_px, max_px))
-            buf = io.BytesIO()
-            im.save(buf, format='PNG')
-        except Exception:  # noqa: BLE001
+        uri = image_uri(image, max_px)
+        if uri is None:
             return False
-        uri = 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
         self._sample_views.setdefault(sample_path, []).append(dict(kind='image', technique=technique, name=name, source=uri))
         return True
 
@@ -129,10 +118,7 @@ class UploadBuilder:
                     'layout': layout}})
             for v in views:
                 if v['kind'] == 'image':
-                    figures.append({'label': f'{v["technique"]}: {v["name"]}', 'figure': {
-                        'data': [{'type': 'image', 'source': v['source']}],
-                        'layout': {'title': {'text': v['name']}, 'xaxis': {'visible': False}, 'yaxis': {'visible': False},
-                                   'margin': {'l': 10, 'r': 10, 't': 40, 'b': 10}}}})
+                    figures.append(_image_fig(f'{v["technique"]}: {v["name"]}', v['name'], v['source']))
             for k, fgr in enumerate(figures):
                 fgr.update(index=k, open=(k == 0))
             doc['data']['figures'] = figures
@@ -287,7 +273,33 @@ def subject_of(substance):
     return stem.split('_')[2]
 
 
+def _core_enum(section, quantity):
+    """The allowed values of an enumeration in the core schema (checked when writing, not on the server)."""
+    core_schema = _core()
+    t = core_schema['definitions']['sections'][section]['quantities'][quantity]['type']
+    return t['type_data'] if isinstance(t, dict) else None
+
+
+def _core():
+    global _CORE
+    if _CORE is None:
+        _CORE = yaml.safe_load((Path(__file__).resolve().parents[2] / 'schema/prg_eln.archive.yaml').read_text())
+    return _CORE
+
+
+_CORE = None
+
+
+def _step_actions():
+    """The step actions of the core schema (PRGProcessStep.action)."""
+    return _core_enum('PRGProcessStep', 'action')
+
+
+
+
 def step(name, action, duration_s=None, temperature_c=None, comment=None, **extra):
+    if action not in _step_actions():
+        raise ValueError(f'step action {action!r} is not in the core vocabulary: {", ".join(_step_actions())}')
     s = {'name': name, 'action': action}
     if duration_s is not None:
         s['duration'] = float(duration_s)
@@ -328,6 +340,10 @@ def param(name=None, value=None, unit=None, text=None, role=None, source=None, *
         name = built
     if not name:
         raise ValueError('give quantity (shared schema) or name')
+    for field, v in (('role', role), ('source', source)):
+        allowed = _core_enum('PRGParameter', field)
+        if v is not None and v not in allowed:
+            raise ValueError(f'parameter {field} {v!r} is not one of {allowed}')
     d = {'name': name}
     for k, v in (('quantity', quantity), ('subject', subject), ('condition', condition), ('statistic', statistic),
                  ('value', value), ('unit', unit), ('text_value', text), ('uncertainty', uncertainty),
@@ -344,3 +360,56 @@ def local_time(timestamp, tz):
     if t.tzinfo is None:
         t = t.replace(tzinfo=ZoneInfo(tz))
     return t.isoformat()
+
+
+def image_uri(image, max_px=320):
+    """A PNG data URI of an image file, at most max_px wide or high; None if it cannot be read.
+    16-bit and float micrographs are scaled min..max to 8 bit."""
+    import base64
+    import io
+    try:
+        from PIL import Image
+        im = Image.open(image)
+        im.seek(0)
+        if im.mode in ('I', 'I;16', 'I;16B', 'I;16L', 'F'):
+            import numpy as np
+            a = np.asarray(im, dtype=float)
+            lo, hi = float(a.min()), float(a.max())
+            im = Image.fromarray(((a - lo) / ((hi - lo) or 1) * 255).astype('uint8'), 'L')
+        elif im.mode not in ('L', 'RGB'):
+            im = im.convert('RGB')
+        if im.mode == 'RGB':
+            import numpy as np
+            a = np.asarray(im)
+            if (a[..., 0] == a[..., 1]).all() and (a[..., 1] == a[..., 2]).all():
+                im = im.convert('L')  # grey images saved as RGB (JPEG exports): a third of the size
+        im.thumbnail((max_px, max_px))
+        buf = io.BytesIO()
+        im.save(buf, format='PNG')
+    except Exception:  # noqa: BLE001
+        return None
+    return 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
+
+
+def _image_fig(label, title, uri):
+    return {'label': label, 'figure': {'data': [{'type': 'image', 'source': uri}],
+            'layout': {'title': {'text': title}, 'xaxis': {'visible': False}, 'yaxis': {'visible': False},
+                       'margin': {'l': 10, 'r': 10, 't': 40, 'b': 10}}}}
+
+
+def image_figures(images, max_px=480, technique='', budget=600_000):
+    """Figures for a measurement's own `figures` (G5): one per image file, first one open, until the
+    PNG data reach `budget` bytes (central NOMAD refuses entry files near 1 MB); the caller says how
+    many of how many are shown. Fails loudly if an image cannot be read."""
+    figs, used = [], 0
+    for p in images:
+        uri = image_uri(p, max_px)
+        if uri is None:
+            raise ValueError(f'cannot read image {p}')
+        if figs and used + len(uri) > budget:
+            break
+        used += len(uri)
+        name = Path(p).name
+        figs.append({**_image_fig(f'{technique}: {name}' if technique else name, name, uri),
+                     'index': len(figs), 'open': not figs})
+    return figs

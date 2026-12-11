@@ -3,6 +3,7 @@
     ids        mint and check lab IDs (data rule G1)
     builder    write entries, references, workflows, steps, issues (NOMAD patterns)
     nxcansas   convert reduced scattering curves to NeXus NXcanSAS
+    nexus      any other NeXus standard via pynxtools (NXem, NXafm, NXxps ...); SEM settings from TIFFs
     spectra    read optical spectra exports (plate tables, BioTek Gen5) for SpectroscopyMeasurement
     workbook, batch   the campaign workbook route (tools/prg_batch.py)
 

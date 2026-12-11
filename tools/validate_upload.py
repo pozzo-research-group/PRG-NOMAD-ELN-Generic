@@ -154,6 +154,20 @@ for f in sorted(upload.rglob('*')):
             lint.append(f'{rel}: no standard-format file (nexus_file); see docs/rules/FORMATS.md (rule G4)')
         elif not (upload / nx).exists():
             lint.append(f'{rel}: nexus_file {nx} is not in the upload')
+    # Any NeXus standard (core v0.7): nexus_files exist and carry the definition named in nexus_definition
+    nx_files = data.get('nexus_files') if isinstance(data, dict) else None
+    if nx_files:
+        want = data.get('nexus_definition')
+        if not want:
+            lint.append(f'{rel}: nexus_files without nexus_definition')
+        for nx in nx_files:
+            if not (upload / nx).exists():
+                lint.append(f'{rel}: nexus file {nx} is not in the upload')
+            elif want:
+                from prg_eln.nexus import definition
+                got = definition(upload / nx)
+                if got != want:
+                    lint.append(f'{rel}: {nx} is {got}, nexus_definition says {want}')
     # Rule G10: on the shared schema upload, every parameter has a quantity from schema/parameters.yaml
     if _shared_ids:
         def _params(x):
@@ -190,6 +204,8 @@ def dropped_fields(given, kept, path='data'):
     a key its schema does not define (e.g. `parameters` where the section has `properties`)."""
     if isinstance(given, dict) and isinstance(kept, dict):
         for k, v in given.items():
+            if v in (None, [], {}, ''):   # empty values are dropped by NOMAD; nothing is lost
+                continue
             if k not in kept:
                 yield f'{path}.{k}'
             else:

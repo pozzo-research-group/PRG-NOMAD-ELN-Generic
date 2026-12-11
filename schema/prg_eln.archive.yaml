@@ -1,4 +1,4 @@
-# PRG generic ELN: core schema package (draft v0.6)
+# PRG generic ELN: core schema package (draft v0.7)
 #
 # Shared by every project. Implements the core concepts of docs/dev/ONTOLOGY.md on top of NOMAD base
 # sections. Nothing in this file is specific to one project. Projects on the shared schema upload use
@@ -687,16 +687,20 @@ definitions:
           section: '#/PRGIssue'
 
     PRGMeasurement:
-      description: Generic characterization activity (ontology "Measurement").
+      description: >-
+        Generic characterization activity (ontology "Measurement"). Data in a NeXus standard go in
+        nexus_files with their nexus_definition; images and curves are shown in figures; instrument
+        settings (pixel size, voltage, magnification, exposure) are parameters.
       base_sections:
         - nomad.datamodel.metainfo.basesections.Measurement
         - nomad.datamodel.data.EntryData
+        - nomad.datamodel.metainfo.plot.PlotSection
       quantities:
         technique:
           description: "Measurement technique, from the group vocabulary."
           type:
             type_kind: Enum
-            type_data: [UV-Vis absorbance, photoluminescence, fluorescence, plate-reader absorbance, FTIR, Raman, ellipsometry, SAXS, USAXS, WAXS, SANS, USANS, XRD, XPS, DLS, TEM, SEM, STEM, AFM, optical microscopy, cyclic voltammetry, chronoamperometry, chronopotentiometry, electrochemical impedance spectroscopy, galvanostatic cycling, TGA, DSC, GPC, NMR, other]
+            type_data: [UV-Vis absorbance, photoluminescence, fluorescence, plate-reader absorbance, FTIR, Raman, ellipsometry, SAXS, USAXS, WAXS, SANS, USANS, XRD, XPS, DLS, TEM, SEM, STEM, AFM, optical microscopy, cyclic voltammetry, chronoamperometry, chronopotentiometry, electrochemical impedance spectroscopy, galvanostatic cycling, TGA, DSC, GPC, NMR, EDS, EELS, electron diffraction, STM, STS, XAS, XRF, XPCS, X-ray reflectivity, neutron reflectivity, X-ray tomography, ptychography, ARPES, photoemission spectroscopy, atom probe tomography, neutron diffraction, inelastic neutron scattering, IV characteristics, other]
           m_annotations:
             eln:
               component: EnumEditQuantity
@@ -763,7 +767,32 @@ definitions:
               component: FileEditQuantity
             browser:
               adaptor: RawFileAdaptor
+        nexus_definition:
+          description: >-
+            NeXus application definition of nexus_files (the files' /entry/definition), one of those
+            NOMAD's NeXus parser reads; docs/rules/FORMATS.md maps techniques to definitions.
+          type:
+            type_kind: Enum
+            type_data: [NXafm, NXapm, NXarchive, NXarpes, NXazint1d, NXazint2d, NXcanSAS, NXcxi_ptycho, NXdirecttof, NXellipsometry, NXem, NXem_calorimetry, NXfluo, NXindirecttof, NXiqproc, NXiv_temp, NXlauetof, NXmonopd, NXmpes, NXmpes_arpes, NXmx, NXoptical_spectroscopy, NXraman, NXrefscan, NXreftof, NXsas, NXsastof, NXscan, NXsensor_scan, NXsnsevent, NXsnshisto, NXspe, NXspm, NXsqom, NXstm, NXstress, NXsts, NXstxm, NXtas, NXtofnpd, NXtofraw, NXtofsingle, NXtomo, NXtomophase, NXtomoproc, NXtransmission, NXxas, NXxas_herfd, NXxas_pey, NXxas_pfy, NXxas_tey, NXxas_tfy, NXxas_trans, NXxasproc, NXxbase, NXxeuler, NXxkappa, NXxlaue, NXxlaueplate, NXxnb, NXxpcs, NXxps, NXxrd, NXxrd_pan, NXxrot, other]
+          m_annotations:
+            eln:
+              component: EnumEditQuantity
+        nexus_files:
+          description: >-
+            The data in that NeXus standard (.nxs), next to the original files (rule G4); each becomes
+            its own NOMAD entry with the H5Web viewer. Typed measurements may use nexus_file instead.
+          type: str
+          shape: ['*']
+          m_annotations:
+            eln:
+              component: FileEditQuantity
+            browser:
+              adaptor: RawFileAdaptor
       sub_sections:
+        parameters:
+          repeats: true
+          section: '#/PRGParameter'
+          description: "Instrument settings and conditions of the measurement (G10 terms), e.g. pixel size, accelerating voltage."
         aliases:
           repeats: true
           section: '#/PRGAlias'
@@ -858,6 +887,7 @@ definitions:
         NeXus NXcanSAS (nexus_file) and linked as the result.
       base_sections:
         - '#/PRGMeasurement'
+        - nomad.datamodel.metainfo.plot.PlotSection
       quantities:
         data_file:
           type: str

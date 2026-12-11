@@ -32,6 +32,6 @@ Fits, transitions, molar masses, assignments and models are analyses (G6).
 
 ## A technique new to the group
 
-1. Record it as a `PRGMeasurement` with the technique name (or `other`), original files in `raw_files`, preparation and settings as parameters; many samples at once: one `PRGSampleResult` per sample; curves on each sample with `add_sample_curve`.
+1. Record it as a `PRGMeasurement` with the technique name (or `other`), original files in `raw_files`, the NeXus standard if one exists ([FORMATS](FORMATS.md)) in `nexus_files` with `nexus_definition`, previews in `figures`, preparation and settings as parameters; many samples at once: one `PRGSampleResult` per sample; curves on each sample with `add_sample_curve`.
 2. Look for the community standard (NeXus definition, NOMAD parser, open format) and add it to [FORMATS](FORMATS.md).
 3. When routine, add a typed section to the core schema and a reader to the toolkit (one reviewed pull request).

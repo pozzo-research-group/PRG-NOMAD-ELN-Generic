@@ -1,34 +1,39 @@
 # Standard data formats
 
-> **Rule G4:** upload each measurement in the standard format NOMAD reads, **next to** the original file. Checked against central NOMAD 2.0.1 (2026-12-04); re-check when NOMAD is updated.
+> **Rule G4:** upload each measurement in the standard format NOMAD reads, **next to** the original file. Checked against central NOMAD 2.0.2 (2026-12-10); re-check when NOMAD is updated.
 
 A standard file becomes its own NOMAD entry, plotted (H5Web for NeXus), searchable and readable by community tools without our code.
 
-| Data | Standard | How to produce it | Status |
+| Data | Standard (`nexus_definition`) | How to produce it | Status |
 |---|---|---|---|
 | Reduced SAXS, WAXS, USAXS, SANS, USANS | **NXcanSAS** | `tools/prg_eln/nxcansas.py`; workbook build | **in use** |
 | UV-Vis, PL, fluorescence (cuvette or plate) | **NXoptical_spectroscopy** | `tools/prg_eln/nxoptical.py`; workbook build | **in use** |
-| Raw 2D scattering images | NXsas | often written by the facility | available |
-| FTIR, other optical spectra | NXoptical_spectroscopy (+ JCAMP-DX) | toolkit writer (wavenumber axis to add) | available |
-| Raman | NXraman | NeXus data converter, raman reader | available |
-| Ellipsometry | NXellipsometry | NeXus data converter, ellips reader | available |
-| TEM, STEM, SEM, EDS, EELS | NXem | NeXus data converter, em reader | available |
-| AFM, STM, STS | NXafm, NXstm, NXsts | NeXus data converter, spm reader | available |
-| XPS | NXxps | `dataconverter`, xps reader | available |
-| XRD | NXxrd | definition only; add to the toolkit when needed | available |
-| XAS, XRF, tomography | NXxas, NXfluo, NXtomo | often written by the facility | available |
+| SEM, TEM, STEM, EDS, EELS, electron diffraction | **NXem** | `nexus.convert(..., 'em', 'NXem')`; reads Thermo Fisher/FEI TIFF, Gatan, Velox, ... (not JPEG exports) | **in use** (SEM) |
+| AFM; STM, STS | NXafm; NXstm, NXsts (NXspm) | `nexus.convert`, reader `spm` | available |
+| XPS; ARPES, photoemission | NXxps; NXarpes, NXmpes, NXmpes_arpes | reader `xps`; plugin pynxtools-mpes | available |
+| Raman | NXraman | reader `raman` | available |
+| Ellipsometry | NXellipsometry | reader `ellips` | available |
+| FTIR, other optical spectra; transmission | NXoptical_spectroscopy; NXtransmission | toolkit writer (wavenumber axis to add) | available |
+| XRD (powder, thin film) | NXxrd, NXxrd_pan | plugin pynxtools-xrd | available |
+| Raw 2D scattering images; azimuthal integration | NXsas; NXazint1d, NXazint2d | often written by the facility | available |
+| XAS (all modes), XRF; XPCS; STXM | NXxas, NXxas_*; NXfluo; NXxpcs; NXstxm | facility | available |
+| Tomography, ptychography | NXtomo, NXtomoproc; NXcxi_ptycho | facility | available |
+| Reflectometry; crystallography; neutron spectroscopy | NXrefscan, NXreftof; NXmx; NXtas, NXspe, NXsqom, ... | facility | available |
+| Atom probe; I-V vs temperature | NXapm; NXiv_temp | plugin pynxtools-apm; facility | available |
 | Simulations | the code's native files | upload as produced | available |
 | Electrochemistry, DLS, TGA/DSC, GPC, NMR, optical microscopy | none in NOMAD | [fallback](#fallback-when-no-standard-exists) | no standard |
 
-*In use* = our tools produce it and it was tested on NOMAD. *Available* = NOMAD reads it; test before relying on it, then mark it in use.
+*In use* = our tools produce it and it was tested on NOMAD. *Available* = NOMAD reads it; test before relying on it, then mark it in use. `nexus_definition` on any measurement lists every application definition NOMAD 2.0.2 reads (core v0.7); add new ones as NOMAD adds them.
 
-**Converting:** in NOMAD, create an entry from the *NeXus data converter* schema, add the instrument files, choose reader and definition. Locally: `pip install pynxtools pynxtools-em` (or `-spm`, `-raman`, `-ellips`, `-xps`), then `dataconverter <files> --reader em --nxdl NXem --output sample.nxs`.
+**Linking (core v0.7):** typed measurements use `nexus_file`; any other measurement lists its files in `nexus_files` with `nexus_definition` (the validator checks they match), shows its images or curves in its own `figures` (`image_figures`), and records settings as `parameters`.
+
+**Converting:** `tools/prg_eln/nexus.py` runs pynxtools' `dataconverter` from its own environment (its readers need a newer pynxtools than nomad-lab): `python -m venv ~/.venvs/pynxtools; ~/.venvs/pynxtools/bin/pip install pynxtools-em pynxtools-spm pynxtools-xps pynxtools-raman pynxtools-ellips`, then `export PRG_DATACONVERTER=~/.venvs/pynxtools/bin/dataconverter`. In NOMAD's GUI the *NeXus data converter* schema does the same.
 
 **NeXus files we write** use UTF-8 strings and the exact enumeration values of their definition.
 
 ## Large files
 
-Image series, tomography, 4D-STEM and other multi-GB data stay on group storage; the measurement records path or URI and checksum, and the reduced standard file goes into NOMAD (D4).
+Image series, tomography, 4D-STEM and other multi-GB data stay on group storage; the measurement records path or URI and checksum, and the reduced standard file goes into NOMAD (D4). **Central NOMAD currently refuses any file over about 0.9 MB** (request limit, 2026-12-10; it was several MB before): such files (e.g. SEM TIFFs) also stay on group storage, listed with SHA-256 in an `external_files.csv` and named in an issue on their entry, while previews keep them visible (`image_figures` on the measurement, thumbnails on the sample); their NeXus files go with them. An Oasis has no such limit.
 
 ## Fallback when no standard exists
 

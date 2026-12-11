@@ -25,6 +25,11 @@ ammonium hydroxide:
   formula: H5NO
   molar_mass: 35.046
   smiles: '[NH4+].[OH-]'
+ascorbic acid:
+  cid: 54670067
+  formula: C6H8O6
+  molar_mass: 176.12
+  smiles: C([C@@H]([C@@H]1C(=C(C(=O)O1)O)O)O)O
 cadmium acetate:
   cid: 10986
   formula: C4H6CdO4
@@ -65,6 +70,21 @@ selenium:
   formula: Se
   molar_mass: 78.97
   smiles: '[Se]'
+silver nitrate:
+  cid: 24470
+  formula: AgNO3
+  molar_mass: 169.873
+  smiles: '[N+](=O)([O-])[O-].[Ag+]'
+sodium borohydride:
+  cid: 4311764
+  formula: BH4Na
+  molar_mass: 37.84
+  smiles: '[BH4-].[Na+]'
+tannic acid:
+  cid: 16129778
+  formula: C76H52O46
+  molar_mass: 1701.2
+  smiles: C1=C(C=C(C(=C1O)O)O)C(=O)OC2=CC(=CC(=C2O)O)C(=O)OC[C@@H]3[C@H]([C@@H]([C@H]([C@@H](O3)OC(=O)C4=CC(=C(C(=C4)OC(=O)C5=CC(=C(C(=C5)O)O)O)O)O)OC(=O)C6=CC(=C(C(=C6)OC(=O)C7=CC(=C(C(=C7)O)O)O)O)O)OC(=O)C8=CC(=C(C(=C8)OC(=O)C9=CC(=C(C(=C9)O)O)O)O)O)OC(=O)C1=CC(=C(C(=C1)OC(=O)C1=CC(=C(C(=C1)O)O)O)O)O
 tetraethyl orthosilicate:
   cid: 6517
   formula: C8H20O4Si
