@@ -1,7 +1,7 @@
 # PRG data rules
 
-> **For:** everyone who makes or measures samples, and agents writing entries. New? Read [START_HERE.md](../START_HERE.md) first.
-> These rules apply to every project and to old data translated into the system. Technique pages add what is specific: [synthesis](SYNTHESIS.md) · [scattering](SCATTERING.md) · [spectroscopy](SPECTROSCOPY.md) · [microscopy](MICROSCOPY.md) · [other techniques](OTHER_TECHNIQUES.md) · [standard formats](FORMATS.md).
+> **For:** everyone who makes or measures samples, and agents writing entries; new and translated data alike. New? Read [START_HERE.md](../START_HERE.md) first.
+> Technique pages add what is specific: [synthesis](SYNTHESIS.md) · [scattering](SCATTERING.md) · [spectroscopy](SPECTROSCOPY.md) · [microscopy](MICROSCOPY.md) · [other techniques](OTHER_TECHNIQUES.md) · [standard formats](FORMATS.md).
 
 ## Rules for all data
 
@@ -10,15 +10,15 @@
 | **G1** | **Give every sample its ID before you make it** ([format](#identifiers)). Never reuse or renumber. Labels, robot UUIDs and well positions become aliases. | A permanent ID links a sample to every measurement, analysis and paper. |
 | **G2** | **Put the ID where the instrument records it** (sample-name field, header or file name). If it cannot be, upload the position-to-ID list with the data. | Files that carry the ID link themselves; plate maps reconstructed later contain errors. |
 | **G3** | **Leave unknown or not-applicable values blank**, never 0, "-" or "n/a". Units go in column headers; define every column. | A placeholder is read as a real value. |
-| **G4** | **Standard format first:** upload each measurement in the community format NOMAD reads ([FORMATS](FORMATS.md)), next to the original file as produced. No standard: use the [fallback](FORMATS.md#fallback-when-no-standard-exists). | NOMAD and community tools read, plot and search standard files without custom code; originals keep everything else. |
-| **G5** | **Preparation for a measurement is not a new sample** (dilution, cell, substrate go on the measurement). **One read of many samples is one measurement** with one result per sample. **Each sample's entry shows its own data** (plots, image thumbnails). | Results belong to samples; anyone can open a sample and see everything measured on it. |
+| **G4** | **Standard format first:** upload each measurement in the community format NOMAD reads, next to the original file ([FORMATS](FORMATS.md), including the fallback). | Standard files are read, plotted and searched without custom code; originals keep everything else. |
+| **G5** | **One read of many samples is one measurement**, with one result per sample; preparation (dilution, cell, substrate) goes on the measurement, not a new sample. **Each sample's entry shows its own data.** | Anyone can open a sample and see everything measured on it. |
 | **G6** | **Derived values come from an analysis entry** naming inputs, method, software and version; per-sample values are also written to the sample. | A number is only as good as its method. |
 | **G7** | **Record deviations, conflicts and open questions as issues**; never resolve them silently. | An undocumented conflict cannot be checked later. |
 | **G8** | **Upload as you go**, after each batch, session or beamtime, into the campaign's one **living upload**. Never delete and rebuild it. | Records are most complete right after the work; links stay valid. |
 | **G9** | **Keep a project README** ([template](../templates/PROJECT_README.md)): goals, approach, design space, what sample names mean. | Readers need context before numbers make sense. |
-| **G10** | **Use the group's words:** core entry types only (no project sample types). Every design variable, condition and result is a parameter: a **quantity** from [`schema/parameters.yaml`](../../schema/parameters.yaml) (e.g. molar concentration, temperature, diameter), the **subject** it is of (HAuCl4, particles) and a **condition** if needed (press 2, 300–340 nm); unit, uncertainty and method with the value. No term fits: add a general one there (never rename one). | One quantity, one name: the same variable is found in every project, including ones we do not yet run. |
+| **G10** | **Use the group's words:** core entry types only. Every design variable, condition and result is a parameter: a **quantity** from [`schema/parameters.yaml`](../../schema/parameters.yaml) (molar concentration, temperature, diameter), its **subject** (HAuCl4, particles) and a **condition** if needed (press 2, 300–340 nm), with unit, uncertainty and method. No term fits: add a general one (never rename one). | One quantity, one name: a variable is found in every project. |
 
-**Your notebook still matters.** NOMAD does not replace the laboratory notebook. Keep dated observations, surprises and failed attempts there as you work, following group and university policy. Write lab IDs in the notebook and the notebook page in the NOMAD run or sample; anything that changes how data should be read also goes into NOMAD as a note or issue (G7).
+**Your notebook still matters:** keep dated observations, surprises and failed attempts there (group and university policy). Write lab IDs in the notebook and the notebook page in NOMAD; anything that changes how data should be read also goes into NOMAD as an issue (G7).
 
 ## Identifiers
 
@@ -42,4 +42,4 @@ Parts are separated by underscores; hyphens only inside a part. Add `-2` to a de
 - **Old data without dates** use the earliest documented date, with an issue saying so.
 - IDs are minted and checked by [`tools/prg_eln/ids.py`](../../tools/prg_eln/ids.py) and the validator.
 
-We do not ask for hand-cleaning of old data, fields beyond the small required core, or any rule without a tool that makes it easy.
+Not asked: hand-cleaning old data, fields beyond the small required core, or any rule without a tool that makes it easy.

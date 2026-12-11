@@ -1,8 +1,8 @@
 # Setting up a project
 
-> **For:** a student and mentor, once per project. Part B is for the mentor or Claude Code. Rules: [data rules](rules/README.md). Examples: [P3HT](../examples/p3ht-sis-preview/README.md) (manual), [SILICA](../examples/silica-solgel/README.md) (robotic), [CDSE](../examples/cdse-sonochem/README.md) (plates, spectroscopy), [AUPEP](../examples/aupep-peptide-au/README.md) (shared schema upload). All four follow G10: core sections and parameters only.
+> **For:** a student and mentor, once per project; Part B for the mentor or Claude Code. Rules: [data rules](rules/README.md). Examples: [P3HT](../examples/p3ht-sis-preview/README.md) (manual), [SILICA](../examples/silica-solgel/README.md) (robotic), [CDSE](../examples/cdse-sonochem/README.md) (plates, spectroscopy), [AUPEP](../examples/aupep-peptide-au/README.md) (plates, synchrotron).
 
-A project adds only a README, its parameters (from the shared terms) and, for old data, a translator. Everything else, including the schema, is shared.
+A project adds only a README, its parameters (from the shared terms) and, for old data, a translator; everything else is shared.
 
 ## Part A: decide and describe (student with mentor)
 
@@ -14,20 +14,14 @@ A project adds only a README, its parameters (from the shared terms) and, for ol
 
 ## Part B: the NOMAD side (mentor or Claude Code)
 
-6. **Parameters, no project schema** (G10): list each design variable, condition and result as a term of [`schema/parameters.yaml`](../schema/parameters.yaml) with its subject and condition (e.g. quantity `molar concentration`, subject `HAuCl4`). If no term fits, add a general one there (one reviewed pull request; never rename a term).
-   - Build with `UploadBuilder(..., schema_upload=True)` (entries point at the shared schema upload) and write values with `param(quantity=…, subject=…, condition=…, value=…, unit=…, role=…, source=…)`; plain `PRGSample`, no project section.
-   - In `projects.yaml`, optionally a `descriptor` template that builds labels from design columns (`{col:g}`, `{col:pct}`, `{col:sig}`, `{col:int}`).
-   - Workbook route (`prg_batch.py`): head each design column with the parameter name and unit, e.g. `molar concentration of HAuCl4 [mM]`, `temperature (press) [degC]`; `total_volume_mL` fills the core field. Optional `columns` in `projects.yaml` pre-fills them in `prg_batch.py template`.
-7. **Old records** (new work needs no script): either fill a workbook from them (`examples/*/workbook/make_workbook.py`), or copy an example's `tools/build_upload.py` and keep only what is specific. The toolkit [`tools/prg_eln/`](../tools/prg_eln/__init__.py) provides:
-   - `UploadBuilder` (iCloud-safe, reproducible) and `Minter` (IDs);
-   - `component`, `alias`, `issue`, `step`, `local_time`;
-   - `write_nxcansas`, `write_nxoptical` and the spectra readers;
-   - `add_sample_curve`, `add_sample_spectrum`, `add_sample_scattering`, `add_sample_image` (per-sample views, G5);
-   - `task`, `subworkflow`, `workflow` (campaign graph; keep the campaign entry short).
-8. **Validate:** `python tools/validate_upload.py <folder> <tmp>`. It needs lint 0 and processing errors 0 (environment: [STATUS](dev/STATUS.md#environment)).
-9. **Check against the science** (old data with a paper): add the paper's key figure to [`tools/reproduce_paper_figures.py`](../tools/reproduce_paper_figures.py) and confirm it matches, using NOMAD data only.
-10. **Create the living upload once** (`nomad_client.py upload`), note its ID in the README, then **`add` every batch**. Never delete and re-upload. Use TEST uploads for trials.
-11. **Publish** when the campaign's paper is out: NOMAD publishes under CC BY 4.0, so upload only files the group may share that way (cite journal PDFs and ESI by DOI); set the name, references and dataset (upload skill, "Preparing publication"); the PI publishes in the GUI. A published upload is frozen; the next campaign gets a new one. Datasets with no DOI elsewhere get a NOMAD DOI.
+6. **Parameters, no project schema** (G10): map each design variable, condition and result to a term of [`schema/parameters.yaml`](../schema/parameters.yaml) with subject and condition (quantity `molar concentration`, subject `HAuCl4`). No term fits: add a general one (reviewed pull request; never rename).
+   - Workbook: head each design column with name and unit (`molar concentration of HAuCl4 [mM]`, `temperature (press) [degC]`); `total_volume_mL` fills the core field. In `projects.yaml`, optional `columns` pre-fill the template and a `descriptor` template builds labels (`{col:g}`, `{col:pct}`, `{col:sig}`, `{col:int}`).
+   - Code: `UploadBuilder(..., schema_upload=True)` and `param(quantity=…, subject=…, condition=…, value=…, unit=…, role=…, source=…)` on plain `PRGSample`.
+7. **Old records** (new work needs no script): fill a workbook from them (`examples/*/workbook/make_workbook.py`), or copy an example's `tools/build_upload.py` and keep only what is specific. The toolkit [`tools/prg_eln/`](../tools/prg_eln/__init__.py) has `UploadBuilder`, `Minter`, `component`, `alias`, `issue`, `step`, `local_time`, the NeXus writers and spectra readers, the per-sample views (`add_sample_curve` / `_spectrum` / `_scattering` / `_image`, G5) and the campaign graph (`task`, `subworkflow`, `workflow`).
+8. **Validate:** `python tools/validate_upload.py <folder> <tmp>`: lint 0, processing errors 0 ([environment](dev/STATUS.md#environment)).
+9. **Check against the science** (old data with a paper): add the paper's key figure to [`tools/reproduce_paper_figures.py`](../tools/reproduce_paper_figures.py).
+10. **Create the living upload once** (`nomad_client.py upload`), note its ID in the README, then **`add` every batch**. Trials in TEST uploads.
+11. **Publish** when the paper is out (only files shareable under CC BY 4.0; steps in the upload skill, "Preparing publication"); the PI publishes. A published upload is frozen; new work gets a new one.
 
 ## Translating old records
 

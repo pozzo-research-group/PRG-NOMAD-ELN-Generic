@@ -1,24 +1,20 @@
 # Data model (v0.6)
 
-> The schema is the source of truth: [`schema/prg_eln.archive.yaml`](../../schema/prg_eln.archive.yaml) (core v0.5) and the quantity terms in [`schema/parameters.yaml`](../../schema/parameters.yaml). Projects have no schema files of their own (the former project schemas are in git history before 2026-12-10). Tested on NOMAD 2.0.1 and 2.0.2. Plan: [PLAN.md](PLAN.md); rules: [docs/rules](../rules/README.md).
+> The schema is the source of truth: [`schema/prg_eln.archive.yaml`](../../schema/prg_eln.archive.yaml) (core v0.6) and the quantity terms in [`schema/parameters.yaml`](../../schema/parameters.yaml). Projects have no schema files of their own (the former project schemas are in git history before 2026-12-10). Plan: [PLAN.md](PLAN.md); rules: [docs/rules](../rules/README.md).
 
 ## Design choices
 
-1. **Few classes, structured parameters** (G10): about fifteen core concepts and no project sections. A design variable, condition or result is a `PRGParameter`: a `quantity` term from [`schema/parameters.yaml`](../../schema/parameters.yaml), the `subject` it is of, a `condition`, an optional `statistic`, and value, unit, uncertainty, method and provenance; `name` joins them (`radius of particles (mean, volume-weighted)`). New materials and techniques reuse the terms with new subjects and conditions, so one search covers every project. NOMAD's search page cannot pair a parameter's name with its value; `search(params=...)` in `tools/nomad_data.py` does, with unit conversion.
-2. **Additive core**: a parameter becomes a typed core field when a second project filters on it in the browser (first: `PRGSample.total_volume`); terms are added, never renamed; core changes are additive.
-3. **Provenance (PROV-O style)**: samples are generated and used by runs and measurements carried out by people or robots.
-4. **Protocol vs run**: a protocol says what should happen, a run records what did.
-5. **Everything made is a sample**: stocks, intermediates, finals, aliquots, controls, distinguished by `kind` and linked by `derived_from`.
-6. **The system mints IDs**; other identifiers are aliases.
-7. **One standard** for new and translated data: blanks for unknown, issues for conflicts, nothing guessed.
-8. **Values carry provenance** (`source`, `amount_source`).
-9. **Standard data files** (NeXus) hold measured data; ELN entries hold context and link to them.
+1. **Few classes, structured parameters** (G10): about fifteen core concepts, no project sections. A design variable, condition or result is a `PRGParameter`: `quantity` (term from `schema/parameters.yaml`), `subject`, `condition`, optional `statistic`, value, unit, uncertainty, method and provenance; `name` joins them (`radius of particles (mean, volume-weighted)`). New materials and techniques reuse the terms, so one search covers every project.
+2. **Additive core:** a parameter becomes a typed field when a second project filters on it in the browser (so far `PRGSample.total_volume`); terms are added, never renamed.
+3. **Provenance (PROV-O style):** runs and measurements, carried out by people or robots, use and generate samples. A protocol says what should happen, a run what did.
+4. **Everything made is a sample** (stock, intermediate, final, aliquot, control), distinguished by `kind` and linked by `derived_from`. The system mints IDs; other names are aliases.
+5. **Data in standard files** (NeXus); entries hold the context and link to them. Values carry their `source`.
 
 ## Concepts and sections
 
 | Concept | Section (NOMAD base) | Key fields |
 |---|---|---|
-| Substance | `PRGSubstance` (`PureSubstance`) | name, supplier, product, lot, grade, received, storage; structure in `pure_substance` (formula, SMILES, molar mass, InChI, CAS, PubChem CID; homopolymers: repeat unit), `bigsmiles` (polymers) and `sequence`, `sequence_type`, `sequence_modifications` (peptide, peptoid, DNA, RNA); a 2D drawing of the structure in `figures` |
+| Substance | `PRGSubstance` (`PureSubstance`) | name, supplier, product, lot, grade, received, storage; structure in `pure_substance` (formula, SMILES, molar mass, InChI, CAS, PubChem CID; homopolymers: repeat unit), `bigsmiles` (polymers) and `sequence`, `sequence_type`, `sequence_modifications` (peptide, peptoid, DNA, RNA); polymers: `number_average_molecular_weight` (Mn), `dispersity`; other properties (e.g. Mw) as parameters in `properties`; a 2D drawing of the structure in `figures` |
 | Sample | `PRGSample` (`CompositeSystem`, `PlotSection`) | lab ID, kind, `total_volume`, parameters, components, `derived_from`, location, aliases, issues, figures |
 | Ingredient | `PRGComponent` (`SystemComponent`) | mass, volume, mass/molar concentration, fractions, `amount_source` |
 | Sample set | `PRGSampleSet` (`Collection`) | members, design files |
@@ -50,18 +46,20 @@ New entries fill these; translated entries may leave them blank when the records
 | Measurement | technique, instrument, sample(s), files, standard-format file where one exists |
 | Analysis | inputs, software and version or code reference |
 
-## NOMAD 2.0.1 implementation notes
+## NOMAD implementation notes
+
+Tested on NOMAD 2.0.2 (central NOMAD); server and upload behaviour: [upload skill](../../.claude/skills/nomad-upload/SKILL.md).
 
 1. **References:** `../upload/archive/mainfile/<path>#data` (+ the target's `lab_id`). Only `m_def` uses the raw form `../upload/raw/schema/<file>#Section`; raw-form references do not resolve in the GUI.
-2. **Shared schema upload** (tested 2026-12-09; [`schema/shared_upload.yaml`](../../schema/shared_upload.yaml)): entries may use a schema in another upload, `m_def: ../uploads/<id>/raw/schema/<file>#<Section>`; then a field has the same search key in every upload. It holds the core only (G10; all four projects converted 2026-12-09). A section that extends the core with `base_sections` must name it as `../uploads/<id>/raw/schema/prg_eln.archive.yaml#…` (`../upload/` resolves in the entry's upload) and list `nomad.datamodel.metainfo.plot.PlotSection` again, or the GUI cannot render `figures`. A search key includes the entry's own section, and a schema change needs every dependent upload reprocessed.
+2. **Shared schema upload** ([`schema/shared_upload.yaml`](../../schema/shared_upload.yaml)): entries use the core in another upload, `m_def: ../uploads/<id>/raw/schema/prg_eln.archive.yaml#<Section>`, so a field has one search key in every upload (the key includes the entry's section, hence core sections only). A section extending the core names it the same way (`../upload/` resolves in the entry's own upload) and lists `PlotSection` again, or `figures` do not render. A schema change needs every dependent upload reprocessed.
 3. **Figures:** figures in repeated sub-sections are not shown, so multi-sample measurements (spectroscopy) carry an overview figure in their own `figures` and the builder writes each sample's plots and thumbnails into the sample. No string `template` in plotly layouts. Plot annotations on unit arrays log a harmless "truth value … ambiguous" warning; we avoid them.
 4. **NeXus:** UTF-8 strings and exact enumeration values; each `.nxs` becomes its own entry ("<Definition> Experiment", H5Web). The ELN measurement links it via `nexus_file`.
 5. **Workflows:** `Process` fills only outputs, so run inputs go in `workflow2.inputs`. The campaign is an `Entity` with a hand-written `workflow2` (NOMAD's `Experiment` normalizer breaks the graph); nested workflows group tasks. The graph shows on the campaign entry page; keep the campaign data short.
 6. **Folders:** at most ~100 entry files per folder; no folder named `raw/` (H5Web strips it).
 7. **Dates:** an empty `datetime` is stamped with upload time, so unknown dates are recorded as issues.
-8. **Tabular parser:** values in template units; `str` instead of `Enum`; elemental composition only from component masses.
-9. **Offline validation** cannot resolve two-level references or create tabular entries; the server does.
-10. **Search:** on the shared schema upload every field has one key across uploads (tested 2026-12-09); a parameter's name and value are separate search items, so name+value conditions are paired in Python (`search(params=...)`).
+8. **Elements** come from component masses or a substance formula only.
+9. **Unknown fields are ignored silently** (e.g. `parameters` on a substance, whose sub-section is `properties`); the validator reports them.
+10. **Search:** a parameter's name and value are separate search items, so name+value conditions are paired in Python (`search(params=...)`).
 
 ## Open modelling questions
 
