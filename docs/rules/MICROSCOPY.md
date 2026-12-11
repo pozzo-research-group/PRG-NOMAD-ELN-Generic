@@ -17,4 +17,4 @@
 
 **Files:** originals plus NXem or NXafm/NXstm made with NOMAD's *NeXus data converter* or `dataconverter` ([FORMATS](FORMATS.md)); optical images as OME-TIFF (no JPEG for data); segmentation masks, particle tables and scripts on the analysis.
 
-**Schema:** `PRGMeasurement` (technique, `raw_files`, `sample_preparation`); many samples in one session: one measurement with one `PRGSampleResult` per sample; thumbnails on each sample (`add_sample_image`); sizing as `PRGAnalysis`.
+**Schema:** `PRGMeasurement` (technique, `raw_files`, `sample_preparation`) with NXem files in `nexus_files` (`nexus.convert`), previews in its `figures` (`image_figures`) and settings as `parameters` (`nexus.tfs_settings` reads Thermo Fisher TIFFs): settings shared by all images on the measurement, per-image settings in one result per image. Many samples in one session: one measurement with one `PRGSampleResult` per sample; thumbnails on each sample (`add_sample_image`); sizing as `PRGAnalysis`.

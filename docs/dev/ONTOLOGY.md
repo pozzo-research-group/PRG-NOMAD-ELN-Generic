@@ -22,7 +22,7 @@
 | Instrument | `PRGInstrument` (`Instrument`) | name, facility, time zone |
 | Protocol | `PRGProtocol` | name, version, step templates, reference |
 | Run | `PRGSynthesisRun` (`Process`) with `PRGProcessStep` | protocol, mode, operator, date, steps, deviations, `run_files`, `code_version` |
-| Measurement | `PRGMeasurement` (`Measurement`) | technique, instrument, samples, container, preparation, dilution, files, `sample_results` |
+| Measurement | `PRGMeasurement` (`Measurement`) | technique, instrument, samples, container, preparation, dilution, files, settings (`parameters`), `figures`, `nexus_files` + `nexus_definition` (any NeXus standard), `sample_results` |
 | Scattering | `ScatteringCurveMeasurement` + `ScatteringCurveResult` | wavelength, distance, background, reduction, `nexus_file` → NXcanSAS |
 | Spectroscopy | `SpectroscopyMeasurement` + `SpectrumResult` | range, excitation, plate type, overview figure, `nexus_file` → NXoptical_spectroscopy; one result per sample |
 | Per-sample result (any technique) | `PRGSampleResult` | sample, position, files, values |
@@ -53,7 +53,7 @@ Tested on NOMAD 2.0.2 (central NOMAD); server and upload behaviour: [upload skil
 1. **References:** `../upload/archive/mainfile/<path>#data` (+ the target's `lab_id`). Only `m_def` uses the raw form `../upload/raw/schema/<file>#Section`; raw-form references do not resolve in the GUI.
 2. **Shared schema upload** ([`schema/shared_upload.yaml`](../../schema/shared_upload.yaml)): entries use the core in another upload, `m_def: ../uploads/<id>/raw/schema/prg_eln.archive.yaml#<Section>`, so a field has one search key in every upload (the key includes the entry's section, hence core sections only). A section extending the core names it the same way (`../upload/` resolves in the entry's own upload) and lists `PlotSection` again, or `figures` do not render. A schema change needs every dependent upload reprocessed.
 3. **Figures:** figures in repeated sub-sections are not shown, so multi-sample measurements (spectroscopy) carry an overview figure in their own `figures` and the builder writes each sample's plots and thumbnails into the sample. No string `template` in plotly layouts. Plot annotations on unit arrays log a harmless "truth value … ambiguous" warning; we avoid them.
-4. **NeXus:** UTF-8 strings and exact enumeration values; each `.nxs` becomes its own entry ("<Definition> Experiment", H5Web). The ELN measurement links it via `nexus_file`.
+4. **NeXus:** UTF-8 strings and exact enumeration values; each `.nxs` becomes its own entry ("<Definition> Experiment", H5Web). The ELN measurement links it via `nexus_file` (typed measurements) or `nexus_files` + `nexus_definition`.
 5. **Workflows:** `Process` fills only outputs, so run inputs go in `workflow2.inputs`. The campaign is an `Entity` with a hand-written `workflow2` (NOMAD's `Experiment` normalizer breaks the graph); nested workflows group tasks. The graph shows on the campaign entry page; keep the campaign data short.
 6. **Folders:** at most ~100 entry files per folder; no folder named `raw/` (H5Web strips it).
 7. **Dates:** an empty `datetime` is stamped with upload time, so unknown dates are recorded as issues.

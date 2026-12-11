@@ -5,8 +5,9 @@
 ## Current state
 
 - Four projects (P3HT, SILICA, CDSE, AUPEP) are live on central NOMAD as private living uploads, all on the shared PRG schema upload with core sections and parameters only (rule G10). Code on `main` (PR #9 merged). Start new work on a branch.
-- Substances carry their chemistry (core v0.6): formula, molar mass, SMILES (PubChem, CID pinned in `tools/prg_eln/pubchem_cache.yaml`), BigSMILES for polymers, sequences for peptides, peptoids, DNA and RNA, and a 2D drawing. 3D structures were tried on NOMAD and dropped (its viewers do not show molecules well).
-- PR #10 (open, 2026-12-10): PS-PI-PS molecular weights (Mn 150.204 kg/mol; Mw 217 kg/mol as a parameter; live P3HT updated); validator reports fields NOMAD ignores; AUPEP ready to publish; docs shortened.
+- Substances carry their chemistry (since core v0.6): formula, molar mass, SMILES (PubChem, CID pinned in `tools/prg_eln/pubchem_cache.yaml`), BigSMILES for polymers, sequences for peptides, peptoids, DNA and RNA, and a 2D drawing. 3D structures were tried on NOMAD and dropped (its viewers do not show molecules well).
+- Core v0.7 (2026-12-10, live on the schema upload): any measurement can hold NeXus files of any definition NOMAD reads (`nexus_files`, `nexus_definition`), figures and settings as parameters; SEM converts to NXem (`tools/prg_eln/nexus.py`).
+- PR #10 (merged 2026-12-10): PS-PI-PS molecular weights (Mn 150.204 kg/mol; Mw 217 kg/mol as a parameter; live P3HT updated); validator reports fields NOMAD ignores; AUPEP ready to publish; docs shortened.
 
 ## Uploads on central NOMAD (private, unpublished)
 
@@ -16,7 +17,7 @@
 | SILICA | `ulsP0I3gQvutNuHFzPZasA` | 357 | [campaign](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA/entries/NfU5dHoPNAk6QzRcxD7tFo0iYuFi), [sample](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA/entries/rqCYHbh7Q_Qwb2eJCm6yvwI25X4D) |
 | CDSE | `1xHgeAkORv2n8KqLaOWyVg` | 2793 | [campaign](https://nomad-lab.eu/projects/1xHgeAkORv2n8KqLaOWyVg/entries/JNiyzk92d6BxXErzOcpBDpcyJ278), [sample](https://nomad-lab.eu/projects/1xHgeAkORv2n8KqLaOWyVg/entries/jGjMi6FSF4PBaYrXOCAf2OPJ7xby), [plate read](https://nomad-lab.eu/projects/1xHgeAkORv2n8KqLaOWyVg/entries/S-3_OFHFIRmFHlPzPGjrGJR8s-cq) |
 | AUPEP | `16CgxmDVSsCFqUTAlCRpAQ` | 1227 | [project](https://nomad-lab.eu/projects/16CgxmDVSsCFqUTAlCRpAQ) |
-| PRG schema | `oEI2c9aTTye-CJxeR-EBkQ` | 1 | shared schema upload, core v0.6 ([`schema/shared_upload.yaml`](../../schema/shared_upload.yaml)) |
+| PRG schema | `oEI2c9aTTye-CJxeR-EBkQ` | 1 | shared schema upload, core v0.7 ([`schema/shared_upload.yaml`](../../schema/shared_upload.yaml)) |
 
 All are shared with the NOMAD group *Pozzo Research Group* (`X2hT6WMbRva0v-AZqKAulQ`, reviewers) and processed with 0 errors and 0 warnings. Update: rebuild, validate, `nomad_client.py add` (entry IDs kept). `nomad_reports/` (local) holds the latest report per upload with all entry IDs, for checking that IDs do not change.
 
@@ -41,7 +42,7 @@ Ready for all four: validated, journal PDFs removed (ESI cited by DOI), READMEs 
 Before publishing (the PI):
 1. Confirm the licences: P3HT ESI data and the 5 CDSE SHAP files republished under CC BY 4.0 (else remove the SHAP files).
 2. Read the project READMEs (frozen at publication); optionally add co-authors.
-3. Publish the PRG schema upload as well: published entries probably need their schema upload published (untested). This freezes core v0.6; later versions go into a new schema upload.
+3. Publish the PRG schema upload as well: published entries probably need their schema upload published (untested). This freezes the core version; later versions go into a new schema upload.
 4. Publish each upload in the GUI (no embargo; cannot be undone), then `nomad_client.py doi "<dataset name>"` for P3HT. Later data go into new uploads.
 
 ## Generality tests
@@ -50,6 +51,7 @@ The four examples are enough as references. Further projects test whether schema
 
 | Project | TEST upload | Findings |
 |---|---|---|
+| AGPLATE (silver nanoplates, closed-loop OT-2 + UV-Vis, SAXS, TEM, SEM) | `bUq2_BXsRY2KCip9n2EbDA` (632 entries) | Terms `scale factor`, `classification` and measurement settings (`pixel size`, `working distance`, ...) added. Core v0.7 needed: generic measurements could not show figures or hold NeXus files other than NXcanSAS/NXoptical_spectroscopy. Central NOMAD refuses requests ≥ ~1 MB (2026-12-10): 68 SEM TIFFs, their 68 NXem files and 8 TEM JPEGs stay on group storage (`external_files.csv`, SHA-256); previews on the entries. TEM JPEG exports cannot become NXem. An analysis cannot reference the sample set it proposed (`Analysis.outputs` has only a name): decisions show only in workflow2. Fixes: 16-bit thumbnails were blank; `step()` and `param()` check enumerations; validator ignores empty fields and checks NeXus definitions; client retries DNS failures. |
 
 ## Open items
 
@@ -57,16 +59,15 @@ The four examples are enough as references. Further projects test whether schema
 2. **Data ownership:** uploads belong to personal accounts (PLAN Q13).
 3. **Elements:** samples defined by volumes or molar concentrations get no elements.
 4. **Workbook route:** deleted rows stay in NOMAD; per-container arrays only for spectroscopy; not yet piloted with a student.
-5. **Not yet exercised:** NXem, NXafm/NXstm, NXraman, NXellipsometry, NXxps, NXxrd; typed sections for microscopy, DLS, thermal, GPC, NMR, electrochemistry; iterations and decisions for autonomous loops; viewing by a second group member.
+5. **Not yet exercised:** NXem, NXafm/NXstm, NXraman, NXellipsometry, NXxps, NXxrd; typed sections for microscopy, DLS, thermal, GPC, NMR, electrochemistry; decisions of autonomous loops as references (AGPLATE: only in workflow2); viewing by a second group member.
 6. **Git history** holds ~42 MB of old upload folders and ~140 MB of papers; rewriting it needs agreement.
 
 ## Next steps
 
-1. Review and merge PR #10.
-2. Publication steps above; check the token step in USING_NOMAD_DATA against NOMAD's user menu.
-3. Review with the group (START_HERE, rules, one example, the validation report); settle PLAN Q7–Q13.
-4. Pilot one active project with a workbook and living upload; measure the effort; add its key figure to `reproduce_paper_figures.py`.
-5. Local Oasis (Docker installed, not yet run), then the schema as a plugin; options: [central NOMAD vs Oasis](https://claude.ai/artifact/TYyzmU2gB8sFCdZja5Qnr6) (central for the pilot, an Oasis when a trigger is reached).
+1. Publication steps above; check the token step in USING_NOMAD_DATA against NOMAD's user menu.
+2. Review with the group (START_HERE, rules, one example, the validation report); settle PLAN Q7–Q13.
+3. Pilot one active project with a workbook and living upload; measure the effort; add its key figure to `reproduce_paper_figures.py`.
+4. Local Oasis (Docker installed, not yet run), then the schema as a plugin; options: [central NOMAD vs Oasis](https://claude.ai/artifact/TYyzmU2gB8sFCdZja5Qnr6) (central for the pilot, an Oasis when a trigger is reached).
 
 ## Environment
 
@@ -77,6 +78,7 @@ The four examples are enough as references. Further projects test whether schema
   conda create -y -p ~/.venvs/magic -c conda-forge libmagic        # or: brew install libmagic
   DYLD_FALLBACK_LIBRARY_PATH=~/.venvs/magic/lib ~/.venvs/nomad/bin/python tools/validate_upload.py <upload> /tmp/processed
   ```
+- **NeXus conversion** (NXem, NXafm, NXxps ...): `~/.venvs/pynxtools` (pynxtools 0.17 with the em, spm, xps, raman, ellips readers) and `PRG_DATACONVERTER=~/.venvs/pynxtools/bin/dataconverter` (FORMATS).
 - **Rebuilding examples:** each example README; a rebuild without source changes writes no files.
 - **iCloud** (`~/Documents`): the builder syncs in place; validator and client refuse `name 2.ext` copies.
 - **GitHub:** `gh pr edit` fails (Projects classic); use `gh api -X PATCH repos/LiloUW/PRG-NOMAD-ELN-Generic/pulls/<n> -F body=@file`.

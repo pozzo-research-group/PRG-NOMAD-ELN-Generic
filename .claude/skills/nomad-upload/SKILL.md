@@ -45,7 +45,7 @@ Send only new or changed files with `add` (diff a rebuild against the previous o
 
 ## Server behaviour (NOMAD 2.0.2)
 
-- **Size:** central NOMAD refuses large requests (HTTP 413 at 3.7 MB); the client sends at most `--max-mb` (default 1) per request, in dependency order. Thousands of entries take an hour or more: run in the background (`--no-wait`).
+- **Size:** central NOMAD refuses requests near 1 MB (HTTP 413; 2026-12-10, down from several MB); the client sends at most `--max-mb` (default 0.9) per request, in dependency order, and refuses up front a single file over that limit. Such files stay on group storage with a checksum manifest (FORMATS, large files). Thousands of entries take an hour or more: run in the background (`--no-wait`).
 - **504 on `add`:** the files may or may not have arrived; the client waits for processing to start, re-sends (3 attempts) and fails if the upload is unchanged.
 - **Busy upload:** a second `add` during processing is refused; send many files as one `add`.
 - **Dropped connections:** GETs and idempotent PUTs are retried. HTTP 429: wait.

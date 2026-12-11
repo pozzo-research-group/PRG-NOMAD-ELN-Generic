@@ -16,8 +16,8 @@ Commands:
   add UPLOAD_ID DIR [--report F]         add a batch to an existing upload: DIR's files go in at the same
                                          relative paths (new files added, same-named files replaced),
                                          then NOMAD processes. The way to grow a campaign's living upload.
-  upload and add send at most --max-mb (default 1) of zipped files per request: central NOMAD refuses
-  larger requests (HTTP 413; 3.7 MB refused on 2026-12-09). Larger folders go in several requests, in
+  upload and add send at most --max-mb (default 0.9) of zipped files per request: central NOMAD refuses
+  larger requests (HTTP 413; under 1 MB on 2026-12-10). A single file over the limit is refused up front. Larger folders go in several requests, in
   dependency order (inventory, protocols, samples, runs, data files, measurements, analyses, campaign).
   replace UPLOAD_ID FILE --root DIR      re-send one file (path relative to DIR) and reprocess it (uploads:write)
   remove UPLOAD_ID PATH... [--retire-schema]
@@ -137,7 +137,8 @@ def _request(method, path, token, data, headers, query, timeout, gateway_ok=Fals
             detail = body
         sys.exit(f'HTTP {e.code} on {method} {path}: {str(detail)[:500]}')
     except urllib.error.URLError as e:
-        sys.exit(f'Cannot reach {base_url()}: {e.reason}')
+        # name lookups and resets fail intermittently: let request() retry what is safe to repeat
+        raise ConnectionError(f'Cannot reach {base_url()}: {e.reason}') from e
 
 
 def get_token():
@@ -228,12 +229,18 @@ def zip_batches(src: Path, max_mb: float):
         top = p.relative_to(src).parts[0]
         return ORDER.index(top) if top in ORDER else len(ORDER)
     files.sort(key=lambda p: (rank(p), p.relative_to(src).as_posix()))
+    sizes = {p: len(zlib.compress(p.read_bytes(), 6)) for p in files}
+    big = [p for p in files if sizes[p] > max_mb * 1e6]
+    if big:
+        sys.exit(f'refusing to upload: {len(big)} file(s) exceed {max_mb:g} MB even compressed, and the server refuses '
+                 f'requests that large (central NOMAD, 2026-12-10: under 1 MB), e.g. {big[0].relative_to(src)}. Keep such '
+                 'files on group storage with path and checksum (docs/rules/FORMATS.md, large files), then retry.')
     out, buf, z, n = [], None, None, 0
     for p in files:
         if z is None:
             buf, n = io.BytesIO(), 0
             z = zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED)
-        size = len(zlib.compress(p.read_bytes(), 6))
+        size = sizes[p]
         if n and buf.tell() + size > max_mb * 1e6:
             z.close()
             out.append((buf.getvalue(), n))
@@ -342,7 +349,7 @@ def main():
     p.add_argument('--group', help='user group to share with as reviewers (default: $NOMAD_GROUP)')
     p.add_argument('--report')
     p.add_argument('--no-wait', action='store_true')
-    p.add_argument('--max-mb', type=float, default=1.0)
+    p.add_argument('--max-mb', type=float, default=0.9)
     p = sub.add_parser('share')
     p.add_argument('upload_id')
     p.add_argument('--group', required=True)
@@ -359,7 +366,7 @@ def main():
     p.add_argument('upload_id')
     p.add_argument('directory')
     p.add_argument('--report')
-    p.add_argument('--max-mb', type=float, default=1.0)
+    p.add_argument('--max-mb', type=float, default=0.9)
     p = sub.add_parser('replace')
     p.add_argument('upload_id')
     p.add_argument('file')
