@@ -128,9 +128,10 @@ def _request(method, path, token, data, headers, query, timeout, gateway_ok=Fals
             # not have received the files. The caller checks whether processing starts and re-sends if not.
             print(f'  gateway returned HTTP {e.code}; checking whether the server received the files')
             return e.code, None
-        if method == 'GET' and e.code in (429, 500, 502, 503, 504):
-            # overloaded server (seen 2026-12-10: search 429 behind HTTP 500, gateway timeouts): a read is safe to retry
-            raise ConnectionError(f'HTTP {e.code} on GET {path}') from e
+        if (method == 'GET' or gateway_ok) and e.code in (429, 500) or method == 'GET' and e.code in (502, 503, 504):
+            # overloaded server (seen 2026-12-10: search 429 and ConnectTimeout behind HTTP 500, gateway timeouts):
+            # reads and file PUTs (gateway_ok) are safe to repeat
+            raise ConnectionError(f'HTTP {e.code} on {method} {path}') from e
         if e.code == 413:
             sys.exit(f'HTTP 413 on {method} {path}: the server refused a request this large. Use a smaller --max-mb, '
                      'or send only new or changed files (the builder\'s outgoing folder).')
