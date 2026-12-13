@@ -324,6 +324,22 @@ def issue(kind, description, affects=None, status='open', resolution=None):
     return d
 
 
+def decision(action, sample_set=None, sample_set_lab_id=None, decided_by=None, rationale=None):
+    """One PRGDecision for PRGAnalysis.decisions: what the analysis decided next and on which sample
+    set (an entry path from write(); give its lab ID too). Unknown values stay out (never guessed)."""
+    for field, v in (('action', action), ('decided_by', decided_by)):
+        if v is not None and v not in _core_enum('PRGDecision', field):
+            raise ValueError(f'decision {field} {v!r} is not one of {_core_enum("PRGDecision", field)}')
+    if sample_set and not sample_set_lab_id:
+        raise ValueError('decision: give the sample set\'s lab ID with its reference')
+    d = {'action': action}
+    for k, v in (('sample_set', ref(sample_set) if sample_set else None), ('sample_set_lab_id', sample_set_lab_id),
+                 ('decided_by', decided_by), ('rationale', rationale)):
+        if v is not None:
+            d[k] = v
+    return d
+
+
 def param(name=None, value=None, unit=None, text=None, role=None, source=None, *, quantity=None,
           subject=None, condition=None, statistic=None, uncertainty=None, method=None):
     """One PRGParameter. On the shared schema upload give `quantity` (a term from

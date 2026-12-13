@@ -15,6 +15,7 @@
 | **SYN-9** | **Containers have IDs**: positions are container + position (`PLATE-0012:C4`). |
 | **SYN-10** | **Record storage and age**: where and how a sample is kept, and time between synthesis and measurement. |
 | **SYN-11** | **Label controls and replicates** (`kind: reference/control`, replicate in the descriptor). |
+| **SYN-12** | **Closed loops record their decisions**: each iteration is a sample set; the analysis that chose the next one carries a decision (`decision(...)`: action, sample set, decided by algorithm or person, rationale such as the acquisition function). |
 
 ## What to record
 
