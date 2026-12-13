@@ -41,6 +41,7 @@ Credentials are never printed. Uploads are never published by this script.
 
 import argparse
 import io
+import http.client
 import json
 import re
 import os
@@ -127,6 +128,10 @@ def _request(method, path, token, data, headers, query, timeout, gateway_ok=Fals
             # not have received the files. The caller checks whether processing starts and re-sends if not.
             print(f'  gateway returned HTTP {e.code}; checking whether the server received the files')
             return e.code, None
+        if (method == 'GET' or gateway_ok) and e.code in (429, 500) or method == 'GET' and e.code in (502, 503, 504):
+            # overloaded server (seen 2026-12-10: search 429 and ConnectTimeout behind HTTP 500, gateway timeouts):
+            # reads and file PUTs (gateway_ok) are safe to repeat
+            raise ConnectionError(f'HTTP {e.code} on {method} {path}') from e
         if e.code == 413:
             sys.exit(f'HTTP 413 on {method} {path}: the server refused a request this large. Use a smaller --max-mb, '
                      'or send only new or changed files (the builder\'s outgoing folder).')
@@ -136,6 +141,8 @@ def _request(method, path, token, data, headers, query, timeout, gateway_ok=Fals
         except Exception:
             detail = body
         sys.exit(f'HTTP {e.code} on {method} {path}: {str(detail)[:500]}')
+    except http.client.IncompleteRead as e:
+        raise ConnectionError(f'connection dropped while reading {method} {path}') from e
     except urllib.error.URLError as e:
         # name lookups and resets fail intermittently: let request() retry what is safe to repeat
         raise ConnectionError(f'Cannot reach {base_url()}: {e.reason}') from e

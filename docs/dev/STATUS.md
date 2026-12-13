@@ -6,7 +6,7 @@
 
 - Four projects (P3HT, SILICA, CDSE, AUPEP) are live on central NOMAD as private living uploads, all on the shared PRG schema upload with core sections and parameters only (rule G10). Code on `main` (PR #9 merged). Start new work on a branch.
 - Substances carry their chemistry (since core v0.6): formula, molar mass, SMILES (PubChem, CID pinned in `tools/prg_eln/pubchem_cache.yaml`), BigSMILES for polymers, sequences for peptides, peptoids, DNA and RNA, and a 2D drawing. 3D structures were tried on NOMAD and dropped (its viewers do not show molecules well).
-- Core v0.7 (2026-12-10, live on the schema upload): any measurement can hold NeXus files of any definition NOMAD reads (`nexus_files`, `nexus_definition`), figures and settings as parameters; SEM converts to NXem (`tools/prg_eln/nexus.py`).
+- Core v0.7 (2026-12-10, live on the schema upload): any measurement can hold NeXus files of any definition NOMAD reads (`nexus_files`, `nexus_definition`), figures and settings as parameters; SEM converts to NXem (`tools/prg_eln/nexus.py`). The four live uploads were reprocessed on v0.7 (2026-12-10): all four 0 errors, 0 warnings, entry IDs unchanged.
 - PR #10 (merged 2026-12-10): PS-PI-PS molecular weights (Mn 150.204 kg/mol; Mw 217 kg/mol as a parameter; live P3HT updated); validator reports fields NOMAD ignores; AUPEP ready to publish; docs shortened.
 
 ## Uploads on central NOMAD (private, unpublished)
@@ -51,7 +51,7 @@ The four examples are enough as references. Further projects test whether schema
 
 | Project | TEST upload | Findings |
 |---|---|---|
-| AGPLATE (silver nanoplates, closed-loop OT-2 + UV-Vis, SAXS, TEM, SEM) | `bUq2_BXsRY2KCip9n2EbDA` (632 entries) | Terms `scale factor`, `classification` and measurement settings (`pixel size`, `working distance`, ...) added. Core v0.7 needed: generic measurements could not show figures or hold NeXus files other than NXcanSAS/NXoptical_spectroscopy. Central NOMAD refuses requests ≥ ~1 MB (2026-12-10): 68 SEM TIFFs, their 68 NXem files and 8 TEM JPEGs stay on group storage (`external_files.csv`, SHA-256); previews on the entries. TEM JPEG exports cannot become NXem. An analysis cannot reference the sample set it proposed (`Analysis.outputs` has only a name): decisions show only in workflow2. Fixes: 16-bit thumbnails were blank; `step()` and `param()` check enumerations; validator ignores empty fields and checks NeXus definitions; client retries DNS failures. |
+| AGPLATE (silver nanoplates, closed-loop OT-2 + UV-Vis, SAXS, TEM, SEM) | `bUq2_BXsRY2KCip9n2EbDA` (631 entries, 0 errors) | Terms `scale factor`, `classification` and measurement settings (`pixel size`, `working distance`, ...) added. Core v0.7 needed: generic measurements could not show figures or hold NeXus files other than NXcanSAS/NXoptical_spectroscopy. Central NOMAD refuses requests ≥ ~1 MB (2026-12-10): 68 SEM TIFFs, their 68 NXem files and 8 TEM JPEGs stay on group storage (`external_files.csv`, SHA-256); previews on the entries. TEM JPEG exports cannot become NXem. An analysis cannot reference the sample set it proposed (`Analysis.outputs` has only a name): decisions show only in workflow2. Fixes: 16-bit thumbnails were blank; `step()` and `param()` check enumerations; validator ignores empty fields and checks NeXus definitions; client retries DNS failures, broken reads and overloaded GETs (central NOMAD was unstable on 2026-12-10). |
 
 ## Open items
 
