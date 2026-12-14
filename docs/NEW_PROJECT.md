@@ -20,7 +20,7 @@ A project adds only a README, its parameters (from the shared terms) and, for ol
 7. **Old records** (new work needs no script): fill a workbook from them (`examples/*/workbook/make_workbook.py`), or copy an example's `tools/build_upload.py` and keep only what is specific. The toolkit [`tools/prg_eln/`](../tools/prg_eln/__init__.py) has `UploadBuilder`, `Minter`, `component`, `alias`, `issue`, `step`, `local_time`, the NeXus writers and spectra readers, the per-sample views (`add_sample_curve` / `_spectrum` / `_scattering` / `_image`, G5) and the campaign graph (`task`, `subworkflow`, `workflow`).
 8. **Validate:** `python tools/validate_upload.py <folder> <tmp>`: lint 0, processing errors 0 ([environment](dev/STATUS.md#environment)).
 9. **Check against the science** (old data with a paper): add the paper's key figure to [`tools/reproduce_paper_figures.py`](../tools/reproduce_paper_figures.py).
-10. **Create the living upload once** (`nomad_client.py upload`), note its ID in the README, then **`add` every batch**. Trials in TEST uploads.
+10. **Create the living upload once** (`nomad_client.py upload`), note its ID in the README, then **`add` every batch**. No TEST uploads (central NOMAD allows 10 unpublished uploads); validate locally first.
 11. **Publish** when the paper is out (only files shareable under CC BY 4.0; steps in the upload skill, "Preparing publication"); the PI publishes. A published upload is frozen; new work gets a new one.
 
 ## Translating old records

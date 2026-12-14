@@ -1,13 +1,13 @@
 # Status
 
-> **Last updated:** 2026-12-10. Read first when resuming; update when uploads or findings change. History is in git; this page holds the current state only. Plan: [PLAN.md](PLAN.md) · model: [ONTOLOGY.md](ONTOLOGY.md) · agents: [CLAUDE.md](../../CLAUDE.md).
+> **Last updated:** 2026-12-14. Read first when resuming; update when uploads or findings change. History is in git; this page holds the current state only. Plan: [PLAN.md](PLAN.md) · model: [ONTOLOGY.md](ONTOLOGY.md) · agents: [CLAUDE.md](../../CLAUDE.md).
 
 ## Current state
 
-- Four projects (P3HT, SILICA, CDSE, AUPEP) are live on central NOMAD as private living uploads, all on the shared PRG schema upload with core sections and parameters only (rule G10). Code on `main` (PR #9 merged). Start new work on a branch.
+- Four reference projects (P3HT, SILICA, CDSE, AUPEP) and two generality tests (AGPLATE, AUPHASE) are live on central NOMAD as private living uploads, all on the shared PRG schema upload with core sections and parameters only (rule G10). Code on `main` (PR #9 merged). Start new work on a branch.
 - Substances carry their chemistry (since core v0.6): formula, molar mass, SMILES (PubChem, CID pinned in `tools/prg_eln/pubchem_cache.yaml`), BigSMILES for polymers, sequences for peptides, peptoids, DNA and RNA, and a 2D drawing. 3D structures were tried on NOMAD and dropped (its viewers do not show molecules well).
 - Core v0.7 (2026-12-10, live on the schema upload): any measurement can hold NeXus files of any definition NOMAD reads (`nexus_files`, `nexus_definition`), figures and settings as parameters; SEM converts to NXem (`tools/prg_eln/nexus.py`). The four live uploads were reprocessed on v0.7 (2026-12-10): all four 0 errors, 0 warnings, entry IDs unchanged.
-- **Core v0.8 (draft, in the repository only; not on the schema upload):** `PRGAnalysis.decisions` (`PRGDecision`) links an analysis to the sample set it proposed or selected (closed loops; AGPLATE validated locally). Per the user (2026-12-13), the schema upload and the uploads are updated and reprocessed only after the next generality test, so several changes go in one update.
+- **Core v0.8 (2026-12-14, live on the schema upload):** `PRGAnalysis.decisions` (`PRGDecision`) links an analysis to the sample set it proposed or selected (closed loops); `PRGAnalysis` shows `figures` (model predictions, phase maps); term `prediction error`. The four examples rebuilt without a changed file and were reprocessed on v0.8; AGPLATE updated, AUPHASE created. Goal (the user, 2026-12-14): consolidate the core so it can be fixed before the projects are published.
 - PR #10 (merged 2026-12-10): PS-PI-PS molecular weights (Mn 150.204 kg/mol; Mw 217 kg/mol as a parameter; live P3HT updated); validator reports fields NOMAD ignores; AUPEP ready to publish; docs shortened.
 
 ## Uploads on central NOMAD (private, unpublished)
@@ -18,7 +18,9 @@
 | SILICA | `ulsP0I3gQvutNuHFzPZasA` | 357 | [campaign](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA/entries/NfU5dHoPNAk6QzRcxD7tFo0iYuFi), [sample](https://nomad-lab.eu/projects/ulsP0I3gQvutNuHFzPZasA/entries/rqCYHbh7Q_Qwb2eJCm6yvwI25X4D) |
 | CDSE | `1xHgeAkORv2n8KqLaOWyVg` | 2793 | [campaign](https://nomad-lab.eu/projects/1xHgeAkORv2n8KqLaOWyVg/entries/JNiyzk92d6BxXErzOcpBDpcyJ278), [sample](https://nomad-lab.eu/projects/1xHgeAkORv2n8KqLaOWyVg/entries/jGjMi6FSF4PBaYrXOCAf2OPJ7xby), [plate read](https://nomad-lab.eu/projects/1xHgeAkORv2n8KqLaOWyVg/entries/S-3_OFHFIRmFHlPzPGjrGJR8s-cq) |
 | AUPEP | `16CgxmDVSsCFqUTAlCRpAQ` | 1227 | [project](https://nomad-lab.eu/projects/16CgxmDVSsCFqUTAlCRpAQ) |
-| PRG schema | `oEI2c9aTTye-CJxeR-EBkQ` | 1 | shared schema upload, core v0.7 ([`schema/shared_upload.yaml`](../../schema/shared_upload.yaml)) |
+| AGPLATE | `bUq2_BXsRY2KCip9n2EbDA` | 631 | generality test (below) |
+| AUPHASE | `s_ekv-DCRn-54qNc0-ebVg` | 237 | generality test (below) |
+| PRG schema | `oEI2c9aTTye-CJxeR-EBkQ` | 1 | shared schema upload, core v0.8 ([`schema/shared_upload.yaml`](../../schema/shared_upload.yaml)) |
 
 All are shared with the NOMAD group *Pozzo Research Group* (`X2hT6WMbRva0v-AZqKAulQ`, reviewers) and processed with 0 errors and 0 warnings. Update: rebuild, validate, `nomad_client.py add` (entry IDs kept). `nomad_reports/` (local) holds the latest report per upload with all entry IDs, for checking that IDs do not change.
 
@@ -48,11 +50,12 @@ Before publishing (the PI):
 
 ## Generality tests
 
-The four examples are enough as references. Further projects test whether schema, rules and tools fit the diversity of the group's work: each goes into a TEST upload on central NOMAD, its translator stays in the git-ignored `trials/<code>/` (not an example), and only general fixes (schema terms, toolkit, rules) enter the repository. Record each here: project, upload ID, what did not fit and what changed.
+The four examples are enough as references. Further projects test whether schema, rules and tools fit the diversity of the group's work: each goes straight into its living upload on central NOMAD after local validation (no TEST uploads: central NOMAD allows 10 unpublished uploads per user, 2026-12-14), its translator stays in the git-ignored `trials/<code>/` (not an example), and only general fixes (schema terms, toolkit, rules) enter the repository. Record each here: project, upload ID, what did not fit and what changed.
 
-| Project | TEST upload | Findings |
+| Project | Upload | Findings |
 |---|---|---|
 | AGPLATE (silver nanoplates, closed-loop OT-2 + UV-Vis, SAXS, TEM, SEM) | `bUq2_BXsRY2KCip9n2EbDA` (631 entries, 0 errors) | Terms `scale factor`, `classification` and measurement settings (`pixel size`, `working distance`, ...) added. Core v0.7 needed: generic measurements could not show figures or hold NeXus files other than NXcanSAS/NXoptical_spectroscopy. Central NOMAD refuses requests ≥ ~1 MB (2026-12-10): 68 SEM TIFFs, their 68 NXem files and 8 TEM JPEGs stay on group storage (`external_files.csv`, SHA-256); previews on the entries. TEM JPEG exports cannot become NXem. An analysis could not reference the sample set it proposed (`Analysis.outputs` has only a name): fixed by `decisions` in core v0.8 (not yet on the server). Fixes: 16-bit thumbnails were blank; `step()` and `param()` check enumerations; validator ignores empty fields and checks NeXus definitions; client retries DNS failures, broken reads and overloaded GETs (central NOMAD was unstable on 2026-12-10). |
+| AUPHASE (seed-mediated AuNP, active-learning phase mapping with a differentiable model; OT-2 + UV-Vis) | `s_ekv-DCRn-54qNc0-ebVg` (237 entries, 0 errors) | Fits the model: 14 loop iterations as sample sets, one analysis per model iteration with a `propose next samples` decision, `stop` on the final model, retrosynthesis analyses proposing the validation wells. Core v0.8 additions: analyses had no `figures` (a model-driven campaign's results are predictions, maps and gradient fields, not measurements); term `prediction error` (model vs later measurement). Design in stock volumes plus derived in-well concentrations (paper axes) and the model's unrounded proposal, all parameters. Friction: only 2 of 15 reads dated (IDs use the last documented date as a lower bound; the rule's "earliest documented date" was ambiguous between two dates and is now precise in docs/rules/README.md); plate identity per well unrecorded; model weights per iteration not in the dataset; 4621 pre-training spectra kept in 10 zip parts to stay under the ~1 MB request limit, not traceable to AGPLATE samples; retrosynthesis target and measured spectrum are the same array in the source; 48 undocumented compositions on the final plate; 2 files over the request limit (a 1.5 MB grid, the paper-plots notebook) on group storage. |
 
 ## Open items
 

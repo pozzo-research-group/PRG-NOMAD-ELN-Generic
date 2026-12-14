@@ -1102,10 +1102,12 @@ definitions:
       description: >-
         Processing or modelling of measured data (ontology "Analysis"): peak extraction, model
         fits, statistics, machine learning. Inputs are the measurements analysed; values derived
-        for a sample are also written to that sample, with source 'derived'.
+        for a sample are also written to that sample, with source 'derived'. Figures (model
+        predictions, phase maps, fits) go in `figures` (since v0.8).
       base_sections:
         - nomad.datamodel.metainfo.basesections.Analysis
         - nomad.datamodel.data.EntryData
+        - nomad.datamodel.metainfo.plot.PlotSection
       quantities:
         software:
           type: str

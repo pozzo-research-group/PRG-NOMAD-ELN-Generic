@@ -1,6 +1,6 @@
 # Instructions for agents
 
-PRG's generic ELN: a shared NOMAD schema, a Python toolkit and rules that turn the group's synthesis and characterization records into NOMAD entries. Reference projects: P3HT, SILICA, CDSE and AUPEP in `examples/`; no more examples are needed. Further projects are **generality tests**: a TEST upload each, translator in the git-ignored `trials/<code>/` (register the project code in `schema/projects.yaml`), only general fixes (terms, toolkit, rules) committed, findings in STATUS.
+PRG's generic ELN: a shared NOMAD schema, a Python toolkit and rules that turn the group's synthesis and characterization records into NOMAD entries. Reference projects: P3HT, SILICA, CDSE and AUPEP in `examples/`; no more examples are needed. Further projects are **generality tests**: each goes straight into its living upload (no TEST uploads: central NOMAD allows 10 unpublished uploads), translator in the git-ignored `trials/<code>/` (register the project code in `schema/projects.yaml`), only general fixes (terms, toolkit, rules) committed, findings in STATUS.
 
 **Read first:** [docs/dev/STATUS.md](docs/dev/STATUS.md) (state, uploads, environment), [docs/rules/README.md](docs/rules/README.md) (rules G1–G10, IDs) and the technique page for the data at hand. Use the `nomad-upload` skill for anything on a NOMAD server.
 
@@ -16,7 +16,7 @@ PRG's generic ELN: a shared NOMAD schema, a Python toolkit and rules that turn t
 6. **Gaps are explicit:** unknown values blank; conflicts, missing and inferred values as issues (`issue(...)`); derived values in `PRGAnalysis` entries (G6).
 7. **Layout:** at most 100 entry files per folder; no folder named `raw/`; project `README.md` at the root; the campaign is an `Entity` with an explicit `workflow2` and a short data section.
 8. **Shareable files:** NOMAD publishes under CC BY 4.0; journal PDFs (paper, ESI) are cited by DOI, not uploaded.
-9. **Living uploads** (G8): one per campaign, updated with `nomad_client.py add` (entry IDs kept), never deleted and rebuilt. Trials go into uploads named TEST.
+9. **Living uploads** (G8): one per campaign, updated with `nomad_client.py add` (entry IDs kept), never deleted and rebuilt.
 
 ## Changing shared code or schema
 
