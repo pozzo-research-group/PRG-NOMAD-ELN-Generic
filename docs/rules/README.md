@@ -39,7 +39,7 @@ Parts are separated by underscores; hyphens only inside a part. Add `-2` to a de
 - **`<PROJECT>`**: a registered code, 4–16 capitals or digits ([`schema/projects.yaml`](../../schema/projects.yaml)).
 - **Descriptor = what distinguishes the sample** (composition or processing), never a batch counter: `RRa-05wt-150C`, `Cd0.05-Se0.1-OA0.25-OAm0.125-r2`. Mark replicates and controls (`-r2`, `-ctrl1`). Explain it in the project README.
 - **Reuse group-wide IDs** (`PRG_SUB_`, `PRG_INS_`, `PRG_PROT_`) when the item is already registered.
-- **Old data without dates** use the earliest documented date, with an issue saying so.
+- **Old data without dates** use the latest documented date at or before them (a lower bound; for a whole undated campaign, its earliest documented date), with an issue saying so.
 - IDs are minted and checked by [`tools/prg_eln/ids.py`](../../tools/prg_eln/ids.py) and the validator.
 
 Not asked: hand-cleaning old data, fields beyond the small required core, or any rule without a tool that makes it easy.

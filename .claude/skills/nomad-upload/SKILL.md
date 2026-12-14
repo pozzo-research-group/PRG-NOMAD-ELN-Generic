@@ -13,7 +13,7 @@ Creates or updates **unpublished** NOMAD uploads from folders in the PRG layout 
 - **Credentials** are in the git-ignored `.env` (`NOMAD_URL`, `NOMAD_TOKEN`). Never print, echo or `cat` it, or put secrets on the command line. Missing: ask the user to create it from `.env.example`.
 - **Say which server** (`NOMAD_URL`) before uploading.
 - **Delete only on explicit request**, and only unpublished uploads.
-- **Living uploads:** one per campaign, created once, then updated with `add`; never deleted and re-created (entry IDs and links would break). Trials go into uploads named TEST.
+- **Living uploads:** one per campaign, created once, then updated with `add`; never deleted and re-created (entry IDs and links would break). No TEST uploads: central NOMAD allows 10 unpublished uploads per user; validate locally, then create the living upload.
 
 ## Commands
 

@@ -315,6 +315,10 @@ fit setting:
 convergence criterion:
   unit: ''
   subject: optional
+prediction error:
+  unit: any
+  subject: optional
+  description: Difference between a model's prediction and the measured result for the same sample (closed loops, surrogate models); condition names the metric and the model (e.g. 'amplitude-phase distance, model of iteration 3'), statistic the aggregate. The training error of a fit is 'fit quality'.
 # Measurement settings (PRGMeasurement.parameters); accelerating voltage and beam current are
 # voltage / current with condition 'accelerating' / 'beam'.
 pixel size:

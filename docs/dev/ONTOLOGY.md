@@ -26,7 +26,7 @@
 | Scattering | `ScatteringCurveMeasurement` + `ScatteringCurveResult` | wavelength, distance, background, reduction, `nexus_file` → NXcanSAS |
 | Spectroscopy | `SpectroscopyMeasurement` + `SpectrumResult` | range, excitation, plate type, overview figure, `nexus_file` → NXoptical_spectroscopy; one result per sample |
 | Per-sample result (any technique) | `PRGSampleResult` | sample, position, files, values |
-| Analysis | `PRGAnalysis` (`Analysis`) | inputs, software, `code_reference`, parameters, result files, `decisions` (`PRGDecision` → the sample set proposed or selected next) |
+| Analysis | `PRGAnalysis` (`Analysis`) | inputs, software, `code_reference`, parameters, result files, `figures` (model predictions, maps, fits), `decisions` (`PRGDecision` → the sample set proposed or selected next, or stop) |
 | Campaign | `PRGCampaign` (`Entity` + explicit `workflow2`) | goal, project, README, sample sets, publications, related data |
 | Issue | `PRGIssue` (on every entry type) | kind, description, affects, status, resolution |
 | Parameter, alias | `PRGParameter`, `PRGAlias` | quantity, subject, condition, statistic, name, value or text, unit, uncertainty, method, role, source, term IRI / scheme, value |

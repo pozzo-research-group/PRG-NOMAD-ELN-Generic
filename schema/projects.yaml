@@ -39,3 +39,9 @@ AGPLATE:
   lead: H. T. Chiang
   papers: [10.1039/d4dd00211c]
   descriptor: "P{PVP:int}-T{TA:int}-A{AA:int}-N{SN:int}-S{seeds:int}"
+
+AUPHASE:
+  title: Autonomous phase mapping of seed-mediated gold nanoparticle growth (OT-2, UV-Vis, active learning); generality test
+  lead: K. Vaddi
+  papers: [10.1038/s41524-025-01822-z]
+  descriptor: "N{SN:int}-A{AA:int}"
