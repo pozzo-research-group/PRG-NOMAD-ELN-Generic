@@ -113,6 +113,7 @@ class Collect:
 
 # ------------------------------------------------------------------ 1. lint
 lint = list(SHARED_LINT)
+_LAB_IDS = {}  # entry path -> its data.lab_id (read once)
 _CORE_PLOT_SECTIONS = set()  # filled from schema files; core schema is read first below
 _core = upload / 'schema' / 'prg_eln.archive.yaml'
 if _core.exists():
@@ -146,6 +147,26 @@ for f in sorted(upload.rglob('*')):
                         'nomad.datamodel.metainfo.plot.PlotSection to its base_sections or its plots will not render')
     data = doc.get('data', {})
     lab_id = data.get('lab_id') if isinstance(data, dict) else None
+    # Rule 3: a reference's lab ID (reference/lab_id, <field>/<field>_lab_id) is the target's lab_id
+    def _refs(x):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                m = re.fullmatch(r'\.\./upload/archive/mainfile/(\S+?)#/?data', v) if isinstance(v, str) else None
+                given = x.get('lab_id' if k == 'reference' else f'{k}_lab_id')
+                if m and given is not None:
+                    yield m.group(1), given
+                yield from _refs(v)
+        elif isinstance(x, list):
+            for v in x:
+                yield from _refs(v)
+    for target, given in _refs(data):
+        if (upload / target).exists():
+            if target not in _LAB_IDS:
+                m = re.search(r'^  lab_id: (.+)$', (upload / target).read_text(), re.M)  # top-level data.lab_id
+                _LAB_IDS[target] = yaml.safe_load(m.group(1)) if m else None
+            want = _LAB_IDS[target]
+            if want and want != given:
+                lint.append(f'{rel}: reference to {target} says lab ID {given!r}, the entry has {want!r}')
     # Rule G4: measurement types whose standard format our tools write must carry it (docs/rules/FORMATS.md)
     m_def = str(data.get('m_def', '')) if isinstance(data, dict) else ''
     if m_def.endswith(('#ScatteringCurveMeasurement', '#SpectroscopyMeasurement')):

@@ -1,4 +1,4 @@
-# PRG generic ELN: core schema package (draft v0.7)
+# PRG generic ELN: core schema package (draft v0.8)
 #
 # Shared by every project. Implements the core concepts of docs/dev/ONTOLOGY.md on top of NOMAD base
 # sections. Nothing in this file is specific to one project. Projects on the shared schema upload use
@@ -1133,9 +1133,53 @@ definitions:
           repeats: true
           section: '#/PRGParameter'
           description: Settings and summary results of the analysis.
+        decisions:
+          repeats: true
+          section: '#/PRGDecision'
+          description: What the analysis decided for the work that follows (closed loops, selections).
         issues:
           repeats: true
           section: '#/PRGIssue'
+
+    PRGDecision:
+      description: >-
+        A decision taken from an analysis: the sample set it proposed or selected next, who or what
+        decided, and on what basis (rule G6). Links each iteration of a closed loop to the next.
+      quantities:
+        action:
+          description: "What was decided."
+          type:
+            type_kind: Enum
+            type_data: [propose next samples, select for characterization, repeat, stop, other]
+          m_annotations:
+            eln:
+              component: EnumEditQuantity
+        sample_set:
+          description: "The sample set proposed or selected (empty for stop)."
+          type: '#/PRGSampleSet'
+          m_annotations:
+            eln:
+              component: ReferenceEditQuantity
+        sample_set_lab_id:
+          description: "The sample set's lab ID, kept as text so the link can be checked."
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        decided_by:
+          description: "algorithm (autonomous), person, or algorithm and person (human in the loop)."
+          type:
+            type_kind: Enum
+            type_data: [algorithm, person, algorithm and person]
+          m_annotations:
+            eln:
+              component: EnumEditQuantity
+        rationale:
+          description: "Criterion, acquisition function or reason, e.g. 'random from region with P(plate) > 0.9'."
+          type: str
+          m_annotations:
+            eln:
+              component: StringEditQuantity
 
     PRGCampaign:
       description: >-
