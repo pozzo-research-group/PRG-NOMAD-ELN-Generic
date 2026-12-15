@@ -1,4 +1,4 @@
-# PRG generic ELN: core schema package (draft v0.8)
+# PRG generic ELN: core schema package (version and released checksums: schema/shared_upload.yaml)
 #
 # Shared by every project. Implements the core concepts of docs/dev/ONTOLOGY.md on top of NOMAD base
 # sections. Nothing in this file is specific to one project. Projects on the shared schema upload use
@@ -1183,6 +1183,40 @@ definitions:
             eln:
               component: StringEditQuantity
 
+    PRGUploadVersion:
+      description: >-
+        One version of a project's upload (since v0.9): what changed, when, and with which core schema
+        version. Written by the builder from the project's versions.yaml (tools/new_version.py).
+      quantities:
+        version:
+          type: int
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        date:
+          type: Datetime
+          m_annotations:
+            eln:
+              component: DateTimeEditQuantity
+        schema_version:
+          type: str
+          description: Core schema version (MAJOR.MINOR.PATCH) this version was built with.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        commit:
+          type: str
+          description: Commit of the PRG ELN repository (toolkit, vocabulary, rules) that built it; '+changes' if uncommitted changes.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        changes:
+          type: str
+          description: What changed in this version.
+          m_annotations:
+            eln:
+              component: RichTextEditQuantity
+
     PRGCampaign:
       description: >-
         Goal-directed study grouping runs, measurements and analyses (ontology "Campaign").
@@ -1237,7 +1271,38 @@ definitions:
           m_annotations:
             eln:
               component: URLEditQuantity
+        upload_version:
+          type: int
+          description: >-
+            Version of this upload's content: 1, 2, 3 ..., one per update (add or reprocess); the history
+            is in `versions` (since v0.9).
+          m_annotations:
+            eln:
+              component: NumberEditQuantity
+        schema_version:
+          type: str
+          description: >-
+            Version (MAJOR.MINOR.PATCH) of the PRG core schema this upload was built and validated with.
+            A published project is tied to the schema upload published with this version.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        schema_sha256:
+          type: str
+          description: SHA-256 of the core schema file of that version (schema/prg_eln.archive.yaml in the schema upload).
+          m_annotations:
+            eln:
+              component: StringEditQuantity
+        schema_upload:
+          type: str
+          description: NOMAD upload ID of the shared PRG schema upload that this upload's entries point to.
+          m_annotations:
+            eln:
+              component: StringEditQuantity
       sub_sections:
+        versions:
+          repeats: true
+          section: '#/PRGUploadVersion'
         publications:
           repeats: true
           section: nomad.datamodel.metainfo.basesections.PublicationReference

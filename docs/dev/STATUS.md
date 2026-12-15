@@ -8,6 +8,7 @@
 - Substances carry their chemistry (since core v0.6): formula, molar mass, SMILES (PubChem, CID pinned in `tools/prg_eln/pubchem_cache.yaml`), BigSMILES for polymers, sequences for peptides, peptoids, DNA and RNA, and a 2D drawing. 3D structures were tried on NOMAD and dropped (its viewers do not show molecules well).
 - Core v0.7 (2026-12-10, live on the schema upload): any measurement can hold NeXus files of any definition NOMAD reads (`nexus_files`, `nexus_definition`), figures and settings as parameters; SEM converts to NXem (`tools/prg_eln/nexus.py`). The four live uploads were reprocessed on v0.7 (2026-12-10): all four 0 errors, 0 warnings, entry IDs unchanged.
 - **Core v0.8 (2026-12-14, live on the schema upload):** `PRGAnalysis.decisions` (`PRGDecision`) links an analysis to the sample set it proposed or selected (closed loops); `PRGAnalysis` shows `figures` (model predictions, phase maps); term `prediction error`. The four examples rebuilt without a changed file and were reprocessed on v0.8; AGPLATE updated, AUPHASE created. Goal (the user, 2026-12-14): consolidate the core so it can be fixed before the projects are published.
+- **Versions (core 0.9.0, 2026-12-14, live on the schema upload):** the core has a version, MAJOR.MINOR.PATCH, in `schema/shared_upload.yaml` with the SHA-256 of each released file (0.8.0 matches the live schema upload); `tools/schema_upload.py` records a release and refuses a changed core under a released version. Each project upload has versions (`versions.yaml` next to its README, `tools/new_version.py`, or `prg_batch.py build --changes`); the campaign entry records `upload_version`, `schema_version`, its SHA-256, the schema upload ID and the version history (`PRGUploadVersion`). The validator checks the campaign against the core; the client warns when a batch carries no new version. All six projects are at version 1 on NOMAD (only their campaign entries changed; entry IDs unchanged).
 - PR #10 (merged 2026-12-10): PS-PI-PS molecular weights (Mn 150.204 kg/mol; Mw 217 kg/mol as a parameter; live P3HT updated); validator reports fields NOMAD ignores; AUPEP ready to publish; docs shortened.
 
 ## Uploads on central NOMAD (private, unpublished)
@@ -20,7 +21,7 @@
 | AUPEP | `16CgxmDVSsCFqUTAlCRpAQ` | 1227 | [project](https://nomad-lab.eu/projects/16CgxmDVSsCFqUTAlCRpAQ) |
 | AGPLATE | `bUq2_BXsRY2KCip9n2EbDA` | 631 | generality test (below) |
 | AUPHASE | `s_ekv-DCRn-54qNc0-ebVg` | 237 | generality test (below) |
-| PRG schema | `oEI2c9aTTye-CJxeR-EBkQ` | 1 | shared schema upload, core v0.8 ([`schema/shared_upload.yaml`](../../schema/shared_upload.yaml)) |
+| PRG schema | `oEI2c9aTTye-CJxeR-EBkQ` | 1 | shared schema upload, core 0.9.0 ([`schema/shared_upload.yaml`](../../schema/shared_upload.yaml)) |
 
 All are shared with the NOMAD group *Pozzo Research Group* (`X2hT6WMbRva0v-AZqKAulQ`, reviewers) and processed with 0 errors and 0 warnings. Update: rebuild, validate, `nomad_client.py add` (entry IDs kept). `nomad_reports/` (local) holds the latest report per upload with all entry IDs, for checking that IDs do not change.
 
@@ -45,7 +46,7 @@ Ready for all four: validated, journal PDFs removed (ESI cited by DOI), READMEs 
 Before publishing (the PI):
 1. Confirm the licences: P3HT ESI data and the 5 CDSE SHAP files republished under CC BY 4.0 (else remove the SHAP files).
 2. Read the project READMEs (frozen at publication); optionally add co-authors.
-3. Publish the PRG schema upload as well: published entries probably need their schema upload published (untested). This freezes the core version; later versions go into a new schema upload.
+3. Publish the PRG schema upload as well: published entries probably need their schema upload published (untested). Check first that every project's campaign `schema_version` is the version on the schema upload; publishing freezes that version, and later versions go into a new schema upload (projects published later name it).
 4. Publish each upload in the GUI (no embargo; cannot be undone), then `nomad_client.py doi "<dataset name>"` for P3HT. Later data go into new uploads.
 
 ## Generality tests

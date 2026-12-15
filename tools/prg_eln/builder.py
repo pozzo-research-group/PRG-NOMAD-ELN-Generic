@@ -17,6 +17,8 @@ The NOMAD patterns that every project needs, learned on central NOMAD 2.0.1 (doc
 
 import datetime as _dt
 import filecmp
+import hashlib
+import re
 import shutil
 import tempfile
 from pathlib import Path
@@ -35,6 +37,35 @@ def shared_schema_upload():
     if not d.get('upload_id'):
         raise ValueError(f'{SHARED}: no upload_id (create the schema upload first: tools/schema_upload.py)')
     return d
+
+
+def core_version():
+    """(version, sha256) of the core schema. Fails when the core file changed but its version in
+    schema/shared_upload.yaml did not: a released version names exactly one file."""
+    d = yaml.safe_load(SHARED.read_text()) or {}
+    v = str(d.get('version') or '')
+    if not re.fullmatch(r'\d+\.\d+\.\d+', v):
+        raise ValueError(f'{SHARED}: version {v!r} is not MAJOR.MINOR.PATCH')
+    sha = hashlib.sha256(CORE_SCHEMA.read_bytes()).hexdigest()
+    released = (d.get('released') or {}).get(v)
+    if released and released != sha:
+        raise ValueError(f'{CORE_SCHEMA.name} changed after version {v} was released: raise `version` in {SHARED.name} '
+                         '(MINOR for additions, PATCH for descriptions only)')
+    return v, sha
+
+
+def read_versions(path):
+    """The versions of a project's upload (versions.yaml next to its README), oldest first, checked."""
+    vs = yaml.safe_load(Path(path).read_text()) or []
+    if not isinstance(vs, list) or not vs:
+        raise ValueError(f'{path}: expected a list of versions (python tools/new_version.py {path} "<changes>")')
+    for i, v in enumerate(vs, 1):
+        missing = [k for k in ('version', 'date', 'schema', 'changes') if not v.get(k)]
+        if missing:
+            raise ValueError(f'{path}: version {i} lacks {", ".join(missing)}')
+        if v['version'] != i:
+            raise ValueError(f'{path}: versions must count 1, 2, 3 ...; entry {i} says {v["version"]}')
+    return vs
 WORKFLOW = 'nomad.datamodel.metainfo.workflow.Workflow'
 
 
@@ -45,7 +76,7 @@ class UploadBuilder:
     (iCloud Drive, Dropbox, OneDrive) makes the sync service add 'name 2.ext' copies, which
     would then be uploaded as extra entries."""
 
-    def __init__(self, out, project_schema=None, generated_by='', readme=None, schema_upload=False):
+    def __init__(self, out, project_schema=None, generated_by='', readme=None, schema_upload=False, versions=None):
         self.target = Path(out)
         o = self.target.resolve()
         if o == REPO or o in REPO.parents or o == Path.home() or (o / '.git').exists():
@@ -70,6 +101,21 @@ class UploadBuilder:
         if readme:
             shutil.copy(readme, self.out / 'README.md')
             self.readme = 'README.md'
+        # Versions of the upload (versions.yaml next to the README; tools/new_version.py adds one).
+        # Uploads on the shared schema upload need them: the campaign entry records the upload's
+        # version and the core version it was built with, which ties a published project to its schema.
+        self.versions = None
+        vfile = Path(versions) if versions else (Path(readme).with_name('versions.yaml') if readme else None)
+        if self.schema_upload:
+            if not vfile or not vfile.is_file():
+                raise ValueError(f'no versions file ({vfile or "versions.yaml next to the README"}); '
+                                 f'start one: python tools/new_version.py {vfile or "<versions.yaml>"} "First version"')
+            self.versions = read_versions(vfile)
+            self.core_version, self.core_sha256 = core_version()
+            last = self.versions[-1]
+            if str(last['schema']) != self.core_version:
+                raise ValueError(f'{vfile}: the core is {self.core_version}, the latest version ({last["version"]}) '
+                                 f'was made with {last["schema"]}; add a version: python tools/new_version.py {vfile} "<changes>"')
 
     # ------------------------------------------------ each sample shows its own data
     def add_sample_curve(self, sample_path, technique, name, x, y, xlabel, ylabel, log_x=False, log_y=False):
@@ -183,7 +229,8 @@ class UploadBuilder:
                 elif p.is_dir() and not any(p.iterdir()):
                     p.rmdir()
         shutil.rmtree(self.out)
-        print(f'{self.target}: {len(written)} files written, {unchanged} unchanged, {removed} stale files removed')
+        print(f'{self.target}: {len(written)} files written, {unchanged} unchanged, {removed} stale files removed'
+              + (f'; upload version {self.versions[-1]["version"]}, core {self.core_version}' if self.versions else ''))
         return written, unchanged, removed
 
     # ---------------------------------------------------------------- schema
@@ -201,6 +248,12 @@ class UploadBuilder:
         """Write one entry; returns its upload-relative path (used for references)."""
         p = self.out / path
         p.parent.mkdir(parents=True, exist_ok=True)
+        if self.versions and str(data.get('m_def', '')).endswith('#PRGCampaign'):
+            data = {**data, 'upload_version': self.versions[-1]['version'], 'schema_version': self.core_version,
+                    'schema_sha256': self.core_sha256, 'schema_upload': self.schema_upload,
+                    'versions': [{'version': v['version'], 'date': str(v['date']), 'schema_version': str(v['schema']),
+                                  **({'commit': v['commit']} if v.get('commit') else {}), 'changes': v['changes']}
+                                 for v in self.versions]}
         doc = {'data': data}
         if workflow:
             doc['workflow2'] = workflow

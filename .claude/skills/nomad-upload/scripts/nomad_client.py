@@ -309,6 +309,24 @@ def wait(upload_id, token, every=5, limit=1800):
         time.sleep(every)
 
 
+def upload_version(src: Path):
+    """Report the upload version a project folder or batch carries (campaign entry, core v0.9), and warn
+    when a project batch carries none: each add should come with a new version (tools/new_version.py)."""
+    entries = list(src.rglob('*.archive.yaml'))
+    if not any('../uploads/' in f.read_text() for f in entries):
+        return                                   # not a project on the shared schema upload
+    for f in entries:
+        text = f.read_text()
+        if '#PRGCampaign' in text:
+            v = re.search(r'^  upload_version: (\d+)$', text, re.M)
+            s = re.search(r'^  schema_version: (\S+)$', text, re.M)
+            if v:
+                print(f'upload version {v.group(1)}, core {s.group(1) if s else "?"} ({f.relative_to(src)})')
+                return
+    print('WARNING: this batch carries no new upload version (no campaign entry with upload_version); '
+          'record one with tools/new_version.py, rebuild and send the campaign entry too')
+
+
 def list_entries(upload_id, token):
     out, after = [], None
     while True:
@@ -411,6 +429,7 @@ def main():
         src = Path(a.directory).resolve()
         if not src.is_dir():
             sys.exit(f'not a directory: {src}')
+        upload_version(src)
         batches = zip_batches(src, a.max_mb)
         body, ctype = multipart('file', 'upload.zip', batches[0])
         _, d = request('POST', '/uploads', token, data=body, headers={'Content-Type': ctype},
@@ -458,6 +477,7 @@ def main():
         if d['data'].get('process_running'):
             sys.exit('upload is still processing; try again when it has finished')
         print(f"adding to {a.upload_id} '{d['data'].get('upload_name')}'")
+        upload_version(src)
         # Zips are unpacked at the upload root and processed together (single-file PUTs sent back-to-back
         # fail with "blocked by another process"). Re-sending the same files is harmless, so a PUT is
         # retried if the connection drops. Folders over --max-mb go in several requests, in dependency order.
