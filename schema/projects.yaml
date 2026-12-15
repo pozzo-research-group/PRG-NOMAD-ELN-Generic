@@ -1,5 +1,8 @@
 # Registered project codes: the <PROJECT> part of PRG lab IDs (tools/prg_eln/ids.py checks it).
 #
+# A registry, not part of the schema: this file stays in the repository and is never sent to NOMAD, so
+# adding a project changes no upload and needs no schema release (docs/NEW_PROJECT.md).
+#
 # Rules for a code: 4-16 capital letters or digits, no separators; never reused or renamed once
 # entries exist. Register a new project here (one pull request) before minting its first IDs.
 # Projects have no schema of their own (rule G10): design variables are parameters, and in the campaign
@@ -45,3 +48,9 @@ AUPHASE:
   lead: K. Vaddi
   papers: [10.1038/s41524-025-01822-z]
   descriptor: "N{SN:int}-A{AA:int}"
+
+AUTIME:
+  title: Anisotropic gold nanoplatelets by peptide facet specificity and robot-timed intervention (OT-2, UV-Vis, SAXS, AFM, DLS, MD)
+  lead: K. J. Lachowski
+  papers: [10.1021/acs.langmuir.3c01577]
+  descriptor: "{peptide}-D{delay:int}"

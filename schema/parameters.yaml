@@ -1,5 +1,8 @@
 # Shared quantity terms for PRGParameter (rule G10, docs/rules/README.md).
 #
+# A registry, not part of the schema: the builder and validator read it; it is never sent to NOMAD, so
+# adding a term changes no upload and needs no schema release (docs/NEW_PROJECT.md).
+#
 # A parameter is  quantity [of subject] [(statistic, condition)], e.g.
 #   quantity: molar concentration   subject: HAuCl4                      -> "molar concentration of HAuCl4"
 #   quantity: temperature           condition: press                     -> "temperature (press)"
