@@ -219,8 +219,12 @@ class _Build:
         schema = REPO / cfg['schema'] if cfg.get('schema') else None
         section = cfg.get('sample_section') if schema else None
         design = _design_columns(schema, section) if section else {}
-        self.B = B = UploadBuilder(self.out, project_schema=schema, readme=readme, schema_upload=schema is None,
-                                   generated_by='tools/prg_batch.py from the campaign workbook')
+        try:
+            self.B = B = UploadBuilder(self.out, project_schema=schema, readme=readme, schema_upload=schema is None,
+                                       versions=self.base / 'versions.yaml',
+                                       generated_by='tools/prg_batch.py from the campaign workbook')
+        except ValueError as e:   # versions.yaml missing or older than the core: prg_batch build --changes
+            raise WorkbookError(f'versions.yaml: {e}') from e
         ID = Minter(project)
         actions = set(_core_enum('PRGProcessStep', 'action'))
         kinds = set(_core_enum('PRGSample', 'kind'))

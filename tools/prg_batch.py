@@ -5,8 +5,10 @@
         Create an empty workbook for a registered project: all sheets, the project's design
         columns, and the campaign settings to fill in.
 
-    python tools/prg_batch.py build <workbook.xlsx> [--upload-dir DIR] [--outgoing DIR]
+    python tools/prg_batch.py build <workbook.xlsx> [--changes "what changed"] [--upload-dir DIR] [--outgoing DIR]
         Check the workbook and write the NOMAD upload folder (default: <workbook folder>/upload).
+        --changes records a new version of the upload (versions.yaml next to the workbook; the first
+        build starts it): give it for every batch you send.
         Problems are listed by sheet and row; nothing is written until all are fixed.
         New or changed files are also copied to an "outgoing" folder (default:
         <workbook folder>/outgoing/<date-time>), ready to add to the campaign's living upload:
@@ -29,6 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from prg_eln import workbook as wbk  # noqa: E402
 from prg_eln.batch import WorkbookError, _design_columns, build  # noqa: E402
 from prg_eln.builder import REPO  # noqa: E402
+import new_version  # noqa: E402
 from prg_eln.ids import PROJECTS  # noqa: E402
 
 CLIENT = '.claude/skills/nomad-upload/scripts/nomad_client.py'
@@ -54,9 +57,13 @@ def cmd_template(project, out):
           'old names (see docs/SPREADSHEET.md), or delete them.')
 
 
-def cmd_build(workbook, upload_dir, outgoing):
+def cmd_build(workbook, upload_dir, outgoing, changes=None):
     wb = Path(workbook).resolve()
     base = wb if wb.is_dir() else wb.parent
+    vfile = base / 'versions.yaml'
+    before = vfile.read_text() if vfile.is_file() else None
+    if changes or before is None:
+        new_version.main(vfile, changes or 'First version')
     upload_dir = Path(upload_dir) if upload_dir else base / 'upload'
     stamp = dt.datetime.now().strftime('%Y%m%d-%H%M%S')
     outgoing = Path(outgoing) if outgoing else base / 'outgoing' / stamp
@@ -64,6 +71,10 @@ def cmd_build(workbook, upload_dir, outgoing):
     try:
         r = build(wb, upload_dir, outgoing)
     except WorkbookError as e:
+        if before is None:                 # leave versions.yaml as it was: the version was not built
+            vfile.unlink(missing_ok=True)
+        elif changes:
+            vfile.write_text(before)
         print('The workbook has problems; nothing was written. Fix these and run again:\n')
         for line in str(e).splitlines():
             print('  -', line)
@@ -76,6 +87,9 @@ def cmd_build(workbook, upload_dir, outgoing):
         print('\nNothing changed since the last build; nothing to send.')
         return
     print(f"\n{len(r['written'])} new or changed files, copied to {outgoing}")
+    if not changes and before is not None:
+        print('  note: no --changes given, so this batch keeps the previous upload version; '
+              'build again with --changes "what changed" to record a new one')
     if first:
         print('\nFirst build of this campaign. Create its living upload (once):')
         print(f'  python3 {CLIENT} upload "{upload_dir}" --name "<project>: <campaign title>"')
@@ -97,11 +111,12 @@ def main():
     p.add_argument('workbook')
     p.add_argument('--upload-dir')
     p.add_argument('--outgoing')
+    p.add_argument('--changes', help='what changed: records a new version of the upload (versions.yaml)')
     a = ap.parse_args()
     if a.cmd == 'template':
         cmd_template(a.project, a.out)
     else:
-        cmd_build(a.workbook, a.upload_dir, a.outgoing)
+        cmd_build(a.workbook, a.upload_dir, a.outgoing, a.changes)
 
 
 if __name__ == '__main__':

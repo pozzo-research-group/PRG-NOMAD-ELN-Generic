@@ -16,7 +16,7 @@ PRG's generic ELN: a shared NOMAD schema, a Python toolkit and rules that turn t
 6. **Gaps are explicit:** unknown values blank; conflicts, missing and inferred values as issues (`issue(...)`); derived values in `PRGAnalysis` entries (G6).
 7. **Layout:** at most 100 entry files per folder; no folder named `raw/`; project `README.md` at the root; the campaign is an `Entity` with an explicit `workflow2` and a short data section.
 8. **Shareable files:** NOMAD publishes under CC BY 4.0; journal PDFs (paper, ESI) are cited by DOI, not uploaded.
-9. **Living uploads** (G8): one per campaign, updated with `nomad_client.py add` (entry IDs kept), never deleted and rebuilt.
+9. **Living uploads** (G8): one per campaign, updated with `nomad_client.py add` (entry IDs kept), never deleted and rebuilt. Each add or reprocess is a version: `python tools/new_version.py <versions.yaml> "<changes>"` before the build (the campaign records it with the core version).
 
 ## Changing shared code or schema
 

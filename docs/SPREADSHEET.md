@@ -50,7 +50,7 @@ python tools/prg_batch.py build my-campaign/<CODE>_campaign.xlsx
 
 - Problems are listed by sheet and row, and nothing is written until they are fixed.
 - **First time:** `python3 .claude/skills/nomad-upload/scripts/nomad_client.py upload my-campaign/upload --name "<CODE>: <title>"`. Write the upload ID into your README.
-- **Every later batch:** `python3 .claude/skills/nomad-upload/scripts/nomad_client.py add <upload_id> my-campaign/outgoing/<date-time>` (the build prints the exact line).
+- **Every later batch:** build with `--changes "what this batch adds or fixes"` (a new version of the upload, kept in `versions.yaml` next to the workbook), then `python3 .claude/skills/nomad-upload/scripts/nomad_client.py add <upload_id> my-campaign/outgoing/<date-time>` (the build prints the exact line).
 - Then open `nomad-lab.eu/projects/<upload ID>`, check that every entry is green, and open the campaign entry for the graph.
 
 Deleting a row does not delete its NOMAD entry; ask your mentor before removing anything. If the workbook cannot express something, write it in `notes` or `issue` and tell your mentor.

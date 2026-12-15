@@ -1,0 +1,9 @@
+# Versions of this project's NOMAD upload, oldest first (docs/rules/README.md, G8).
+# Add one with tools/new_version.py before each add or reprocess; the builder copies them into
+# the campaign entry. schema: core version (schema/shared_upload.yaml); commit: this repository.
+- version: 1
+  date: '2026-12-14'
+  schema: 0.9.0
+  commit: e40b655+changes
+  changes: 'First recorded version: the content live on NOMAD since 2026-12-14 (built on core 0.8), now
+    stamped with its version and core 0.9. Earlier changes are in the repository''s git history.'

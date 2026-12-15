@@ -27,7 +27,7 @@
 | Spectroscopy | `SpectroscopyMeasurement` + `SpectrumResult` | range, excitation, plate type, overview figure, `nexus_file` → NXoptical_spectroscopy; one result per sample |
 | Per-sample result (any technique) | `PRGSampleResult` | sample, position, files, values |
 | Analysis | `PRGAnalysis` (`Analysis`) | inputs, software, `code_reference`, parameters, result files, `figures` (model predictions, maps, fits), `decisions` (`PRGDecision` → the sample set proposed or selected next, or stop) |
-| Campaign | `PRGCampaign` (`Entity` + explicit `workflow2`) | goal, project, README, sample sets, publications, related data |
+| Campaign | `PRGCampaign` (`Entity` + explicit `workflow2`) | goal, project, README, sample sets, publications, related data; `upload_version`, `schema_version` (+ SHA-256, schema upload) and `versions` (v0.9) |
 | Issue | `PRGIssue` (on every entry type) | kind, description, affects, status, resolution |
 | Parameter, alias | `PRGParameter`, `PRGAlias` | quantity, subject, condition, statistic, name, value or text, unit, uncertainty, method, role, source, term IRI / scheme, value |
 

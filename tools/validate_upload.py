@@ -113,6 +113,7 @@ class Collect:
 
 # ------------------------------------------------------------------ 1. lint
 lint = list(SHARED_LINT)
+_campaigns = []  # campaign entries (each records the upload's version)
 _LAB_IDS = {}  # entry path -> its data.lab_id (read once)
 _CORE_PLOT_SECTIONS = set()  # filled from schema files; core schema is read first below
 _core = upload / 'schema' / 'prg_eln.archive.yaml'
@@ -203,8 +204,23 @@ for f in sorted(upload.rglob('*')):
                     yield from _params(v)
         for problem in sorted({m for p in _params(data) for m in check_parameter(p)}):
             lint.append(f'{rel}: {problem}')
+    # Versions (core v0.9): the campaign names the upload's version and the core version it was built with
+    if _shared_ids and m_def.endswith('#PRGCampaign'):
+        _campaigns.append(rel)
+        from prg_eln.builder import core_version
+        _v, _sha = core_version()
+        vs = data.get('versions') or []
+        if not data.get('upload_version') or not vs:
+            lint.append(f'{rel}: no upload_version/versions; add versions.yaml next to the README (tools/new_version.py)')
+        elif data['upload_version'] != vs[-1].get('version'):
+            lint.append(f'{rel}: upload_version {data["upload_version"]} is not the latest of versions ({vs[-1].get("version")})')
+        if data.get('schema_version') != _v or data.get('schema_sha256') != _sha:
+            lint.append(f'{rel}: built with core {data.get("schema_version")!r}, the repository has {_v} '
+                        f'(or the core file changed since); rebuild')
     if lab_id and not any(p.match(lab_id) for p in PATTERNS.values()):
         lint.append(f'{rel}: lab_id {lab_id!r} does not follow the PRG ID conventions')
+if _shared_ids and not _campaigns:
+    lint.append('no campaign entry (PRGCampaign): it records the upload version and the core version')
 if not (upload / 'README.md').exists():
     lint.append('README.md: no project README at the upload root (template: docs/templates/PROJECT_README.md)')
 # NOMAD warns "many aux files in its directory" when a folder holds many entry files (seen

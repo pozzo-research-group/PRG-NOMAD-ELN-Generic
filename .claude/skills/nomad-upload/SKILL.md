@@ -13,7 +13,7 @@ Creates or updates **unpublished** NOMAD uploads from folders in the PRG layout 
 - **Credentials** are in the git-ignored `.env` (`NOMAD_URL`, `NOMAD_TOKEN`). Never print, echo or `cat` it, or put secrets on the command line. Missing: ask the user to create it from `.env.example`.
 - **Say which server** (`NOMAD_URL`) before uploading.
 - **Delete only on explicit request**, and only unpublished uploads.
-- **Living uploads:** one per campaign, created once, then updated with `add`; never deleted and re-created (entry IDs and links would break). No TEST uploads: central NOMAD allows 10 unpublished uploads per user; validate locally, then create the living upload.
+- **Living uploads:** one per campaign, created once, then updated with `add`, each update a new version (`tools/new_version.py`; the client warns when a batch carries none); never deleted and re-created (entry IDs and links would break). No TEST uploads: central NOMAD allows 10 unpublished uploads per user; validate locally, then create the living upload.
 
 ## Commands
 
@@ -25,6 +25,7 @@ python3 $C whoami
 python tools/prg_batch.py build <workbook.xlsx>   # workbook route: writes upload/ and outgoing/<date-time>/
 python tools/validate_upload.py <dir> <tmp>       # lint 0, processing 0 errors (offline-only errors are fine)
 python3 $C upload <dir> --name "PRG <CODE>: <title>" --report nomad_reports/<x>.json   # once; shared with $NOMAD_GROUP (or --group) as reviewers
+python tools/new_version.py <versions.yaml> "<changes>"   # before each add or reprocess; rebuild after it
 python3 $C add <upload_id> <batch-dir> --report nomad_reports/<x>.json           # new/changed files, same relative paths
 python3 $C status <upload_id>
 python3 $C entries <upload_id> --report <file>
@@ -41,7 +42,7 @@ Send only new or changed files with `add` (diff a rebuild against the previous o
 
 **Report:** upload ID, link `https://nomad-lab.eu/projects/<upload_id>`, the campaign entry link (workflow graph), counts by status, and every entry with errors or warnings. Entries: one per `.archive.yaml` plus one per `.nxs`.
 
-**Preparing publication** (the user publishes in the GUI): validation passes; every file may be shared under CC BY 4.0 (journal PDFs and ESI cited by DOI); the README says how to cite; `metadata` sets a final name, a short description, paper, data and code DOIs as references, and one dataset with all entries. Publishing freezes the upload; later work goes into a new one. `doi` registers a NOMAD DOI for datasets without one elsewhere.
+**Preparing publication** (the user publishes in the GUI): validation passes; every file may be shared under CC BY 4.0 (journal PDFs and ESI cited by DOI); the README says how to cite; `metadata` sets a final name, a short description, paper, data and code DOIs as references, and one dataset with all entries, plus the schema upload as a reference. Tie the project to its schema: its campaign's `schema_version` equals the version on the schema upload (`schema/shared_upload.yaml`), and the schema upload is published with or before it. Publishing freezes the upload; later work goes into a new one. `doi` registers a NOMAD DOI for datasets without one elsewhere.
 
 ## Server behaviour (NOMAD 2.0.2)
 
