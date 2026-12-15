@@ -4,6 +4,8 @@
 
 A project adds only a README, its parameters (from the shared terms) and, for old data, a translator; everything else is shared.
 
+**What a project may change.** The schema, `schema/prg_eln.archive.yaml`, is frozen: it is released with a version and checksum (`schema/shared_upload.yaml`), every NOMAD upload of the group depends on it, and a project never edits it. If your data do not fit, ask your mentor: a schema release is a group decision that reprocesses every upload. A project only adds entries to two registries that stay in the repository and are never sent to NOMAD: its code in `schema/projects.yaml`, and, when no term fits, a general term in `schema/parameters.yaml` (reviewed pull request). Adding to them changes no existing upload; entries are never renamed or removed.
+
 ## Part A: decide and describe (student with mentor)
 
 1. **Project code** (4–16 capitals or digits), registered in [`schema/projects.yaml`](../schema/projects.yaml). Never reused or renamed.

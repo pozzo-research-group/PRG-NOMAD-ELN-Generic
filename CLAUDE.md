@@ -20,7 +20,8 @@ PRG's generic ELN: a shared NOMAD schema, a Python toolkit and rules that turn t
 
 ## Changing shared code or schema
 
-- Core schema changes are **additive**; a parameter becomes a typed field when a second project filters on it. Terms in `schema/parameters.yaml` are added, never renamed or removed.
+- **The schema is one frozen file,** `schema/prg_eln.archive.yaml`, released with a version and SHA-256 (`schema/shared_upload.yaml`); every upload on NOMAD depends on it. Never edit it, not even a comment, for a project: when data do not fit, stop and ask the user. A release is the user's decision: additive only, new `version`, `tools/schema_upload.py`, then every upload is reprocessed.
+- **Registries are not the schema:** `schema/projects.yaml` (project codes) and `schema/parameters.yaml` (parameter terms) stay in the repository and are never sent to NOMAD, so adding an entry changes no upload and needs no release. Entries are added (terms by reviewed pull request), never renamed or removed. A parameter becomes a typed field only in a schema release, when a second project filters on it.
 - Then rebuild and validate all four examples (each example README) and check that no entry or ID changes unintentionally (`nomad_reports/` has the live IDs). Updating live uploads needs the user's go-ahead.
 - **Check against the science:** `python tools/reproduce_paper_figures.py <out-dir>` redraws published figures from NOMAD data only; extend it for each new project.
 - **Translators fail loudly:** stop when an expected source column or file is missing (never `.get(..., default)` past it); compare counts with the source.
