@@ -32,6 +32,9 @@ def read_xsact(path):
             m = re.match(r'#\s*(\S+)\s+(.*\S)\s*$', line)
             if m and m.group(1) not in header:
                 header[m.group(1)] = m.group(2)
+            n = re.match(r'#\s*(\S+)\s+(\d+)\s+(.*\S)\s*$', line)   # numbered keys, e.g. "Data 1", "Data 2" (XSACT)
+            if n and f'{n.group(1)} {n.group(2)}' not in header:
+                header[f'{n.group(1)} {n.group(2)}'] = n.group(3)
             continue
         parts = line.split()
         if not parts:
@@ -77,6 +80,7 @@ def write_nxcansas(nxs, q, i, idev=None, *, sample_name, title, run, instrument,
                    transmission=None, sample_details=None, process_name=None, process_date=None,
                    process_description=None):
     q, i = np.asarray(q, float), np.asarray(i, float)
+    Path(nxs).parent.mkdir(parents=True, exist_ok=True)
     with h5py.File(nxs, 'w') as f:
         f.attrs['default'] = 'sasentry01'
         f.attrs['creator'] = 'PRG ELN tools/prg_eln/nxcansas.py'

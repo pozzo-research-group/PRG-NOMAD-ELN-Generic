@@ -76,7 +76,8 @@ class UploadBuilder:
     (iCloud Drive, Dropbox, OneDrive) makes the sync service add 'name 2.ext' copies, which
     would then be uploaded as extra entries."""
 
-    def __init__(self, out, project_schema=None, generated_by='', readme=None, schema_upload=False, versions=None):
+    def __init__(self, out, project_schema=None, generated_by='', readme=None, schema_upload=False, versions=None,
+                 translator=None):
         self.target = Path(out)
         o = self.target.resolve()
         if o == REPO or o in REPO.parents or o == Path.home() or (o / '.git').exists():
@@ -95,6 +96,8 @@ class UploadBuilder:
         self.generated_by = generated_by
         self.files = []
         self._sample_views = {}   # sample entry path -> curves and images to show on that sample's entry
+        self.external = []        # files kept on group storage (keep()); finish() lists them in external_files.csv
+        self.translator = Path(translator) if translator else None   # the script that builds this upload (finish() copies it)
         # The project README (overview, goals, naming legend) goes to the upload root, where the
         # campaign entry links it (`readme: README.md`).
         self.readme = None
@@ -207,6 +210,14 @@ class UploadBuilder:
             shutil.rmtree(self.out / 'schema')
             for f in self.out.rglob('*.archive.yaml'):
                 f.write_text(f.read_text().replace('../upload/raw/schema/', f'../uploads/{self.schema_upload}/raw/schema/'))
+        if self.translator:
+            self._copy_translator()
+        if self.external:
+            import csv
+            with open(self.out / 'external_files.csv', 'w', newline='') as f:
+                w = csv.DictWriter(f, fieldnames=list(self.external[0]))
+                w.writeheader()
+                w.writerows(self.external)
         staged = {p.relative_to(self.out) for p in self.out.rglob('*') if p.is_file()}
         written, unchanged, removed = [], 0, 0
         for rel in sorted(staged):
@@ -276,6 +287,57 @@ class UploadBuilder:
         d.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(src, d)
         return str(dest)
+
+    def _copy_translator(self):
+        """Put the translator, the toolkit it imports and the registries it reads into code/translator/, so
+        the upload records how it was built, also without the repository."""
+        dest = self.out / 'code/translator'
+        (dest / 'prg_eln').mkdir(parents=True, exist_ok=True)
+        (dest / 'schema').mkdir(parents=True, exist_ok=True)
+        shutil.copy(self.translator, dest / self.translator.name)
+        for f in sorted((REPO / 'tools/prg_eln').iterdir()):
+            if f.suffix in ('.py', '.yaml'):
+                shutil.copy(f, dest / 'prg_eln' / f.name)
+        for name in ('parameters.yaml', 'projects.yaml', 'shared_upload.yaml'):
+            shutil.copy(REPO / 'schema' / name, dest / 'schema' / name)
+        (dest / 'README.md').write_text(
+            '# How this upload was built\n\n'
+            f'`{self.translator.name}` translated the source data into this upload with the group toolkit `prg_eln/` '
+            '(as of this version) and the registries in `schema/` (parameter terms, project codes, core version). '
+            'The campaign entry records the version, date and repository commit of each build; the repository, with '
+            'the core schema, rules and documentation, is https://github.com/pozzo-research-group/PRG-NOMAD-ELN-Generic '
+            '(commits made before 2026-12-15 are mapped to their public counterparts in docs/dev/commit_map.txt). To rebuild, place '
+            '`prg_eln/` in a `tools/` folder beside a `schema/` folder holding these registries and the core schema, '
+            'and run the translator with the source data (see its docstring).\n')
+
+    # ------------------------------------------------- files over the request limit
+    REQUEST_LIMIT = 0.9e6   # central NOMAD refuses requests near 1 MB (2026-12-10); an Oasis has no such limit
+
+    def keep(self, src, dest, public_copy=''):
+        """Copy a file into the upload, or, when it is over the request limit even compressed, keep it on
+        group storage: listed in external_files.csv with size, SHA-256 and its public copy (the DOI or URL
+        of the record it came from; needed before publishing, docs/rules/FORMATS.md). Returns the
+        upload-relative path, or None for a file left out."""
+        import hashlib
+        import zlib
+        src = Path(src)
+        size = src.stat().st_size
+        if size > 50e6 or (size > self.REQUEST_LIMIT and len(zlib.compress(src.read_bytes(), 6)) > self.REQUEST_LIMIT):
+            h = hashlib.sha256()
+            with open(src, 'rb') as f:
+                for block in iter(lambda: f.read(1 << 22), b''):
+                    h.update(block)
+            self.external.append({'file': src.name, 'intended path': str(dest), 'bytes': size, 'sha256': h.hexdigest(),
+                                  'public copy': public_copy})
+            return None
+        return self.copy(src, dest)
+
+    def outside(self, dests, affects='raw_files'):
+        """An issue naming the files of `dests` that keep() left on group storage (empty list if none)."""
+        left = [e['file'] for e in self.external if e['intended path'] in {str(d) for d in dests}]
+        return [issue('missing information', f'{len(left)} file(s) too large for central NOMAD (over 0.9 MB) are kept on group '
+                      f'storage, listed with SHA-256 in external_files.csv: {", ".join(left[:6])}{" ..." if len(left) > 6 else ""}.',
+                      affects)] if left else []
 
 
 # ------------------------------------------------------------- references

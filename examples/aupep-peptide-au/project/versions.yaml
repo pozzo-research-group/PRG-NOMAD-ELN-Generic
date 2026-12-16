@@ -7,3 +7,15 @@
   commit: e40b655+changes
   changes: 'First recorded version: the content live on NOMAD since 2026-12-14 (built on core 0.8), now
     stamped with its version and core 0.9. Earlier changes are in the repository''s git history.'
+- version: 2
+  date: '2026-12-15'
+  schema: 1.0.0
+  commit: 6324da3+changes
+  changes: Core 1.0.0 (first version for publication); the translator, toolkit and registries that built
+    the upload are included in code/translator/; the undocumented dsm_rg.csv column "Aggregated" is now
+    a legacy column (it was quantity "other").
+- version: 3
+  date: '2026-12-15'
+  schema: 1.0.0
+  commit: 6324da3+changes
+  changes: The translator snapshot (code/translator/schema) records the released 1.0.0 checksum.

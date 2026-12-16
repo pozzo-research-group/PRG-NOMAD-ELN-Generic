@@ -26,7 +26,7 @@ No NOMAD standard yet: use the [fallback](FORMATS.md#fallback-when-no-standard-e
 | **XRD** | radiation, geometry, 2θ range and step, holder, calibration | vendor file + NXxrd or 2θ/I CSV |
 | **XPS** | source, pass energy, charge reference | vendor file + NXxps |
 | **Ellipsometry** | angles, spectral range, model | vendor file + NXellipsometry |
-| **Simulations** (rare) | code, version, inputs; reference from the related lab entry | native input/output files (NOMAD parses them); not a sample, measurement or analysis |
+| **Simulations** (rare) | code, version, force field or model, inputs (or their public record, e.g. PLUMED-NEST) | files NOMAD parses: uploaded as computational entries; otherwise outputs on an analysis entry (G6), large trajectories on group storage |
 
 Fits, transitions, molar masses, assignments and models are analyses (G6).
 
@@ -34,4 +34,4 @@ Fits, transitions, molar masses, assignments and models are analyses (G6).
 
 1. Record it as a `PRGMeasurement` with the technique name (or `other`), original files in `raw_files`, the NeXus standard if one exists ([FORMATS](FORMATS.md)) in `nexus_files` with `nexus_definition`, previews in `figures`, preparation and settings as parameters; many samples at once: one `PRGSampleResult` per sample; curves on each sample with `add_sample_curve`.
 2. Look for the community standard (NeXus definition, NOMAD parser, open format) and add it to [FORMATS](FORMATS.md).
-3. When routine, add a typed section to the core schema and a reader to the toolkit (one reviewed pull request).
+3. When routine, add a reader to the toolkit; propose a typed section for the next schema release (releases are rare: see [CLAUDE.md](../../CLAUDE.md#changing-shared-code-or-schema)).

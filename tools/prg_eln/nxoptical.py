@@ -12,6 +12,8 @@ experiment_type (NXoptical_spectroscopy enumeration): 'transmission spectroscopy
 'photoluminescence', 'reflection spectroscopy'.
 """
 
+from pathlib import Path
+
 import h5py
 import numpy as np
 
@@ -32,6 +34,7 @@ def write_nxoptical(nxs, wavelength, rows, *, experiment_type, signal_name, sign
             i = index.get(round(float(w), 6))
             if i is not None:
                 data[r, i] = v
+    Path(nxs).parent.mkdir(parents=True, exist_ok=True)
     with h5py.File(nxs, 'w') as f:
         f.attrs['default'] = 'entry'
         f.attrs['creator'] = 'PRG ELN tools/prg_eln/nxoptical.py'

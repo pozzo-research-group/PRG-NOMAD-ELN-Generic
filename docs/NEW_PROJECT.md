@@ -27,12 +27,4 @@ A project adds only a README, its parameters (from the shared terms) and, for ol
 
 ## Translating old records
 
-| Situation | Do this |
-|---|---|
-| No synthesis date | Earliest documented date, plus an issue |
-| Sources disagree | Prefer the record made at the time (robot file, instrument header); add a `conflict` issue with both values |
-| Amounts planned, not logged | `amount_source: planned`; an issue if the log is lost |
-| Undocumented column | Keep the values as a parameter (quantity `legacy column`, subject = column header); add an `undocumented meaning` issue |
-| File belongs to no sample | Keep it unlinked; list it in a campaign issue |
-| Placeholders ("0", "nan", "unknown") | Leave blank |
-| Missing axis or metadata recoverable from sibling files | Use it, plus an issue saying where it came from |
+Follow the [rules for translated data](rules/README.md#translated-old-data); keep the translator failing loudly on any missing column or file.

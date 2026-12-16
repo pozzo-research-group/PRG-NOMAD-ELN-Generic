@@ -29,7 +29,7 @@ from prg_eln.nxcansas import read_columns, read_xsact, write_nxcansas, xsact_to_
 DATA, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 BATCH = DATA / 'synthesis_experiment_files/batch_synthesis'
 SCAT = DATA / 'scattering_data'
-B = UploadBuilder(OUT, readme=HERE.parent / 'project/README.md', schema_upload=True,
+B = UploadBuilder(OUT, translator=__file__, readme=HERE.parent / 'project/README.md', schema_upload=True,
                   generated_by='examples/silica-solgel/tools/build_upload.py from Zenodo 10.5281/zenodo.16994907.')
 ID = Minter('SILICA')
 core = B.core

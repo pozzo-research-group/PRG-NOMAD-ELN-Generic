@@ -18,4 +18,4 @@
 
 **Files:** reduced curves as **NXcanSAS** next to the export (`tools/prg_eln/nxcansas.py` writes it from XSACT `.dat` or q–I–σ columns, q in 1/Å); raw images as NXsas or instrument format ([large files](FORMATS.md#large-files)); fit projects (SasView, McSAS) on the analysis entry.
 
-**Schema:** `ScatteringCurveMeasurement` + `ScatteringCurveResult` → NXcanSAS entry; per-sample log-log plots on the sample (`add_sample_scattering`); fits as `PRGAnalysis`.
+**Schema:** `ScatteringCurveMeasurement` + `ScatteringCurveResult` → NXcanSAS entry (conditions of each curve, e.g. time in a time-resolved series, in its `values`); per-sample log-log plots on the sample (`add_sample_scattering`); fits as `PRGAnalysis`.

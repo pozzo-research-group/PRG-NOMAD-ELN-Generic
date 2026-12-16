@@ -39,7 +39,7 @@ DATA, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 OUTGOING = Path(sys.argv[3]) if len(sys.argv) > 3 else None
 UV = DATA / 'Data/2021_12_30_Prepared_UV_Vis_Data'
 SAS = DATA / 'Data/USAXS'
-B = UploadBuilder(OUT, readme=HERE.parent / 'project/README.md',
+B = UploadBuilder(OUT, translator=__file__, readme=HERE.parent / 'project/README.md',
                   generated_by='examples/aupep-peptide-au/tools/build_upload.py from Zenodo 10.5281/zenodo.6588769.',
                   schema_upload=True)
 ID = Minter('AUPEP')
@@ -363,7 +363,7 @@ for m in usaxs:
                       method=AUTORG, role='result', source='derived'),
                 param(quantity='fit quality', condition='Guinier', value=float(r['Quality']), method=AUTORG,
                       role='result', source='parsed'),
-                param(quantity='other', subject='AUTORG Aggregated', value=float(r['Aggregated']), method=AUTORG,
+                param(quantity='legacy column', subject='Aggregated', value=float(r['Aggregated']), method=AUTORG,
                       role='result', source='parsed')]
         s['data']['parameters'] = s['data']['parameters'] + pars
         s['data']['issues'] = s['data']['issues'] + [issue('other', 'Inferred: Rg unit taken as angstrom because q is in 1/angstrom; '
@@ -384,7 +384,7 @@ AN = B.write(f'analysis/{aid}.archive.yaml', {
                    '(parameter "radius of gyration", source: derived); AUTORG gave no result for the others.',
     'inputs': [{'name': m['id'], 'reference': ref(m['path'])} for m in usaxs], 'result_files': rg_files,
     'issues': [issue('undocumented meaning', 'dsm_rg.csv column "Aggregated" (values -1 to 1) is not described in the dataset; '
-                     'kept as a parameter on each sample ("other of AUTORG Aggregated").', 'parameters'),
+                     'kept as a parameter on each sample ("legacy column of Aggregated").', 'parameters'),
                issue('missing information', f'No AUTORG result for {len(no_rg)} samples.', 'radius of gyration')]
     + ([issue('data quality', f'dsm_rg.csv has results for files not in USAXS_SI.csv: {", ".join(unmatched)}; not linked.',
               'result_files')] if unmatched else [])

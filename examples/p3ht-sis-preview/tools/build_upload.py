@@ -26,7 +26,7 @@ from prg_eln.ids import Minter, instrument_id, protocol_id, substance_id  # noqa
 from prg_eln.nxcansas import read_xsact, xsact_to_nxcansas  # noqa: E402
 
 ESI, OUT = Path(sys.argv[1]), Path(sys.argv[2])
-B = UploadBuilder(OUT, readme=HERE.parent / 'project/README.md', schema_upload=True,
+B = UploadBuilder(OUT, translator=__file__, readme=HERE.parent / 'project/README.md', schema_upload=True,
                   generated_by='examples/p3ht-sis-preview/tools/build_upload.py from the Scheiwiller 2024 ESI.')
 ID = Minter('P3HT')
 core = B.core

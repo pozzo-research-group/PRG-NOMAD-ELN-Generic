@@ -113,7 +113,7 @@ definitions:
           description: "Where the value comes from (protocol default, entered by hand, robot log, parsed from a file, derived by an analysis, or translated from existing records)."
           type:
             type_kind: Enum
-            type_data: [protocol default, entered, robot log, parsed, derived, translated from existing records]
+            type_data: [protocol default, entered, robot log, parsed, derived, translated from existing records, literature]
           m_annotations:
             eln:
               component: EnumEditQuantity
@@ -127,7 +127,7 @@ definitions:
           description: "Kind of identifier, e.g. a lab label, robot UUID, plate and well, or a label used in a publication."
           type:
             type_kind: Enum
-            type_data: [legacy sample number, lab label, robot uuid, plate and well, file stem, facility id, instrument run number, publication label, other]
+            type_data: [legacy sample number, lab label, robot uuid, plate and well, file stem, facility id, instrument run number, publication label, lab ID in another upload, other]
           m_annotations:
             eln:
               component: EnumEditQuantity
@@ -700,7 +700,7 @@ definitions:
           description: "Measurement technique, from the group vocabulary."
           type:
             type_kind: Enum
-            type_data: [UV-Vis absorbance, photoluminescence, fluorescence, plate-reader absorbance, FTIR, Raman, ellipsometry, SAXS, USAXS, WAXS, SANS, USANS, XRD, XPS, DLS, TEM, SEM, STEM, AFM, optical microscopy, cyclic voltammetry, chronoamperometry, chronopotentiometry, electrochemical impedance spectroscopy, galvanostatic cycling, TGA, DSC, GPC, NMR, EDS, EELS, electron diffraction, STM, STS, XAS, XRF, XPCS, X-ray reflectivity, neutron reflectivity, X-ray tomography, ptychography, ARPES, photoemission spectroscopy, atom probe tomography, neutron diffraction, inelastic neutron scattering, IV characteristics, other]
+            type_data: [UV-Vis absorbance, photoluminescence, fluorescence, plate-reader absorbance, FTIR, Raman, ellipsometry, SAXS, USAXS, WAXS, SANS, USANS, XRD, XPS, DLS, TEM, SEM, STEM, AFM, optical microscopy, cyclic voltammetry, chronoamperometry, chronopotentiometry, electrochemical impedance spectroscopy, galvanostatic cycling, TGA, DSC, GPC, NMR, EDS, EELS, electron diffraction, STM, STS, XAS, XRF, XPCS, X-ray reflectivity, neutron reflectivity, X-ray tomography, ptychography, ARPES, photoemission spectroscopy, atom probe tomography, neutron diffraction, inelastic neutron scattering, IV characteristics, zeta potential, membrane permeation (diffusion cell), photograph, fluorescence microscopy, confocal microscopy, circular dichroism, rheology, tensile testing, dynamic mechanical analysis, gas sorption (BET), ICP-OES, ICP-MS, mass spectrometry, HPLC, contact angle, other]
           m_annotations:
             eln:
               component: EnumEditQuantity
@@ -770,7 +770,7 @@ definitions:
         nexus_definition:
           description: >-
             NeXus application definition of nexus_files (the files' /entry/definition), one of those
-            NOMAD's NeXus parser reads; docs/rules/FORMATS.md maps techniques to definitions.
+            NOMAD's NeXus parser reads.
           type:
             type_kind: Enum
             type_data: [NXafm, NXapm, NXarchive, NXarpes, NXazint1d, NXazint2d, NXcanSAS, NXcxi_ptycho, NXdirecttof, NXellipsometry, NXem, NXem_calorimetry, NXfluo, NXindirecttof, NXiqproc, NXiv_temp, NXlauetof, NXmonopd, NXmpes, NXmpes_arpes, NXmx, NXoptical_spectroscopy, NXraman, NXrefscan, NXreftof, NXsas, NXsastof, NXscan, NXsensor_scan, NXsnsevent, NXsnshisto, NXspe, NXspm, NXsqom, NXstm, NXstress, NXsts, NXstxm, NXtas, NXtofnpd, NXtofraw, NXtofsingle, NXtomo, NXtomophase, NXtomoproc, NXtransmission, NXxas, NXxas_herfd, NXxas_pey, NXxas_pfy, NXxas_tey, NXxas_tfy, NXxas_trans, NXxasproc, NXxbase, NXxeuler, NXxkappa, NXxlaue, NXxlaueplate, NXxnb, NXxpcs, NXxps, NXxrd, NXxrd_pan, NXxrot, other]
@@ -849,7 +849,8 @@ definitions:
     ScatteringCurveResult:
       description: >-
         Reduced 1D scattering curve of a measurement. The data live in a NeXus NXcanSAS file,
-        parsed by NOMAD's NeXus parser (own entry, H5Web viewer); this result links to it.
+        parsed by NOMAD's NeXus parser (own entry, H5Web viewer); this result links to it. Conditions
+        and values of this curve (e.g. time since start in a time-resolved series) go in `values`.
       base_sections:
         - nomad.datamodel.metainfo.basesections.MeasurementResult
       quantities:
@@ -879,6 +880,10 @@ definitions:
           m_annotations:
             eln:
               component: NumberEditQuantity
+      sub_sections:
+        values:
+          repeats: true
+          section: '#/PRGParameter'
 
     ScatteringCurveMeasurement:
       description: >-
@@ -968,7 +973,8 @@ definitions:
         One spectrum of one sample (e.g. one well of a plate read): the measured signal against
         wavelength, linked to its sample. The spectra are plotted on the measurement entry and stored
         in the NeXus NXoptical_spectroscopy file. Peak values are filled only when they were
-        determined (by an analysis or a parser), never guessed.
+        determined (by an analysis or a parser), never guessed. Conditions and values of this spectrum
+        (e.g. time since start in a kinetic series, so a series is one measurement) go in `values`.
       base_sections:
         - nomad.datamodel.metainfo.basesections.MeasurementResult
       quantities:
@@ -1026,6 +1032,10 @@ definitions:
           m_annotations:
             eln:
               component: NumberEditQuantity
+      sub_sections:
+        values:
+          repeats: true
+          section: '#/PRGParameter'
 
     SpectroscopyMeasurement:
       description: >-
@@ -1100,10 +1110,11 @@ definitions:
 
     PRGAnalysis:
       description: >-
-        Processing or modelling of measured data (ontology "Analysis"): peak extraction, model
-        fits, statistics, machine learning. Inputs are the measurements analysed; values derived
-        for a sample are also written to that sample, with source 'derived'. Figures (model
-        predictions, phase maps, fits) go in `figures` (since v0.8).
+        Processing or modelling of data (ontology "Analysis"): peak extraction, model fits,
+        statistics, machine learning, and simulations whose files NOMAD cannot parse. Inputs are the
+        entries analysed; inputs without an entry (other datasets, literature) are named by DOI or
+        URL. Values derived for a sample are also written to that sample, with source 'derived'.
+        Figures (model predictions, phase maps, fits) go in `figures`.
       base_sections:
         - nomad.datamodel.metainfo.basesections.Analysis
         - nomad.datamodel.data.EntryData
@@ -1185,7 +1196,7 @@ definitions:
 
     PRGUploadVersion:
       description: >-
-        One version of a project's upload (since v0.9): what changed, when, and with which core schema
+        One version of a project's upload: what changed, when, and with which core schema
         version. Written by the builder from the project's versions.yaml (tools/new_version.py).
       quantities:
         version:
@@ -1275,7 +1286,7 @@ definitions:
           type: int
           description: >-
             Version of this upload's content: 1, 2, 3 ..., one per update (add or reprocess); the history
-            is in `versions` (since v0.9).
+            is in `versions`.
           m_annotations:
             eln:
               component: NumberEditQuantity

@@ -234,6 +234,16 @@ for d, n in sorted(per_dir.items()):
 print(f'lint: {len(lint)} problems')
 for msg in lint:
     print('   ', msg)
+# Vocabulary gaps (not problems): parameters recorded with the last-resort quantities point to terms worth adding
+from collections import Counter as _C  # noqa: E402
+_gap = _C()
+for f in upload.rglob('*.archive.yaml'):
+    for m in re.finditer(r"quantity: (other|legacy column)\n(?:\s+subject: (.+)\n)?", f.read_text()):
+        _gap[(m.group(1), (m.group(2) or '').strip())] += 1
+if _gap:
+    print(f'vocabulary gaps: {sum(_gap.values())} parameters use "other" or "legacy column" (candidate terms):')
+    for (q, s), n in _gap.most_common(10):
+        print(f'    {n:5d}  {q}: {s}')
 
 # -------------------------------------------------------------- 2. process
 def dropped_fields(given, kept, path='data'):

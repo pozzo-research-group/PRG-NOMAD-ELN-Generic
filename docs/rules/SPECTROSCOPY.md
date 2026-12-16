@@ -18,4 +18,4 @@
 
 **Files:** the export as produced (e.g. BioTek Gen5) plus **NXoptical_spectroscopy**, one file per read; for a plate, a 2D array (one row per well) with sample IDs and positions. The toolkit reads column-per-well tables and BioTek exports (`spectra.py`) and writes the NeXus file (`nxoptical.py`). Experiment type `transmission spectroscopy` or `photoluminescence`.
 
-**Schema:** `SpectroscopyMeasurement` (overview plot of all spectra, `nexus_file`) with one `SpectrumResult` per sample; each sample's spectra on its own entry (`add_sample_spectrum`); peaks and sizes as `PRGAnalysis` plus per-sample fields. In the workbook: one measurements row per read with `container` (plate).
+**Schema:** `SpectroscopyMeasurement` (overview plot of all spectra, `nexus_file`) with one `SpectrumResult` per sample, or per spectrum of a time series (time since start and other conditions in its `values`); each sample's spectra on its own entry (`add_sample_spectrum`); peaks and sizes as `PRGAnalysis` plus per-sample fields. In the workbook: one measurements row per read with `container` (plate).

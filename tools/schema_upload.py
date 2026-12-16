@@ -29,7 +29,7 @@ Entries in every project's upload refer to these definitions, so the same field 
 and the same search key in every project. Project variables and results are parameters named from
 general terms (schema/parameters.yaml in the repository).
 
-Source, rules and change history: https://github.com/LiloUW/PRG-NOMAD-ELN-Generic (schema/).
+Source, rules and change history: https://github.com/pozzo-research-group/PRG-NOMAD-ELN-Generic (schema/).
 Changes are additive: fields are added, never renamed or removed.
 
 **Version {version}** of the core (SHA-256 of `schema/prg_eln.archive.yaml`: `{sha}`). Every project

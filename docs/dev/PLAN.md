@@ -1,6 +1,6 @@
 # Plan: PRG generic ELN on NOMAD
 
-> Data model: [ONTOLOGY.md](ONTOLOGY.md) · rules: [docs/rules](../rules/README.md) · current state: [STATUS.md](STATUS.md). Evidence: the 11 group papers in [`Background Docs/`](../../Background%20Docs/README.md) and four translated campaigns (P3HT, SILICA, CDSE, AUPEP).
+> Data model: [ONTOLOGY.md](ONTOLOGY.md) · rules: [docs/rules](../rules/README.md) · current state: [STATUS.md](STATUS.md). Evidence: the 11 group papers in [`Background Docs/`](../../Background%20Docs/README.md) and nine translated campaigns (four reference projects, five generality tests).
 
 ## Purpose
 
@@ -31,19 +31,19 @@ Large raw data (detector images, multi-GB) stay on group storage with path and c
 
 ## Decisions
 
+Rules that follow from a decision are written once, in [docs/rules](../rules/README.md); this table records only the choice.
+
 | # | Decision |
 |---|---|
-| D1 | One ID convention for every entry type, issued by the system; project codes are 4–16 capitals or digits; descriptors encode composition or processing; old identifiers are aliases ([rules](../rules/README.md#identifiers)). |
-| D2 | Every well or vial is a sample. |
-| D3 | Stock solutions are samples with `kind: stock`. |
-| D4 | Reduced data and exports in NOMAD; detector images and multi-GB outputs on group storage with checksums. |
-| D5 | One standard; existing data translated; unknown and not-applicable values blank, never placeholders. |
-| D6 | Simulations are rare; documented with NOMAD's computational practices and referenced from lab entries. |
-| D7 | Every measurement in the community standard NOMAD reads, next to the original ([FORMATS](../rules/FORMATS.md), G4). |
-| D8 | Each sample's entry shows its own data, also when one measurement covers many samples (G5). |
-| D9 | One living upload per campaign, updated in place; private until publication; trials in TEST uploads. |
+| D1 | One system-issued ID per entry ([identifiers](../rules/README.md#identifiers)). |
+| D2 | Every well or vial is a sample; stocks are samples (`kind: stock`). |
+| D4 | Reduced data in NOMAD; detector images and multi-GB outputs on group storage with checksums ([large files](../rules/FORMATS.md#large-files)). |
+| D5 | One standard; old data translated; unknowns blank (G3). |
+| D6 | Simulations: computational entries when NOMAD parses them, otherwise analyses (G6). |
+| D7 | Standard formats next to originals (G4); each sample shows its own data (G5). |
+| D9 | One living upload per campaign, versioned (G8); no trial uploads; private until publication. |
 | D10 | NOMAD complements the laboratory notebook; each points to the other. |
-| D11 | One core schema for every project (G10): no project sections; variables and results are parameters from shared quantity terms, so all projects search together. |
+| D11 | One core schema for every project (G10), frozen between rare releases; project codes and parameter terms are registries beside it. |
 
 ## Open questions
 
@@ -59,16 +59,17 @@ Large raw data (detector images, multi-GB) stay on group storage with path and c
 
 ## Roadmap
 
-**Done:** shared core schema with parameters (G10) and substance structures, toolkit, validator and upload client; rules by technique and standard formats; spreadsheet route; four campaigns live on central NOMAD (manual films, robotic sol–gel, plates with spectroscopy and analyses, peptide-directed Au with synchrotron USAXS), checked against the published figures.
+**Done:** shared core schema with parameters (G10), substance structures, closed-loop decisions and upload versions; toolkit, validator and upload client; rules by technique and standard formats; spreadsheet route; four reference campaigns and five generality tests live on central NOMAD (the last two on the frozen core without a schema change), checked against the published figures.
 
 **Next:**
-1. Review with 3–4 group members; settle Q7–Q13.
-2. Pilot: one active project records its next batches with a workbook into a living upload; measure the effort.
-3. Local Oasis (Docker), then a group Oasis; the schema as a Python plugin (cross-project search, ID minting, Xeuss parser).
+1. Release core 1.0 and publish the schema upload, then the project uploads (STATUS, publication).
+2. Review with 3–4 group members; settle Q7–Q13.
+3. Pilot: one active project records its next batches with a workbook into a living upload; measure the effort.
+4. Local Oasis (Docker), then a group Oasis; the schema as a Python plugin (cross-project search independent of schema uploads, ID minting, Xeuss parser).
 
 **Later:**
-- Iteration and decision records for autonomous loops (translate silver nanoplates, Chiang 2024).
-- Readers for microscopy, DLS, thermal analysis, GPC, NMR and electrochemistry (results as parameters, G10); test the remaining NeXus formats.
+- Readers for DLS, thermal analysis, GPC, NMR and electrochemistry (results as parameters, G10); test the remaining NeXus formats.
+- A shared inventory upload (substances, instruments, protocols) referenced by every project.
 - Label printing, robot step logs, beamtime support.
 - Report NOMAD issues to FAIRmat.
 
