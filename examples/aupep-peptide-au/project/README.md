@@ -9,6 +9,7 @@
 | **Status** | Published |
 | **Publications** | Lachowski et al., *Multivariate analysis of peptide-driven nucleation and growth of Au nanoparticles*, *Digital Discovery* 2022, 1, 427, [10.1039/d2dd00017b](https://doi.org/10.1039/d2dd00017b) |
 | **Related data and code** | [Zenodo 10.5281/zenodo.6588769](https://doi.org/10.5281/zenodo.6588769) (spectra, USAXS, fluorescence, EM, notebooks, OT-2 script); [USAXS liquid sample holder, Zenodo 10.5281/zenodo.5899659](https://doi.org/10.5281/zenodo.5899659) |
+| **Data standard and tools** | PRG ELN core schema, rules and toolkit: [pozzo-research-group/PRG-NOMAD-ELN-Generic](https://github.com/pozzo-research-group/PRG-NOMAD-ELN-Generic) (the core version and toolkit commit of each version are in the campaign entry; the translator that built this upload is in `code/translator/`) |
 
 ## Overview
 

@@ -37,7 +37,7 @@ OUTGOING = Path(sys.argv[4]) if len(sys.argv) > 4 else None   # new or changed f
 SPEC = DATA / 'Spectral_Data'
 FILES = SPEC / 'Spectral_Data_Files'
 SAXS = DATA / 'SAXS_Data'
-B = UploadBuilder(OUT, readme=HERE.parent / 'project/README.md', schema_upload=True,
+B = UploadBuilder(OUT, translator=__file__, readme=HERE.parent / 'project/README.md', schema_upload=True,
                   generated_by='examples/cdse-sonochem/tools/build_upload.py from Zenodo 10.5281/zenodo.7709445.')
 ID = Minter('CDSE')
 core = B.core

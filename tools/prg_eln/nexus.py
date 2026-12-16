@@ -47,6 +47,21 @@ def convert(inputs, reader, nxdl, output):
     return output
 
 
+def convert_afm(spm, output):
+    """A Bruker NanoScope AFM file (with or without its .spm extension) to NXafm. The spm reader needs the
+    extension and an ELN file naming the technique; both are made in a folder next to `output`."""
+    output = Path(output)
+    work = output.parent / f'.{output.stem}_input'
+    work.mkdir(parents=True, exist_ok=True)
+    src = work / (Path(spm).stem + '.spm')
+    shutil.copyfile(spm, src)
+    (work / 'eln.yaml').write_text('experiment_technique: AFM\n')
+    try:
+        return convert([src, work / 'eln.yaml'], 'spm', 'NXafm', output)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
 def definition(nxs):
     """The application definition named in the first NXentry of a NeXus file (None if there is none)."""
     with h5py.File(nxs) as h:

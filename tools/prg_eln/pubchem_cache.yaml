@@ -20,6 +20,11 @@ HEPES:
   formula: C8H18N2O4S
   molar_mass: 238.31
   smiles: C1CN(CCN1CCO)CCS(=O)(=O)O
+acid orange 7:
+  cid: 135442941
+  formula: C16H11N2NaO4S
+  molar_mass: 350.3
+  smiles: C1=CC=C2C(=C1)C=CC(=C2N=NC3=CC=C(C=C3)S(=O)(=O)[O-])O.[Na+]
 ammonium hydroxide:
   cid: 14923
   formula: H5NO
@@ -30,6 +35,11 @@ ascorbic acid:
   formula: C6H8O6
   molar_mass: 176.12
   smiles: C([C@@H]([C@@H]1C(=C(C(=O)O1)O)O)O)O
+brilliant blue FCF:
+  cid: 19700
+  formula: C37H34N2Na2O9S3
+  molar_mass: 792.9
+  smiles: CCN(CC1=CC(=CC=C1)S(=O)(=O)[O-])C2=CC=C(C=C2)C(=C3C=CC(=[N+](CC)CC4=CC(=CC=C4)S(=O)(=O)[O-])C=C3)C5=CC=CC=C5S(=O)(=O)[O-].[Na+].[Na+]
 cadmium acetate:
   cid: 10986
   formula: C4H6CdO4
@@ -55,6 +65,16 @@ ethanol:
   formula: C2H6O
   molar_mass: 46.07
   smiles: CCO
+lithium phenyl(2,4,6-trimethylbenzoyl)phosphinate:
+  cid: 68384915
+  formula: C16H16LiO3P
+  molar_mass: 294.2
+  smiles: '[Li+].CC1=CC(=C(C(=C1)C)C(=O)P(=O)(C2=CC=CC=C2)[O-])C'
+methylene blue:
+  cid: 6099
+  formula: C16H18ClN3S
+  molar_mass: 319.9
+  smiles: CN(C)C1=CC2=C(C=C1)N=C3C=CC(=[N+](C)C)C=C3S2.[Cl-]
 oleic acid:
   cid: 445639
   formula: C18H34O2
@@ -65,6 +85,11 @@ oleylamine:
   formula: C18H37N
   molar_mass: 267.5
   smiles: CCCCCCCC/C=C\CCCCCCCCN
+rhodamine B:
+  cid: 6694
+  formula: C28H31ClN2O3
+  molar_mass: 479.0
+  smiles: CCN(CC)C1=CC2=C(C=C1)C(=C3C=CC(=[N+](CC)CC)C=C3O2)C4=CC=CC=C4C(=O)O.[Cl-]
 selenium:
   cid: 6326970
   formula: Se

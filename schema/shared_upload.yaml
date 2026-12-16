@@ -8,14 +8,16 @@
 # nomad_client.py upload (set upload_id here) or update it with nomad_client.py add. After a schema
 # change, reprocess every upload that uses it. Changes stay additive, as for the core.
 upload_id: oEI2c9aTTye-CJxeR-EBkQ
-# Core version, MAJOR.MINOR.PATCH: MINOR for additive changes (new fields, sections, enum values),
-# PATCH for descriptions only; MAJOR is reserved for a break (not allowed while changes stay additive).
+# Core version, MAJOR.MINOR.PATCH: 1.0.0 is the first version for publication (2026-12-15); after it,
+# MINOR for additive changes (new fields, sections, enum values), PATCH for descriptions only. Nothing is
+# renamed or removed, so entries of earlier versions stay valid under later ones.
 # tools/schema_upload.py records each released version's SHA-256 below and refuses a changed core
 # under a released version; project uploads record the version they were built with (campaign entry).
-version: 0.9.0
+version: 1.0.0
 released:   # version -> SHA-256 of prg_eln.archive.yaml as put on the schema upload
   0.8.0: 5733774ca19e4412dd529218d544a0c8d7a37dd2b365ef1bb3fbf2b49f4104ed
   0.9.0: 770776c94742f714bdae46ca33ce7277736233e858c52db21200caa63147c66e
+  1.0.0: d45680e6eb5a2cfdb64bfbe8b38a2defa40eb06df842ea901a8272cf8cbd4567
 server: https://nomad-lab.eu/prod/v1/api/v1
 files:   # file in the upload's schema/ folder -> its source in this repository (the core only, rule G10)
   prg_eln.archive.yaml: schema/prg_eln.archive.yaml

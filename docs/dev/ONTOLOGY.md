@@ -1,6 +1,6 @@
-# Data model (v0.6)
+# Data model
 
-> The schema is the source of truth: [`schema/prg_eln.archive.yaml`](../../schema/prg_eln.archive.yaml) (core v0.6) and the quantity terms in [`schema/parameters.yaml`](../../schema/parameters.yaml). Projects have no schema files of their own (the former project schemas are in git history before 2026-12-10). Plan: [PLAN.md](PLAN.md); rules: [docs/rules](../rules/README.md).
+> The schema is the source of truth: [`schema/prg_eln.archive.yaml`](../../schema/prg_eln.archive.yaml) (version and checksums in [`schema/shared_upload.yaml`](../../schema/shared_upload.yaml)) and the quantity terms in [`schema/parameters.yaml`](../../schema/parameters.yaml). Projects have no schema files of their own (the former project schemas are in git history before 2026-12-10). Plan: [PLAN.md](PLAN.md); rules: [docs/rules](../rules/README.md).
 
 ## Design choices
 
@@ -23,15 +23,15 @@
 | Protocol | `PRGProtocol` | name, version, step templates, reference |
 | Run | `PRGSynthesisRun` (`Process`) with `PRGProcessStep` | protocol, mode, operator, date, steps, deviations, `run_files`, `code_version` |
 | Measurement | `PRGMeasurement` (`Measurement`) | technique, instrument, samples, container, preparation, dilution, files, settings (`parameters`), `figures`, `nexus_files` + `nexus_definition` (any NeXus standard), `sample_results` |
-| Scattering | `ScatteringCurveMeasurement` + `ScatteringCurveResult` | wavelength, distance, background, reduction, `nexus_file` → NXcanSAS |
-| Spectroscopy | `SpectroscopyMeasurement` + `SpectrumResult` | range, excitation, plate type, overview figure, `nexus_file` → NXoptical_spectroscopy; one result per sample |
+| Scattering | `ScatteringCurveMeasurement` + `ScatteringCurveResult` | wavelength, distance, background, reduction, `nexus_file` → NXcanSAS; conditions of each curve in `values` |
+| Spectroscopy | `SpectroscopyMeasurement` + `SpectrumResult` | range, excitation, plate type, overview figure, `nexus_file` → NXoptical_spectroscopy; one result per sample or per spectrum of a series, its conditions in `values` |
 | Per-sample result (any technique) | `PRGSampleResult` | sample, position, files, values |
 | Analysis | `PRGAnalysis` (`Analysis`) | inputs, software, `code_reference`, parameters, result files, `figures` (model predictions, maps, fits), `decisions` (`PRGDecision` → the sample set proposed or selected next, or stop) |
 | Campaign | `PRGCampaign` (`Entity` + explicit `workflow2`) | goal, project, README, sample sets, publications, related data; `upload_version`, `schema_version` (+ SHA-256, schema upload) and `versions` (v0.9) |
 | Issue | `PRGIssue` (on every entry type) | kind, description, affects, status, resolution |
 | Parameter, alias | `PRGParameter`, `PRGAlias` | quantity, subject, condition, statistic, name, value or text, unit, uncertainty, method, role, source, term IRI / scheme, value |
 
-Not yet implemented: Container as an entity, Iteration and Decision (autonomous loops), typed microscopy and electrochemistry sections. Simulations are NOMAD computational entries referenced from lab entries, not PRG sections.
+Closed loops: each iteration is a sample set; the analysis that chose it carries a `PRGDecision`. Simulations: NOMAD computational entries when NOMAD parses the code's files, otherwise analyses (G6). Not implemented: containers as entities, typed microscopy, electrochemistry and simulation sections, references between uploads (a sample in two projects is recorded twice, linked by alias).
 
 Vocabularies (techniques, step actions, kinds, sources, issue kinds, statistics) are the enums in the core schema; quantity terms are in `schema/parameters.yaml`. Extend them there.
 
@@ -64,7 +64,7 @@ Tested on NOMAD 2.0.2 (central NOMAD); server and upload behaviour: [upload skil
 ## Open modelling questions
 
 1. Container transfers: full history, or current location plus `transfer` steps?
-2. Is `Iteration` needed separately from `PRGSampleSet`?
-3. Which parameters become typed core fields for browser filtering (`total_volume` so far)?
-4. Should relations between lab entries be typed (e.g. "replicates")?
-5. Elements for samples made from volumes or molar concentrations (needs masses or a normalizer).
+2. Which parameters become typed core fields for browser filtering (`total_volume` so far)?
+3. Should relations between lab entries be typed (e.g. "replicates")?
+4. Elements for samples made from volumes or molar concentrations (needs masses or a normalizer).
+5. Shared entries across uploads: one inventory upload for substances, instruments and protocols (and samples used by two projects), referenced as `../uploads/<id>/archive/mainfile/…`; today each upload holds its own copy under the same group-wide lab ID.

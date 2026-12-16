@@ -10,7 +10,7 @@
 | **NOMAD account** | to sign in and to get a token | sign up at [nomad-lab.eu](https://nomad-lab.eu/) |
 | **Access to the uploads** | they are private | ask Lilo to add you to the NOMAD group *Pozzo Research Group*: it can read every group upload |
 | **Python 3.10 or newer** with five packages | to run the examples | `pip install numpy pandas matplotlib h5py jupyter` (or the same with `conda install`) |
-| **This repository** | for the helper `tools/nomad_data.py` | `git clone https://github.com/LiloUW/PRG-NOMAD-ELN-Generic` (ask Lilo for access). Outside the repository, copy `tools/nomad_data.py` next to your notebook. |
+| **This repository** | for the helper `tools/nomad_data.py` | `git clone https://github.com/pozzo-research-group/PRG-NOMAD-ELN-Generic` (ask Lilo for access). Outside the repository, copy `tools/nomad_data.py` next to your notebook. |
 | **A NOMAD access token** | so Python can read private uploads as you | in NOMAD, create a personal access token from your user menu (top right) with read scopes (`entries:read`, `uploads:read`) |
 | **A `.env` file** | keeps the token out of your code | copy `.env.example` to `.env` in the repository root and fill in `NOMAD_TOKEN=…`. `.env` is git-ignored: never commit, share or paste the token. |
 

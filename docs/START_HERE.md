@@ -37,4 +37,4 @@ Before submitting a paper: every figure traces back to samples, recipe and raw d
 3. Get your project code from Lilo and write your project README from the [template](templates/PROJECT_README.md).
 4. Start your campaign workbook with your mentor ([SPREADSHEET.md](SPREADSHEET.md), [NEW_PROJECT.md](NEW_PROJECT.md)).
 
-**One campaign = one living upload**, created once and added to after every batch, never deleted and rebuilt. Uploads stay private until you and Lilo publish them; trials go into uploads named **TEST**. Claude Code can run every step for you.
+**One campaign = one living upload**, created once and added to after every batch, never deleted and rebuilt. Uploads stay private until you and Lilo publish them; there are no trial uploads (central NOMAD allows 10 unpublished uploads per person), so the build checks everything locally first. Claude Code can run every step for you.

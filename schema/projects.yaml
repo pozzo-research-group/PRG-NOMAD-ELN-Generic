@@ -54,3 +54,9 @@ AUTIME:
   lead: K. J. Lachowski
   papers: [10.1021/acs.langmuir.3c01577]
   descriptor: "{peptide}-D{delay:int}"
+
+MEMDIFF:
+  title: Automated long-term membrane diffusion testing (OT-2 H-cell sampling, plate-reader UV-Vis, PEGDA hydrogel membranes, SAXS)
+  lead: C. Benstead
+  papers: [10.1039/d5dd00523j]
+  descriptor: "{membrane}-{dye}-{sample}"

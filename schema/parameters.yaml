@@ -191,6 +191,14 @@ d-spacing:
 correlation length:
   unit: nm
   subject: optional
+power-law exponent:
+  unit: ''
+  subject: required
+  description: Exponent of a power law in a model or fit (e.g. Porod exponent, Lorentzian exponent, Guinier-Porod dimension variable); subject names the term, method the model.
+scattering length density:
+  unit: 1/angstrom^2
+  subject: required
+  description: Scattering length density of the subject for X-rays or neutrons (condition says which, e.g. 'neutrons', 'Cu K-alpha').
 specific surface area:
   unit: m^2/g
   subject: optional
@@ -227,6 +235,10 @@ peak intensity:
   subject: required
   description: Height of a peak in instrument units (counts, absorbance).
   was: {CDSE/pl_peak_intensity: photoluminescence}
+absorptivity:
+  unit: any
+  subject: required
+  description: Absorbance per concentration (and path length) of the subject at a wavelength (condition), e.g. from a calibration; give the unit used.
 absorbance:
   unit: ''
   subject: optional
@@ -297,6 +309,14 @@ fit quality:
   unit: ''
   subject: optional
   description: Goodness-of-fit or quality score as defined by the method (chi-squared, R^2, software score).
+count:
+  unit: ''
+  subject: required
+  description: Number of the subject (samples, particles, spectra, grid points) counted or used, e.g. 'samples below threshold'.
+free energy:
+  unit: kJ/mol
+  subject: required
+  description: Free energy of a process or state (subject, e.g. 'binding of Z2 to Au(111)'), from simulation or experiment; method names how.
 scale factor:
   unit: ''
   subject: optional
