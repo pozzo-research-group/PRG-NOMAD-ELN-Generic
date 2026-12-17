@@ -9,7 +9,7 @@
 | **Status** | Published |
 | **Publications** | Scheiwiller, Mata & Pozzo, *Soft Matter* 2024, 20, 6247, [10.1039/d4sm00495g](https://doi.org/10.1039/d4sm00495g) |
 | **Related data** | Raw data and supplementary figures in the paper's ESI ([10.1039/d4sm00495g](https://doi.org/10.1039/d4sm00495g)) |
-| **Data standard and tools** | PRG ELN core schema, rules and toolkit: [pozzo-research-group/PRG-NOMAD-ELN-Generic](https://github.com/pozzo-research-group/PRG-NOMAD-ELN-Generic) (the core version and toolkit commit of each version are in the campaign entry; the translator that built this upload is in `code/translator/`) |
+| **Data standard and tools** | PRG ELN core schema, rules and toolkit: [pozzo-research-group/PRG-NOMAD-ELN-Generic](https://github.com/pozzo-research-group/PRG-NOMAD-ELN-Generic) (the core version and toolkit commit of each version are in the campaign entry; a copy of the core schema and the registries used (parameter terms, chemicals) are in `schema/`, the translator in `code/translator/`) |
 
 ## Overview
 

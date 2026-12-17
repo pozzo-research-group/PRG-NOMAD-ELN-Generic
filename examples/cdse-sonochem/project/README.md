@@ -9,7 +9,7 @@
 | **Status** | Published |
 | **Publications** | Politi et al., *Digital Discovery* 2023, 2, 1042, [10.1039/d3dd00033h](https://doi.org/10.1039/d3dd00033h) |
 | **Related data and code** | [Zenodo 10.5281/zenodo.7709445](https://doi.org/10.5281/zenodo.7709445) (spectra, SAXS, notebooks); [SHAP analysis](https://github.com/pozzo-research-group/papers/tree/main/qdots); [OT2-DOE](https://doi.org/10.5281/zenodo.24486012); [sonication station](https://github.com/machineagency/sonication_station) |
-| **Data standard and tools** | PRG ELN core schema, rules and toolkit: [pozzo-research-group/PRG-NOMAD-ELN-Generic](https://github.com/pozzo-research-group/PRG-NOMAD-ELN-Generic) (the core version and toolkit commit of each version are in the campaign entry; the translator that built this upload is in `code/translator/`) |
+| **Data standard and tools** | PRG ELN core schema, rules and toolkit: [pozzo-research-group/PRG-NOMAD-ELN-Generic](https://github.com/pozzo-research-group/PRG-NOMAD-ELN-Generic) (the core version and toolkit commit of each version are in the campaign entry; a copy of the core schema and the registries used (parameter terms, chemicals) are in `schema/`, the translator in `code/translator/`) |
 
 ## Overview
 

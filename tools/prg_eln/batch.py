@@ -21,6 +21,7 @@ from .builder import (CORE_SCHEMA, REPO, UploadBuilder, alias, component, issue,
                       subworkflow, task, workflow)
 from .vocabulary import check_parameter, parse_column, terms
 from .ids import PROJECTS, Minter, check, instrument_id, protocol_id, substance_id, ymd
+from .substances import subject_problem
 from .nxcansas import read_columns, read_xsact, write_nxcansas, xsact_to_nxcansas
 from .nxoptical import write_nxoptical
 from .spectra import axis_range, read_biotek, read_plate_columns, spectra_figure, spectrum
@@ -249,6 +250,8 @@ class _Build:
                 if not self.need('chemicals', r, 'substance', 'supplier'):
                     continue
                 sid = substance_id(r['substance'], r['supplier'], r.get('product') or None, r.get('lot') or None)
+                if subject_problem(r['substance']):
+                    self.warn('chemicals', r, subject_problem(r['substance']))
             e = {'m_def': core('PRGSubstance'), 'name': sid, 'lab_id': sid,
                  'source_type': r.get('source_type') or 'purchased'}
             for col, key in (('supplier', 'supplier'), ('product', 'catalog_number'), ('lot', 'lot_number'),

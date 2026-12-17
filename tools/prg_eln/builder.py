@@ -4,8 +4,9 @@ The NOMAD patterns that every project needs, learned on central NOMAD 2.0.1 (doc
 
 - the shared core schema and the project schema are copied into <upload>/schema/;
 - `m_def` uses the raw form ../upload/raw/schema/<file>#<Section>;
-- or, with `schema_upload` (projects on the shared PRG schema upload, schema/shared_upload.yaml), no
-  schema files are copied and `m_def` points into that upload: ../uploads/<id>/raw/schema/<file>#<Section>.
+- or, with `schema_upload` (projects on the shared PRG schema upload, schema/shared_upload.yaml), `m_def`
+  points into that upload: ../uploads/<id>/raw/schema/<file>#<Section>; schema/ then holds only a record (a copy
+  of the core under a name NOMAD does not process, and the registries).
   Then every upload uses the same schema definitions, so NOMAD's search keys agree across projects;
 - every reference uses the processed-archive form ../upload/archive/mainfile/<path>#data
   (the raw form is not resolvable in the GUI and leaves workflow links empty);
@@ -210,6 +211,7 @@ class UploadBuilder:
             shutil.rmtree(self.out / 'schema')
             for f in self.out.rglob('*.archive.yaml'):
                 f.write_text(f.read_text().replace('../upload/raw/schema/', f'../uploads/{self.schema_upload}/raw/schema/'))
+            self._write_schema_record()
         if self.translator:
             self._copy_translator()
         if self.external:
@@ -288,26 +290,42 @@ class UploadBuilder:
         shutil.copy(src, d)
         return str(dest)
 
+    def _write_schema_record(self):
+        """Put a copy of the core schema and the registries the entries use into schema/, so the upload says what it
+        was built with and stays readable without the shared schema upload. The copy is named so that NOMAD does not
+        process it (entries keep pointing at the shared schema upload, rule G10)."""
+        version, sha = core_version()
+        dest = self.out / 'schema'
+        dest.mkdir()
+        shutil.copy(CORE_SCHEMA, dest / f'prg_eln_core_{version}.yaml')
+        for name in ('parameters.yaml', 'projects.yaml', 'substances.yaml', 'shared_upload.yaml'):
+            shutil.copy(REPO / 'schema' / name, dest / name)
+        (dest / 'README.md').write_text(
+            '# Schema and registries of this upload\n\n'
+            f'The entries are defined by the PRG core schema {version}, held in the shared schema upload '
+            f'`{self.schema_upload}` on NOMAD (their `m_def` points there). `prg_eln_core_{version}.yaml` is a copy of '
+            f'that file (`prg_eln.archive.yaml`, SHA-256 `{sha}`, also in `shared_upload.yaml`), not processed by NOMAD; '
+            'to use it as a schema elsewhere, rename it to `prg_eln.archive.yaml`. Registries (not part of the schema): '
+            '`parameters.yaml` (parameter terms), `substances.yaml` (chemical labels, PubChem identities, synonyms), '
+            '`projects.yaml` (project codes). Source: https://github.com/pozzo-research-group/PRG-NOMAD-ELN-Generic\n')
+
     def _copy_translator(self):
         """Put the translator, the toolkit it imports and the registries it reads into code/translator/, so
         the upload records how it was built, also without the repository."""
         dest = self.out / 'code/translator'
         (dest / 'prg_eln').mkdir(parents=True, exist_ok=True)
-        (dest / 'schema').mkdir(parents=True, exist_ok=True)
         shutil.copy(self.translator, dest / self.translator.name)
         for f in sorted((REPO / 'tools/prg_eln').iterdir()):
             if f.suffix in ('.py', '.yaml'):
                 shutil.copy(f, dest / 'prg_eln' / f.name)
-        for name in ('parameters.yaml', 'projects.yaml', 'shared_upload.yaml'):
-            shutil.copy(REPO / 'schema' / name, dest / 'schema' / name)
         (dest / 'README.md').write_text(
             '# How this upload was built\n\n'
             f'`{self.translator.name}` translated the source data into this upload with the group toolkit `prg_eln/` '
-            '(as of this version) and the registries in `schema/` (parameter terms, project codes, core version). '
+            '(as of this version), the core schema and the registries in the upload\'s `schema/` folder. '
             'The campaign entry records the version, date and repository commit of each build; the repository, with '
             'the core schema, rules and documentation, is https://github.com/pozzo-research-group/PRG-NOMAD-ELN-Generic '
             '(commits made before 2026-12-15 are mapped to their public counterparts in docs/dev/commit_map.txt). To rebuild, place '
-            '`prg_eln/` in a `tools/` folder beside a `schema/` folder holding these registries and the core schema, '
+            '`prg_eln/` in a `tools/` folder beside that `schema/` folder (core copy renamed to `prg_eln.archive.yaml`), '
             'and run the translator with the source data (see its docstring).\n')
 
     # ------------------------------------------------- files over the request limit
@@ -380,12 +398,15 @@ def component(system, amount_source, name=None, **amounts):
 
 # ------------------------------------------------------------ small pieces
 def subject_of(substance):
-    """The subject name of a substance for parameters (rule G10): the <substance> part of its PRG_SUB_ ID,
-    from the ID or the entry path, e.g. 'PRG_SUB_HAuCl4-trihydrate_SigmaAldrich' -> 'HAuCl4-trihydrate'."""
+    """The subject name of a substance for parameters (rule G10): its label in schema/substances.yaml, found from the
+    <substance> part of its PRG_SUB_ ID (ID or entry path), e.g. 'PRG_SUB_HAuCl4-trihydrate_SigmaAldrich' -> 'HAuCl4';
+    that part itself for a chemical not yet registered."""
+    from .substances import label_of
     stem = entry_stem(substance) if '/' in substance or substance.endswith('.archive.yaml') else substance
     if not stem.startswith('PRG_SUB_'):
         raise ValueError(f'{substance!r} is not a PRG_SUB_ substance ID')
-    return stem.split('_')[2]
+    part = stem.split('_')[2]
+    return label_of(part) or part
 
 
 def _core_enum(section, quantity):
@@ -469,6 +490,10 @@ def param(name=None, value=None, unit=None, text=None, role=None, source=None, *
         if name is not None and name != built:
             raise ValueError(f'name {name!r} differs from {built!r}, the name built from quantity, subject, condition, statistic')
         name = built
+        from .substances import subject_problem
+        problem = subject_problem(subject) if subject else None
+        if problem:
+            raise ValueError(problem)
     if not name:
         raise ValueError('give quantity (shared schema) or name')
     for field, v in (('role', role), ('source', source)):

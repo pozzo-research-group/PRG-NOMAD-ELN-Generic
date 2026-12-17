@@ -11,7 +11,7 @@ SHAP repository) into PRG ELN entries with the shared toolkit and core schema.
   McSAS fits.
 
 Usage:
-    python build_upload.py <dataset dir (Politi_HT_Sonochemical_MAP_Supplementary_Data)> <SHAP repo dir> <ESI pdf> <output upload dir>
+    python build_upload.py <dataset dir (Politi_HT_Sonochemical_MAP_Supplementary_Data)> <SHAP repo dir> <output upload dir> [<outgoing dir>]
 """
 
 import csv

@@ -15,7 +15,7 @@ Contents of the upload: [project/README.md](project/README.md). Like every proje
 ## How the records were mapped
 
 - **Samples.** Each OT-2 well is a sample named by peptide and concentrations in µM (`PRG_AUPEP_Z2-P40-Au68-H100_20210713`); the OT-2 UID is an alias. Wells without peptide are controls of their batch and keep its peptide name. The UV-Vis series (448) and the USAXS series (240) are different syntheses.
-- **Ingredients.** Planned molar concentrations of peptide, HAuCl4 and HEPES (as ingredients and as design parameters, e.g. *molar concentration of peptide-PZ2*); water is the balance. Peptides are chemical entries with sequence and lipid tail.
+- **Ingredients.** Planned molar concentrations of peptide, HAuCl4 and HEPES (as ingredients and as design parameters, e.g. *molar concentration of PZ2*); water is the balance. Peptides are chemical entries with sequence and lipid tail.
 - **Plate reads.** One entry per synthesis plate (48-well slot 4, 16 wells on slot 5) with a plot of all wells, one result per well and an NXoptical_spectroscopy file. The per-well text files are kept; the water-subtracted absorbance is the signal. Each sample plots its own spectrum.
 - **USAXS.** One entry per curve: the desmeared NXcanSAS file from Igor Pro is converted to the group's `.nxs` and kept with the smeared and background-subtracted files; each sample plots its curve.
 - **Analysis.** The AUTORG table becomes one analysis entry; Rg and its uncertainty are written to each sample (parameter *radius of gyration*, source: derived), with AUTORG's quality and "Aggregated" values as parameters.

@@ -27,6 +27,7 @@ from pathlib import Path
 import h5py
 import matplotlib
 import numpy as np
+import yaml
 
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt  # noqa: E402
@@ -66,8 +67,8 @@ class Nomad:
 
     def samples(self, upload, old_type, legacy):
         """Samples (not stocks) by lab ID, as fields. Converted uploads (rule G10) hold plain PRGSample entries with
-        parameters; `legacy` maps each field this script reads to (parameter name or pattern, conversion[, default]),
-        so the same figures are drawn before and after a conversion."""
+        parameters; `legacy` maps each field this script reads to (parameter name or pattern, or a list of them,
+        conversion[, default]), so the same figures are drawn before and after a conversion or renaming."""
         out = {}
         for e in self.entries(upload, old_type) + self.entries(upload, 'PRGSample'):
             f = e['f']
@@ -78,7 +79,8 @@ class Nomad:
                 for field, (pattern, conv, *default) in legacy.items():
                     if field in f:          # not converted yet: the old field is there
                         continue
-                    hit = [(n, v) for n, v in p.items() if fnmatch.fnmatchcase(n, pattern)]
+                    pats = [pattern] if isinstance(pattern, str) else pattern
+                    hit = [(n, v) for n, v in p.items() if any(fnmatch.fnmatchcase(n, x) for x in pats)]
                     if hit:
                         f[field] = conv(*hit[0])
                     elif default:
@@ -93,17 +95,17 @@ class Nomad:
             return cached.read_bytes()
         req = urllib.request.Request(f'{nc.base_url()}/uploads/{upload}/raw/{urllib.request.quote(path)}',
                                      headers={'Authorization': f'Bearer {self.token}'})
-        for attempt in range(8):
+        for attempt in range(12):     # central NOMAD's rate limit can last minutes: back off up to ~13 min in all
             try:
                 with urllib.request.urlopen(req, timeout=300) as r:
                     data = r.read()
                 break
             except urllib.error.HTTPError as e:
-                if e.code not in (429, 500, 502, 503, 504) or attempt == 7:
+                if e.code not in (429, 500, 502, 503, 504) or attempt == 11:
                     raise
-                time.sleep(float(e.headers.get('Retry-After') or 5 * (attempt + 1)))
+                time.sleep(max(float(e.headers.get('Retry-After') or 0), 10 * (attempt + 1)))
             except (ConnectionError, TimeoutError, urllib.error.URLError, http.client.HTTPException):
-                if attempt == 7:
+                if attempt == 11:
                     raise
                 time.sleep(5 * (attempt + 1))
         cached.parent.mkdir(parents=True, exist_ok=True)
@@ -111,8 +113,8 @@ class Nomad:
         return data
 
     def nexus(self, upload, paths):
-        """Download NeXus files (3 at a time, to stay under the server's rate limit); {path: h5py.File}."""
-        with ThreadPoolExecutor(3) as ex:
+        """Download NeXus files (2 at a time, to stay under the server's rate limit); {path: h5py.File}."""
+        with ThreadPoolExecutor(2) as ex:
             blobs = dict(zip(paths, ex.map(lambda p: self.raw(upload, p), paths)))
         return {p: h5py.File(io.BytesIO(b), 'r') for p, b in blobs.items()}
 
@@ -142,7 +144,12 @@ def parameters(f):
 
 
 VALUE = lambda n, v: v   # noqa: E731
-# Fields read below -> parameters of converted uploads (schema/parameters.yaml)
+# Peptides of the chemical registry (subjects since version 5; before: 'peptide-<name>')
+PEPTIDES = [k for k, e in (yaml.safe_load((Path(__file__).resolve().parents[1] / 'schema/substances.yaml').read_text()) or {}).items()
+            if e.get('sequence_type') == 'peptide']
+PEPTIDE_CONC = ['molar concentration of peptide-*'] + [f'molar concentration of {k}' for k in PEPTIDES]
+# Fields read below -> parameters of converted uploads (schema/parameters.yaml); '?' spans the version 5 renaming
+# of subjects to chemical labels ('cadmium-acetate' -> 'cadmium acetate')
 LEGACY = {
     'P3HT': {'press_temperature': ('temperature (press)', VALUE),
              'cp_weight_percent': ('mass fraction of RRa-P3HT', lambda n, v: v * 100),
@@ -150,10 +157,10 @@ LEGACY = {
     'SILICA': {'teos_volume_fraction': ('volume fraction of TEOS', VALUE),
                'ethanol_volume_fraction': ('volume fraction of ethanol', VALUE),
                'ctab_concentration': ('mass concentration of CTAB', VALUE),
-               'f127_concentration': ('mass concentration of Pluronic-F127', VALUE)},
-    'CDSE': {'cd_acetate_concentration': ('molar concentration of cadmium-acetate', VALUE),
+               'f127_concentration': ('mass concentration of Pluronic?F127', VALUE)},
+    'CDSE': {'cd_acetate_concentration': ('molar concentration of cadmium?acetate', VALUE),
              'se_concentration': ('molar concentration of selenium', VALUE),
-             'oleic_acid_concentration': ('molar concentration of oleic-acid', VALUE),
+             'oleic_acid_concentration': ('molar concentration of oleic?acid', VALUE),
              'oleylamine_concentration': ('molar concentration of oleylamine', VALUE),
              'sonicated': ('treatment (sonication)', lambda n, v: v == 'yes'),
              'replicate': ('replicate number', lambda n, v: int(v)),
@@ -161,9 +168,9 @@ LEGACY = {
              'abs_mean_300_340nm': ('absorbance (mean 300-340 nm)', VALUE),
              'pl_peak_wavelength': ('peak wavelength of photoluminescence (excitation 325 nm)', VALUE),
              'pl_peak_intensity': ('peak intensity of photoluminescence (diluted 1:100)', VALUE)},
-    'AUPEP': {'peptide_concentration': ('molar concentration of peptide-*', VALUE),
-              'peptide': ('molar concentration of peptide-*', lambda n, v: n.split('peptide-', 1)[1]),
-              'haucl4_concentration': ('molar concentration of HAuCl4-trihydrate', VALUE),
+    'AUPEP': {'peptide_concentration': (PEPTIDE_CONC, VALUE),
+              'peptide': (PEPTIDE_CONC, lambda n, v: n.split(' of ', 1)[1].removeprefix('peptide-')),
+              'haucl4_concentration': (['molar concentration of HAuCl4-trihydrate', 'molar concentration of HAuCl4'], VALUE),
               'hepes_concentration': ('molar concentration of HEPES', VALUE),
               'guinier_rg': ('radius of gyration', VALUE)},
 }

@@ -23,3 +23,8 @@ trials/
 # Workbook builds: generated upload folders and outgoing batches
 examples/*/workbook/upload/
 outgoing/
+
+# Laboratory inventory exports (personal data) never enter git; cleaned inventories live in the private PRG-chemical-inventory repository
+Background Docs/*.csv
+Background Docs/*.xlsx
+tools/prg_eln/.pubchem_lookup_cache.*

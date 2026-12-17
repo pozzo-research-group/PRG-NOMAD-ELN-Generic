@@ -1,11 +1,12 @@
 # Status
 
-> **Last updated:** 2026-12-15. Read first when resuming; update when uploads or findings change. History is in git; this page holds the current state only. Plan: [PLAN.md](PLAN.md) · model: [ONTOLOGY.md](ONTOLOGY.md) · agents: [CLAUDE.md](../../CLAUDE.md).
+> **Last updated:** 2026-12-17. Read first when resuming; update when uploads or findings change. History is in git; this page holds the current state only. Plan: [PLAN.md](PLAN.md) · model: [ONTOLOGY.md](ONTOLOGY.md) · agents: [CLAUDE.md](../../CLAUDE.md).
 
 ## Current state
 
-- **Core 1.0.0** (2026-12-15) is the version for publication, live on the shared schema upload; its SHA-256 is recorded in `schema/shared_upload.yaml`, and the tools refuse a changed core under a released version. Every upload is on it: 4 reference projects (P3HT, SILICA, CDSE, AUPEP) and 4 generality tests (AGPLATE, AUPHASE, AUTIME, MEMDIFF; the JCIS paper was skipped, no public data). Each upload carries the translator, toolkit and registries that built it (`code/translator/`).
-- 1.0.0 added, over 0.9.0: `values` on `SpectrumResult` and `ScatteringCurveResult` (time series in one measurement), 14 techniques, the alias scheme `lab ID in another upload`, the source `literature`, cleaner descriptions. Terms added beside it: `count`, `power-law exponent`, `free energy`, `absorptivity`, `scattering length density`. Review: [below](#review-for-version-10).
+- **Core 1.0.0** (2026-12-15) is the version for publication, live on the shared schema upload; its SHA-256 is recorded in `schema/shared_upload.yaml`, and the tools refuse a changed core under a released version. Every upload is on it: 4 reference projects (P3HT, SILICA, CDSE, AUPEP) and 4 generality tests (AGPLATE, AUPHASE, AUTIME, MEMDIFF; the JCIS paper was skipped, no public data). Each upload carries the translator and toolkit that built it (`code/translator/`) and, from version 5, a copy of the core and the registries it uses (`schema/`).
+- **Across schema versions:** published projects stay on 1.0 and are never converted; a later core goes into a new schema upload, additive only, so 1.0 entries stay valid. Lab IDs, entry types, the API and `tools/nomad_data.py` (field paths, parameter names) work across versions; only the GUI's custom-field filters are bound to one schema upload (expected, untested).
+- **Chemicals** (2026-12-17): `schema/substances.yaml` gives each chemical the projects use one label, its PubChem identity and synonyms (40 chemicals from 56 project substances); parameter subjects use the label (G10) and `param()` refuses a synonym. It is built from the uploads and the lab inventories, which are kept with the full registry (666 chemicals, 272 marked `review`) in the private repository `pozzo-research-group/PRG-chemical-inventory` (UW, 2026-12-17; UNSW to come). The exports have no supplier or lot.
 - Each upload is versioned (`versions.yaml`, G8); its campaign entry names the core version and checksum.
 - 9 of the 10 unpublished uploads allowed on central NOMAD are in use (8 projects and the schema upload): publish before starting more.
 
@@ -28,7 +29,7 @@ All are shared with the NOMAD group *Pozzo Research Group* (`X2hT6WMbRva0v-AZqKA
 
 ## Validation against the papers
 
-`tools/reproduce_paper_figures.py` redraws key published figures from NOMAD data only; all match, also after the G10 conversion ([report](https://claude.ai/artifact/SvmwWGmhbBLt6RcR9Ks27Z)). Run it as a baseline before changing an upload (about 5 minutes).
+`tools/reproduce_paper_figures.py` redraws key published figures from NOMAD data only; all match, also after the G10 conversion and version 5 (2026-12-17) ([report](https://claude.ai/artifact/SvmwWGmhbBLt6RcR9Ks27Z)). Run it as a baseline before changing an upload (about 5 minutes).
 
 - CdSe peak positions agree with the spectra only as loosely as in the source files (UV-Vis 59 %, PL 45 % within 3 nm): that is the paper's peak picking.
 - P3HT has no SAXS of pure PS-PI-PS (paper Fig. 10a shows it). The check reads search fields and NeXus files, not sample-page figures.
@@ -47,7 +48,8 @@ All are shared with the NOMAD group *Pozzo Research Group* (`X2hT6WMbRva0v-AZqKA
 | MEMDIFF | Zenodo 10.5281/zenodo.17238337 (CC BY 4.0) | 65 (SAXS EDF images) | yes (dataset `8MtR7WdcSNWciZDFq3vqPw`) |
 
 Order (the PI publishes in the GUI; publishing cannot be undone):
-1. Done 2026-12-15: core 1.0.0 released; every upload rebuilt, added and reprocessed (now version 3: translator in `code/translator/`, READMEs name the public copies of group-storage files), entry IDs unchanged, 0 errors; final names, descriptions, references and one dataset each; all shared with the group; published figures redrawn from NOMAD data match.
+1. Done 2026-12-15: core 1.0.0; every upload at version 4 (translator in `code/translator/`, public repository, public copies of group-storage files named), entry IDs unchanged, 0 errors; final names, descriptions, references, one dataset each, shared with the group; published figures redrawn from NOMAD data match.
+   Done 2026-12-17: **version 5** of all eight added (subjects as chemical labels, model terms without symbols; a `schema/` folder with a copy of the core, not processed, and the registries used; `code/translator/schema/` removed); 0 errors, entry IDs unchanged (`nomad_reports/*_v5.json`).
 2. Confirm licences (P3HT ESI, CDSE SHAP files, the `papers` repository) and read the READMEs (frozen at publication).
 3. Publish the schema upload first (published entries probably need it published; untested). Later core versions go into a new schema upload.
 4. Publish each project (no embargo), then `nomad_client.py doi "<dataset name>"` where no DOI exists elsewhere. Later data go into new uploads.
@@ -63,17 +65,6 @@ Projects beyond the four references test whether schema, rules and tools fit the
 | AUTIME (timed intervention; in situ SAXS and UV-Vis, AFM, DLS, MD) | `0TJxcoV7TtOC-1FCmGfAlw` | first test on the frozen core: no change. Simulations NOMAD cannot parse are analyses; a sample in two projects is recorded twice with an alias; spectra time series need one measurement per time point (no per-spectrum values) |
 | MEMDIFF (H-cell diffusion tests, plate reader, SAXS) | `OnL75FP4TB-zruUsOF9zXg` | frozen core, no change: a new technique fits `PRGMeasurement` (`other`) with typed per-aliquot results |
 
-## Review for version 1.0
-
-Findings of the review of 2026-12-15 (ontology, schema, documents; the remaining papers):
-
-1. **Schema (released as 1.0.0):** `SpectrumResult` and `ScatteringCurveResult` lacked `values`, unlike `PRGSampleResult`, so time series needed one measurement per time point (AUTIME kinetics; TR-SANS in the JCIS paper); enumerations lacked values the tests needed. Existing uploads keep their structure (AUTIME's series stay one entry per time point).
-2. **Across schema versions:** published projects stay on 1.0 and are never converted; a later version goes into a new schema upload, additive only (no field renamed or removed), so 1.0 entries are valid later data. Lab IDs, entry types, text, elements, the API and `tools/nomad_data.py` (queries by field path and parameter name) work across versions; only the GUI's custom-field filters are bound to one schema upload and split (expected, untested). Hence a broad 1.0 and few releases; the fix for GUI filters is the schema as a plugin on an Oasis.
-3. **Provenance:** the translators of AGPLATE, AUPHASE, AUTIME and MEMDIFF stay in the git-ignored `trials/`, but every upload now carries its translator, the toolkit and the registries (`code/translator/`), and its campaign the version history.
-4. **Group-storage files** (SEM TIFFs, EDF images, MD trajectories): all have a public copy (Zenodo or GitHub); before publishing, each upload names it (FORMATS, large files; `UploadBuilder.keep(public_copy=…)`).
-5. **Remaining papers:** Chiang 2025 (silica-lipid-DNA) brings HOOMD-blue simulations (analysis entries), DNA with cholesterol (`sequence_modifications`), multi-step assemblies (`derived_from`), Phenom SEM-STEM (no NXem reader: issue); Vaddi 2023 (metric phase maps) reanalyses external data (analysis inputs named by DOI); JCIS 2025 (TR-SANS of lipid nanoparticles) needs its data first, then time-resolved results and SLDs (term added).
-6. **Documents:** stale statements on TEST uploads, simulations and versions removed; rules for translated data in one place; PLAN decisions point to the rules.
-
 ## Open items
 
 1. **Search:** a parameter's name and value are filtered separately; name+value conditions use `search(params=…)` in `tools/nomad_data.py`. Full fix: schema as a plugin on a group Oasis.
@@ -81,13 +72,14 @@ Findings of the review of 2026-12-15 (ontology, schema, documents; the remaining
 3. **Elements:** samples defined by volumes or molar concentrations get no elements.
 4. **Workbook route:** deleted rows stay in NOMAD; per-container arrays only for spectroscopy; not yet piloted with a student.
 5. **Not yet exercised:** NXstm, NXraman, NXellipsometry, NXxps, NXxrd; viewing by a second group member.
-6. **Shared entries:** substances, instruments and protocols are copied into each upload under the same lab ID (no references between uploads).
-7. **Git history** holds ~42 MB of old upload folders and ~140 MB of papers; rewriting it needs agreement.
+6. **Shared entries:** substances, instruments and protocols are copied into each upload under the same lab ID (no references between uploads); `schema/substances.yaml` ties them by label.
+7. **Chemical registry:** polymers of one CAS and PubChem compound (PEGDA of Mn 250 to 20k, the poloxamers) are one inventory entry; PEGDA 700 (MEMDIFF) is not yet linked to its inventory bottle. The 272 `review` entries need a check.
+8. **Remaining papers** (if uploaded): Chiang 2025 brings HOOMD-blue simulations (analyses), cholesterol-DNA (`sequence_modifications`), Phenom SEM-STEM (no NXem reader); Vaddi 2023 reanalyses external data (inputs by DOI); JCIS 2025 needs its data first (time-resolved results fit core 1.0).
 
 ## Next steps
 
 1. Publication: the schema upload first, then the projects (steps above).
-3. Review with the group; pilot one active project with a workbook; local Oasis, then the schema as a plugin ([central NOMAD vs Oasis](https://claude.ai/artifact/TYyzmU2gB8sFCdZja5Qnr6)).
+2. Review with the group; pilot one active project with a workbook; local Oasis, then the schema as a plugin ([central NOMAD vs Oasis](https://claude.ai/artifact/TYyzmU2gB8sFCdZja5Qnr6)).
 
 ## Environment
 

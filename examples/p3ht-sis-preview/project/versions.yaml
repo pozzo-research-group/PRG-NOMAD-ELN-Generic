@@ -18,3 +18,15 @@
   schema: 1.0.0
   commit: 6324da3+changes
   changes: The translator snapshot (code/translator/schema) records the released 1.0.0 checksum.
+- version: 4
+  date: '2026-12-15'
+  schema: 1.0.0
+  commit: 19b6954
+  changes: README and code/translator point to the public repository https://github.com/pozzo-research-group/PRG-NOMAD-ELN-Generic
+    (core schema, rules, toolkit).
+- version: 5
+  date: '2026-12-17'
+  schema: 1.0.0
+  commit: 19b6954+changes
+  changes: 'New schema/ folder: a copy of core 1.0.0 (not processed) and the registries used (parameter
+    terms, chemicals), so the upload says what it was built with.'

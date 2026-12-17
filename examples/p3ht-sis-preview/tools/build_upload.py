@@ -10,7 +10,7 @@ specific to these records comes from the shared toolkit (tools/prg_eln) and core
   - records what the old records leave open as issues (data rule G7)
 
 Usage:
-    python build_upload.py <ESI RawData dir> <ESI pdf> <output upload dir>
+    python build_upload.py <ESI RawData dir> <output upload dir>
 """
 
 import csv

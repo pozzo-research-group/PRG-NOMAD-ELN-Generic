@@ -9,7 +9,7 @@
 | **Status** | Published |
 | **Publications** | Pelkie, Yung, Wylie & Pozzo, *Digital Discovery* 2025, 4, 3018, [10.1039/d5dd00274e](https://doi.org/10.1039/d5dd00274e) |
 | **Related data and code** | Dataset and code: [Zenodo 10.5281/zenodo.16994907](https://doi.org/10.5281/zenodo.16994907), [GitHub automated-mesoporous-silica](https://github.com/pozzo-research-group/automated-mesoporous-silica); hardware: [Science-Jubilee](https://science-jubilee.readthedocs.io/), [AFL sample loader](https://github.com/pozzo-research-group/AFL-sample-loader) |
-| **Data standard and tools** | PRG ELN core schema, rules and toolkit: [pozzo-research-group/PRG-NOMAD-ELN-Generic](https://github.com/pozzo-research-group/PRG-NOMAD-ELN-Generic) (the core version and toolkit commit of each version are in the campaign entry; the translator that built this upload is in `code/translator/`) |
+| **Data standard and tools** | PRG ELN core schema, rules and toolkit: [pozzo-research-group/PRG-NOMAD-ELN-Generic](https://github.com/pozzo-research-group/PRG-NOMAD-ELN-Generic) (the core version and toolkit commit of each version are in the campaign entry; a copy of the core schema and the registries used (parameter terms, chemicals) are in `schema/`, the translator in `code/translator/`) |
 
 ## Overview
 

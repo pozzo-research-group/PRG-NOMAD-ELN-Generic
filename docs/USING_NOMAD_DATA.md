@@ -10,7 +10,7 @@
 | **NOMAD account** | to sign in and to get a token | sign up at [nomad-lab.eu](https://nomad-lab.eu/) |
 | **Access to the uploads** | they are private | ask Lilo to add you to the NOMAD group *Pozzo Research Group*: it can read every group upload |
 | **Python 3.10 or newer** with five packages | to run the examples | `pip install numpy pandas matplotlib h5py jupyter` (or the same with `conda install`) |
-| **This repository** | for the helper `tools/nomad_data.py` | `git clone https://github.com/pozzo-research-group/PRG-NOMAD-ELN-Generic` (ask Lilo for access). Outside the repository, copy `tools/nomad_data.py` next to your notebook. |
+| **This repository** | for the helper `tools/nomad_data.py` | `git clone https://github.com/pozzo-research-group/PRG-NOMAD-ELN-Generic` (public). Outside the repository, copy `tools/nomad_data.py` next to your notebook. |
 | **A NOMAD access token** | so Python can read private uploads as you | in NOMAD, create a personal access token from your user menu (top right) with read scopes (`entries:read`, `uploads:read`) |
 | **A `.env` file** | keeps the token out of your code | copy `.env.example` to `.env` in the repository root and fill in `NOMAD_TOKEN=…`. `.env` is git-ignored: never commit, share or paste the token. |
 
@@ -66,7 +66,7 @@ The helper [`tools/nomad_data.py`](../tools/nomad_data.py) gives these functions
 |---|---|
 | `find(upload_id, entry_type)` | every entry of one type as a dict of its fields, e.g. `find(UPLOADS["P3HT"], "PRGSample")` (all samples) |
 | `search(entry_type=…, field=value, …)` | the same, from all group uploads at once, e.g. `search(kind="stock")` (stock solutions of every project) |
-| `search(params={name: condition})` | entries whose parameters match by name and value, e.g. `search(params={"pH": (">", 7)})`; names from [`schema/parameters.yaml`](../schema/parameters.yaml), units converted: `(">=", 50, "umol/L")`; patterns: `"molar concentration of peptide-*"` |
+| `search(params={name: condition})` | entries whose parameters match by name and value, e.g. `search(params={"pH": (">", 7)})`; names from [`schema/parameters.yaml`](../schema/parameters.yaml), units converted: `(">=", 50, "umol/L")`; patterns: `"molar concentration of Z2*"`; a chemical may be named by a synonym (`AgNO3`) |
 | `with_parameters(fields)` | the fields plus one key per parameter name, for tables: `pd.DataFrame(with_parameters(s) for s in find(…))` |
 | `items(fields, "components", "name")` | the values of a repeated part, e.g. a sample's ingredients |
 | `nexus(upload_id, path)` | a data file (e.g. a measurement's `nexus_file`), opened with `h5py` |
@@ -219,7 +219,7 @@ import numpy as np, pandas as pd
 import matplotlib.pyplot as plt
 
 upload = UPLOADS["CDSE"]
-conc = [f"molar concentration of {c}" for c in ("cadmium-acetate", "selenium", "oleic-acid", "oleylamine")]
+conc = [f"molar concentration of {c}" for c in ("cadmium acetate", "selenium", "oleic acid", "oleylamine")]
 ab = "peak wavelength of absorbance (first excitonic peak)"
 pl = "peak wavelength of photoluminescence (excitation 325 nm)"
 pli = "peak intensity of photoluminescence (diluted 1:100)"

@@ -23,7 +23,7 @@ SILICA:
   title: Automated sol-gel synthesis of mesoporous silica with integrated SAXS
   lead: B. Pelkie
   papers: [10.1039/d5dd00274e]
-  descriptor: "T{volume fraction of TEOS:pct}-N{volume fraction of ammonium-hydroxide:pct}-E{volume fraction of ethanol:pct}-C{mass concentration of CTAB:sig}-F{mass concentration of Pluronic-F127:sig}"
+  descriptor: "T{volume fraction of TEOS:pct}-N{volume fraction of ammonium hydroxide:pct}-E{volume fraction of ethanol:pct}-C{mass concentration of CTAB:sig}-F{mass concentration of Pluronic F127:sig}"
 
 CDSE:
   title: Sonochemical high-throughput synthesis of CdSe nanocrystals with optical and SAXS screening
