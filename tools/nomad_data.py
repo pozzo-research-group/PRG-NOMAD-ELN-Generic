@@ -94,7 +94,7 @@ def _column(fields, prefix, key):
 
 
 def _quantity_of(pattern):
-    """The quantity part of a parameter name or pattern: 'molar concentration of peptide-*' -> 'molar concentration'."""
+    """The quantity part of a parameter name or pattern: 'molar concentration of Z2*' -> 'molar concentration'."""
     head = re.split(r"[*?\[]", pattern)[0]
     return head.rsplit(" of ", 1)[0].strip() if " of " in head else head.split(" (")[0].strip()
 

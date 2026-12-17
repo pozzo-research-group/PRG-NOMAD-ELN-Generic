@@ -21,8 +21,7 @@ from prg_eln.batch import descriptor_from_template  # noqa: E402
 from prg_eln.ids import PROJECTS  # noqa: E402
 from prg_eln.nxcansas import read_xsact  # noqa: E402
 
-DATA = ('../../../Background Docs/2025_DigitalDiscovery_Pelkie_Automated-Sol-Gel-Silica-SAXS/data/'
-        'zenodo-16994907_automated-mesoporous-silica_data-and-code/automated-mesoporous-silica-main')
+DATA = '../source_data/automated-mesoporous-silica-main'   # downloaded source data (example README)
 ROOT = (HERE / DATA).resolve()
 BATCH = 'synthesis_experiment_files/batch_synthesis'
 CONST = json.load(open(ROOT / BATCH / 'Mesoporous_constants_APS_batch.json'))

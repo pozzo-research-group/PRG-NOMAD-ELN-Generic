@@ -33,8 +33,9 @@ Contents of the upload: [project/README.md](project/README.md). Like every proje
 
 ## Rebuild and check
 
+Source data (not in git): download [Zenodo 10.5281/zenodo.6588769](https://doi.org/10.5281/zenodo.6588769) and unzip it into `source_data/`, giving `source_data/Data_Share/`. From this folder:
+
 ```bash
-DATA="../../Background Docs/2022_DigitalDiscovery_Lachowski_Peptide-Driven-AuNP-Nucleation/data/zenodo-6588769_AuNP-peptides_UVVis-Fluor-USAXS-EM/Data_Share"
-python tools/build_upload.py "$DATA" upload
+python tools/build_upload.py source_data/Data_Share upload
 python ../../tools/validate_upload.py upload /tmp/aupep-processed   # checks a local copy with the shared schema
 ```

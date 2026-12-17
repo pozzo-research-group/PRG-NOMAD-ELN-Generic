@@ -33,9 +33,9 @@ Contents of the upload: [project/README.md](project/README.md). It is the refere
 
 ## Rebuild and check
 
+Source data (not in git), in `source_data/`: [Zenodo 10.5281/zenodo.7709445](https://doi.org/10.5281/zenodo.7709445) unzipped (`Politi_HT_Sonochemical_MAP_Supplementary_Data/`) and the SHAP notebooks folder [`qdots/` of pozzo-research-group/papers](https://github.com/pozzo-research-group/papers/tree/779bcf9d772b81d35d418272b01c5c0d3c5c6266/qdots) (commit 779bcf9). From this folder:
+
 ```bash
-DATA="../../Background Docs/2023_DigitalDiscovery_Politi_Sonochemical-CdSe-Nanocrystals"
-python tools/build_upload.py "$DATA/data/zenodo-7709445_CdSe_UVVis-PL-SAXS/Politi_HT_Sonochemical_MAP_Supplementary_Data" \
-    "$DATA/data/github-papers_qdots" upload
+python tools/build_upload.py source_data/Politi_HT_Sonochemical_MAP_Supplementary_Data source_data/qdots upload
 python ../../tools/validate_upload.py upload /tmp/cdse-processed
 ```
