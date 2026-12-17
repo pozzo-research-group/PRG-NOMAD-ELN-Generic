@@ -8,7 +8,7 @@ We keep every sample, recipe and measurement in **NOMAD** (FAIRmat's materials d
 
 | Thing | In NOMAD | Example |
 |---|---|---|
-| A chemical | **substance**, down to the lot | `PRG_SUB_TEOS_Aldrich_WXBC2231V` |
+| A chemical | **substance**, down to the lot, named by its label in `schema/substances.yaml` (same in every project) | `PRG_SUB_TEOS_Aldrich_WXBC2231V` |
 | Anything you make (stock, intermediate, final) | **sample**; its page shows all its data | `PRG_P3HT_RRa-05wt-150C_20230816` |
 | Making it | **run**, with protocol and steps | casting, pressing, robot synthesis |
 | Characterizing it | **measurement**, with files in a standard format | a SAXS curve, a plate read |

@@ -57,6 +57,9 @@ def check_parameter(p):
         problems.append(f'parameter {label!r}: quantity {q!r} needs a subject (what it is of)')
     if need == 'none' and subject:
         problems.append(f'parameter {label!r}: quantity {q!r} takes no subject (use condition)')
+    from .substances import subject_problem
+    if subject and subject_problem(subject):
+        problems.append(f'parameter {label!r}: {subject_problem(subject)}')
     if statistic and statistic not in STATISTICS:
         problems.append(f'parameter {label!r}: statistic {statistic!r} is not one of {", ".join(STATISTICS)}')
     want_name = parameter_name(q, subject, p.get('condition'), statistic)

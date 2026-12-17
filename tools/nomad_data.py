@@ -21,7 +21,8 @@ import h5py
 
 API = os.environ.get("NOMAD_URL", "https://nomad-lab.eu/prod/v1/api/v1").rstrip("/")
 UPLOADS = {"P3HT": "SCae7mfrS02QjOTpa7FbWQ", "SILICA": "ulsP0I3gQvutNuHFzPZasA", "CDSE": "1xHgeAkORv2n8KqLaOWyVg",
-           "AUPEP": "16CgxmDVSsCFqUTAlCRpAQ"}
+           "AUPEP": "16CgxmDVSsCFqUTAlCRpAQ", "AGPLATE": "bUq2_BXsRY2KCip9n2EbDA", "AUPHASE": "s_ekv-DCRn-54qNc0-ebVg",
+           "AUTIME": "0TJxcoV7TtOC-1FCmGfAlw", "MEMDIFF": "OnL75FP4TB-zruUsOF9zXg"}
 
 
 def _token():
@@ -129,11 +130,14 @@ def search(entry_type=None, uploads=None, owner="shared", params=None, **where):
         search(params={"pH": (">", 7)})                                        # pH above 7
         search(params={"molar concentration of HAuCl4": (">=", 50, "umol/L")}) # converted to the entry's unit
         search(params={"treatment (sonication)": "yes", "replicate number": 1})  # equal to a text or number
-        search(params={"molar concentration of peptide-*": (">", 50, "umol/L")})  # any peptide (* ? [] patterns)
+        search(params={"molar concentration of Z2*": (">", 50, "umol/L")})  # Z2 and its variants (* ? [] patterns)
+    A chemical may be named by any synonym in schema/substances.yaml ("AgNO3" finds "silver nitrate"),
+    when the repository and PyYAML are at hand.
     NOMAD's search keeps a parameter's name and value apart, so NOMAD returns every entry that has
     these names and the pairs are checked here."""
+    params = {_standard_name(n): c for n, c in (params or {}).items()}
     conditions = []
-    for name in params or {}:   # narrow on the server; names and values are paired below
+    for name in params:   # narrow on the server; names and values are paired below
         conditions.append({"search_quantities": {"str_value.keyword": _quantity_of(name) if _WILD.search(name) else name}})
     if uploads:
         conditions.append({"upload_id:any": list(uploads)})
@@ -151,6 +155,37 @@ def search(entry_type=None, uploads=None, owner="shared", params=None, **where):
 
 
 _WILD = re.compile(r"[*?\[]")
+
+
+def _standard_name(name):
+    """A parameter name with its chemical subject replaced by the registered label, if the registry is at hand."""
+    m = re.fullmatch(r"(.+? of )(.+?)( stock)?( \(.*\))?", name)
+    labels = _chemical_labels()
+    if not m or not labels or _WILD.search(m.group(2)):
+        return name
+    label = labels.get(re.sub(r"[^a-z0-9]", "", m.group(2).lower()))
+    return m.group(1) + label + (m.group(3) or "") + (m.group(4) or "") if label else name
+
+
+_LABELS = None
+
+
+def _chemical_labels():
+    """{normalized name or synonym: label} from schema/substances.yaml ({} without the repository or PyYAML)."""
+    global _LABELS
+    if _LABELS is None:
+        _LABELS = {}
+        f = Path(__file__).resolve().parents[1] / "schema/substances.yaml"
+        try:
+            import yaml
+            reg = yaml.safe_load(f.read_text()) or {}
+        except (ImportError, OSError):
+            return _LABELS
+        for label, e in reg.items():
+            for n in [label, e.get("name"), *(e.get("synonyms") or [])]:
+                if n:
+                    _LABELS.setdefault(re.sub(r"[^a-z0-9]", "", str(n).lower()), label)
+    return _LABELS
 
 
 def _any_match(have, name, cond):

@@ -9,7 +9,7 @@
 | **Status** | Published |
 | **Publications** | Lachowski et al., *Multivariate analysis of peptide-driven nucleation and growth of Au nanoparticles*, *Digital Discovery* 2022, 1, 427, [10.1039/d2dd00017b](https://doi.org/10.1039/d2dd00017b) |
 | **Related data and code** | [Zenodo 10.5281/zenodo.6588769](https://doi.org/10.5281/zenodo.6588769) (spectra, USAXS, fluorescence, EM, notebooks, OT-2 script); [USAXS liquid sample holder, Zenodo 10.5281/zenodo.5899659](https://doi.org/10.5281/zenodo.5899659) |
-| **Data standard and tools** | PRG ELN core schema, rules and toolkit: [pozzo-research-group/PRG-NOMAD-ELN-Generic](https://github.com/pozzo-research-group/PRG-NOMAD-ELN-Generic) (the core version and toolkit commit of each version are in the campaign entry; the translator that built this upload is in `code/translator/`) |
+| **Data standard and tools** | PRG ELN core schema, rules and toolkit: [pozzo-research-group/PRG-NOMAD-ELN-Generic](https://github.com/pozzo-research-group/PRG-NOMAD-ELN-Generic) (the core version and toolkit commit of each version are in the campaign entry; a copy of the core schema and the registries used (parameter terms, chemicals) are in `schema/`, the translator in `code/translator/`) |
 
 ## Overview
 
@@ -71,6 +71,6 @@ Logarithmically spaced levels. The UV-Vis series is a 4 × 4 × 4 grid per pepti
 
 Open the campaign entry for the workflow graph: batches, plate reads, USAXS curves and the Guinier analysis. Each plate read plots every well's spectrum; each sample shows its own spectrum or USAXS curve and, where AUTORG gave one, its radius of gyration (parameter *radius of gyration*). When using these data, cite the paper and the Zenodo dataset ([10.5281/zenodo.6588769](https://doi.org/10.5281/zenodo.6588769)).
 
-**Schema.** Entries use the shared PRG schema upload on NOMAD; concentrations and results are parameters named as in every PRG project (e.g. *molar concentration of HAuCl4-trihydrate*, *radius of gyration*), so they can be searched together.
+**Schema.** Entries use the shared PRG schema upload on NOMAD; concentrations and results are parameters named as in every PRG project (e.g. *molar concentration of HAuCl4*, *radius of gyration*), so they can be searched together.
 
 **Licence.** This upload is published under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its entries are a structured translation of the published data; files are kept as in their source (Zenodo 10.5281/zenodo.6588769, CC BY 4.0). The paper and its ESI are cited by DOI, not copied.

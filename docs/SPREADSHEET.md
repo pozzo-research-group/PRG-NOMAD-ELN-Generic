@@ -29,6 +29,7 @@ Leave unknown or not-applicable cells empty (never "n/a", "-" or 0). Rows starti
 | **measurements** | data file | `technique`, `instrument`, `file`, and `sample` or `container` (plate) | `date`, `holder_position`, `sample_preparation`, `dilution_factor`, `excitation_wavelength_nm`, `extra_files`, `background`, `data_reduction`, `group`, `issue` |
 
 - **Amounts:** one column per ingredient, `amount <chemical key or stock label> [unit]`, e.g. `amount TEOS [uL]`. Units: `uL`, `mL`, `mg`, `g`, `mg/mL`, `M`, `mM`, `wt%`, `vol%`, `fraction`, `volume fraction`; `balance` for the solvent that makes up the rest. Say where amounts come from in `amount_source`.
+- **Chemicals:** `substance` is the chemical's label in [`schema/substances.yaml`](../schema/substances.yaml) (`HAuCl4`, `CTAB`); a chemical new to the projects is added there (`tools/build_substance_registry.py`; the lab inventories are in the private repository `PRG-chemical-inventory`). The build warns about a synonym (`HAuCl4-trihydrate`) and refuses one in a design column.
 - **Stocks** are samples with `kind` = `stock`, made in their own run, used by label in amount columns.
 - **Old names** go in `alias <type>` columns (`alias robot uuid`, `alias plate and well`).
 - **IDs** are made from run date and sample label. Never change a label once uploaded.

@@ -18,7 +18,7 @@ Delete these comments and any section that truly does not apply.
 | **Status** | <planning / data collection / analysis / published> |
 | **Publications** | <DOIs, or "in preparation"> |
 | **Related data and code** | <Zenodo, GitHub, other NOMAD uploads> |
-| **Data standard and tools** | PRG ELN core schema, rules and toolkit: [pozzo-research-group/PRG-NOMAD-ELN-Generic](https://github.com/pozzo-research-group/PRG-NOMAD-ELN-Generic) (version per build in the campaign entry; translator in `code/translator/`) |
+| **Data standard and tools** | PRG ELN core schema, rules and toolkit: [pozzo-research-group/PRG-NOMAD-ELN-Generic](https://github.com/pozzo-research-group/PRG-NOMAD-ELN-Generic) (version per build in the campaign entry; core schema copy and registries in `schema/`, translator in `code/translator/`) |
 
 ## Overview
 

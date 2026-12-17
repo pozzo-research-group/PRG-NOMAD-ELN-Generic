@@ -9,7 +9,7 @@ PRG ELN entries. Everything not specific to these records comes from the shared 
   -> 68 samples -> USAXS at APS 12-ID-E (68) and SAXS on the Xeuss 3.0 (67) -> NXcanSAS curves
 
 Usage:
-    python build_upload.py <dataset dir (automated-mesoporous-silica-main)> <ESI pdf> <output upload dir>
+    python build_upload.py <dataset dir (automated-mesoporous-silica-main)> <output upload dir>
 """
 
 import csv

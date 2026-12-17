@@ -39,7 +39,7 @@ campaign = [
 chemicals = [
     dict(key='TEOS', substance='TEOS', supplier='Aldrich', lot=CONST['TEOS']['lot_number'],
          density_g_per_mL=CONST['TEOS']['density'], pubchem_name='tetraethyl orthosilicate', storage='Benson Jug'),
-    dict(key='NH4OH', substance='ammonium-hydroxide', supplier='FisherScientific', lot=CONST['ammonia']['lot_number'],
+    dict(key='NH4OH', substance='ammonium hydroxide', supplier='FisherScientific', lot=CONST['ammonia']['lot_number'],
          density_g_per_mL=CONST['ammonia']['density'], pubchem_name='ammonium hydroxide',
          issue='Paper names Sigma as supplier; the robot constants file says Fisher Scientific, lot 146981. NH3 concentration not recorded.'),
     dict(key='EtOH', substance='ethanol', supplier='DeconLabs', lot=CONST['ethanol']['lot_number'], grade='anhydrous',
@@ -48,7 +48,7 @@ chemicals = [
          grade='ultra-pure, > 18 MOhm cm', density_g_per_mL=CONST['water']['density'], pubchem_name='water'),
     dict(key='CTAB', substance='CTAB', supplier='TCI', pubchem_name='cetyltrimethylammonium bromide',
          issue='Lot, date received and storage not recorded.'),
-    dict(key='F127', substance='Pluronic-F127', supplier='Sigma',
+    dict(key='F127', substance='Pluronic F127', supplier='Sigma',
          issue='Lot, date received and storage not recorded.'),
 ]
 instruments = [
@@ -108,8 +108,8 @@ samples = [
 ]
 template = PROJECTS['SILICA']['descriptor']
 COLUMN = {n: n + (' [mg/mL]' if n.startswith('mass concentration') else '') for n in (
-    'volume fraction of TEOS', 'volume fraction of ammonium-hydroxide', 'volume fraction of water',
-    'volume fraction of ethanol', 'mass concentration of CTAB', 'mass concentration of Pluronic-F127')}
+    'volume fraction of TEOS', 'volume fraction of ammonium hydroxide', 'volume fraction of water',
+    'volume fraction of ethanol', 'mass concentration of CTAB', 'mass concentration of Pluronic F127')}
 table = list(csv.DictReader(open(ROOT / 'sample_composition_information.csv')))
 planned = {r['uuid']: r for r in csv.DictReader(open(ROOT / BATCH / 'Mesoporous_SobolBaseline_APS_BatchMode_3_29_25.csv'))}
 CONTROL = {'2': 'ESI Fig. S2: different high-q scattering (different internal pore structure).',
@@ -119,10 +119,10 @@ for r in table:
     p = planned[r['Sample UUID']]
     # parameter name (rule G10) -> value; the workbook column adds the unit in brackets
     design = {'volume fraction of TEOS': r['TEOS volume fraction'],
-              'volume fraction of ammonium-hydroxide': r['Ammonium hydroxide volume fraction'],
+              'volume fraction of ammonium hydroxide': r['Ammonium hydroxide volume fraction'],
               'volume fraction of water': r['Water volume fraction'], 'volume fraction of ethanol': r['Ethanol volume fraction'],
               'mass concentration of CTAB': r['CTAB concentration [mg/mL]'],
-              'mass concentration of Pluronic-F127': r['Pluronic F127 concentration [mg/mL]']}
+              'mass concentration of Pluronic F127': r['Pluronic F127 concentration [mg/mL]']}
     row = {'run': 'robot', 'kind': 'final', **{COLUMN[k]: float(v) for k, v in design.items()}, 'total_volume_mL': 10}
     if '_control_' in r['Sample Name']:
         n = r['Sample Name'].rsplit('_', 1)[1]

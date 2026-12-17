@@ -16,7 +16,7 @@
 | **G7** | **Record deviations, conflicts and open questions as issues**; never resolve them silently. | An undocumented conflict cannot be checked later. |
 | **G8** | **Upload as you go**, after each batch, session or beamtime, into the campaign's one **living upload**. Never delete and rebuild it. Each update is a **version** (`versions.yaml` next to the README, `tools/new_version.py`): what changed, when, and the core schema version it was built with. | Records are most complete right after the work; links stay valid; a published project names the schema version it needs. |
 | **G9** | **Keep a project README** ([template](../templates/PROJECT_README.md)): goals, approach, design space, what sample names mean. | Readers need context before numbers make sense. |
-| **G10** | **Use the group's words:** core entry types only. Every design variable, condition and result is a parameter: a **quantity** from [`schema/parameters.yaml`](../../schema/parameters.yaml) (molar concentration, temperature, diameter), its **subject** (HAuCl4, particles) and a **condition** if needed (press 2, 300–340 nm), with unit, uncertainty and method. No term fits: add a general one (never rename one). | One quantity, one name: a variable is found in every project. |
+| **G10** | **Use the group's words:** core entry types only. Every design variable, condition and result is a parameter: a **quantity** from [`schema/parameters.yaml`](../../schema/parameters.yaml) (molar concentration, temperature, diameter), its **subject** (HAuCl4, particles; a chemical by its label in [`schema/substances.yaml`](../../schema/substances.yaml), a model term without the model's symbols: `Porod term`) and a **condition** if needed (press 2, 300–340 nm), with unit, uncertainty and method. No term or chemical fits: add a general one (never rename one). | One quantity, one name: a variable is found in every project. |
 
 **Your notebook still matters:** keep dated observations, surprises and failed attempts there (group and university policy). Write lab IDs in the notebook and the notebook page in NOMAD; anything that changes how data should be read also goes into NOMAD as an issue (G7).
 
@@ -32,7 +32,7 @@ Parts are separated by underscores; hyphens only inside a part. Add `-2` to a de
 | Analysis | `PRG_<PROJECT>_ANALYSIS_<descriptor>_<YYYYMMDD>` | `PRG_CDSE_ANALYSIS_optical-peaks_20220526` | project |
 | Sample set | `PRG_<PROJECT>_SET_<descriptor>` | `PRG_SILICA_SET_Sobol-batch-APS-2025-03` | project |
 | Campaign | `PRG_<PROJECT>_CAMP_<descriptor>` | `PRG_P3HT_CAMP_RRa-P3HT-SIS-films` | project |
-| Substance | `PRG_SUB_<substance>_<supplier>-<product>_<lot>` (omit unknown parts) | `PRG_SUB_TEOS_Aldrich_WXBC2231V` | group |
+| Substance | `PRG_SUB_<substance>_<supplier>-<product>_<lot>` (omit unknown parts; `<substance>`: the chemical's registry label) | `PRG_SUB_TEOS_Aldrich_WXBC2231V` | group |
 | Instrument | `PRG_INS_<descriptor>` | `PRG_INS_Xeuss-3.0` | group |
 | Protocol | `PRG_PROT_<descriptor>_v<version>` | `PRG_PROT_mesoporous-silica-Jubilee-batch_v1.0` | group |
 

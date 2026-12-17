@@ -4,7 +4,7 @@
 
 ## Design choices
 
-1. **Few classes, structured parameters** (G10): about fifteen core concepts, no project sections. A design variable, condition or result is a `PRGParameter`: `quantity` (term from `schema/parameters.yaml`), `subject`, `condition`, optional `statistic`, value, unit, uncertainty, method and provenance; `name` joins them (`radius of particles (mean, volume-weighted)`). New materials and techniques reuse the terms, so one search covers every project.
+1. **Few classes, structured parameters** (G10): about fifteen core concepts, no project sections. A design variable, condition or result is a `PRGParameter`: `quantity` (term from `schema/parameters.yaml`), `subject` (a chemical by its label in `schema/substances.yaml`), `condition`, optional `statistic`, value, unit, uncertainty, method and provenance; `name` joins them (`radius of particles (mean, volume-weighted)`). New materials and techniques reuse the terms, so one search covers every project.
 2. **Additive core:** a parameter becomes a typed field when a second project filters on it in the browser (so far `PRGSample.total_volume`); terms are added, never renamed.
 3. **Provenance (PROV-O style):** runs and measurements, carried out by people or robots, use and generate samples. A protocol says what should happen, a run what did.
 4. **Everything made is a sample** (stock, intermediate, final, aliquot, control), distinguished by `kind` and linked by `derived_from`. The system mints IDs; other names are aliases.

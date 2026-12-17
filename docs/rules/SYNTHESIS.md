@@ -5,7 +5,7 @@
 | # | Rule |
 |---|---|
 | **SYN-1** | **Plan in a design table** first: one row per sample, one column per design variable with its unit; IDs before synthesis (G1). |
-| **SYN-2** | **Every ingredient is a registered chemical or a recorded stock.** Chemicals carry supplier, product, grade, lot, date received, storage. Stocks are samples (`kind: stock`) made in their own run. |
+| **SYN-2** | **Every ingredient is a registered chemical or a recorded stock.** Chemicals are named by their label in `schema/substances.yaml` (G10) and carry supplier, product, grade, lot, date received, storage. Stocks are samples (`kind: stock`) made in their own run. |
 | **SYN-3** | **Record amounts as delivered**, with units, and their source: `weighed`, `dispensed` (robot log), `measured`, `planned`, `derived` or `translated`. Values taken from a publication carry source `literature`. |
 | **SYN-4** | **Record the procedure as steps, at the time** (action, order, time, duration, temperature, atmosphere, mixing). Follow a versioned protocol; record only deviations (G7). |
 | **SYN-5** | **Record easily forgotten conditions**: atmosphere, humidity when relevant, vessel and scale, stirring or sonication settings, light. |

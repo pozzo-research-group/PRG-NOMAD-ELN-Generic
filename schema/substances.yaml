@@ -1,0 +1,751 @@
+# Registry of the chemicals used by PRG projects (not part of the schema: never sent to NOMAD, adding an entry changes no upload).
+# Built by tools/build_substance_registry.py from the site inventories (inventory/) and the project uploads; reviewed by hand.
+# found_in: the site inventory (site and export date) and the projects that use the chemical.
+# label: the short name used as a parameter subject ('molar concentration of <label>') and in PRG_SUB_<label>_... IDs.
+#        Projects use the label of a registered chemical; a chemical new to the group gets an entry here first.
+# name: PubChem's title of the compound; pubchem_cid, formula, inchikey: its identity; cas, catalog: as recorded.
+# synonyms: names found in the inventory and in project uploads (the toolkit maps them to the label). A synonym added
+#           by hand stays, and joins a project substance to the inventory chemical of that name.
+# review: true where the identity was matched by name or CAS only, or is unknown (no PubChem compound, sequence or
+#         BigSMILES): check and remove the flag.
+# No locations, people, amounts, storage or container histories are kept.
+# This public file holds only chemicals that a project uses; the full registry and the site inventories are in the
+# group's private repository pozzo-research-group/PRG-chemical-inventory. Edit labels and synonyms here or there.
+1-hexanol:
+  name: 1-Hexanol
+  pubchem_cid: 8103
+  formula: C6H14O
+  inchikey: ZSIAUFGUXNUGDI-UHFFFAOYSA-N
+  synonyms:
+  - 1-Hexanol
+  - 1-hexanol
+  - hexanol
+  found_in:
+  - cdse-sonochem
+  matched_by:
+  - pubchem
+1-octadecene:
+  name: 1-Octadecene
+  pubchem_cid: 8217
+  formula: C18H36
+  inchikey: CCCMONHAUSKTEQ-UHFFFAOYSA-N
+  cas:
+  - 112-88-9
+  catalog:
+  - O806
+  ghs: Aspiration hazard (Category 1)
+  synonyms:
+  - 1-OCTADECENE
+  - 1-Octadecene
+  - 1-octadecene
+  found_in:
+  - UW inventory 2026-12-17
+  - cdse-sonochem
+  matched_by:
+  - cas and name
+  - pubchem
+acid orange 7:
+  name: C.I. Acid Orange 7
+  pubchem_cid: 135442941
+  formula: C16H11N2NaO4S
+  inchikey: CQPFMGBJSMSXLP-UHFFFAOYSA-M
+  catalog:
+  - '416560250'
+  synonyms:
+  - AO
+  - C.I. Acid Orange 7
+  - ORANGE II
+  - acid orange 7
+  - acid-orange-7
+  found_in:
+  - UW inventory 2026-12-17
+  - memdiff
+  matched_by:
+  - name
+  - pubchem
+AG3:
+  name: peptide-AG3
+  formula: C57H80N12O16S
+  inchikey: UCLXSBKVDAGROS-YKYSXWABSA-N
+  synonyms:
+  - AG3
+  - peptide-AG3
+  found_in:
+  - aupep-peptide-au
+  sequence: AYSSGAPPMPPF
+  sequence_type: peptide
+  matched_by:
+  - sequence
+ammonium hydroxide:
+  name: Ammonium Hydroxide
+  pubchem_cid: 14923
+  formula: H5NO
+  inchikey: VHUUQVKOLVNVRT-UHFFFAOYSA-N
+  catalog:
+  - R122260
+  grades:
+  - 28%
+  ghs: Acute aquatic toxicity (Category 1); Acute toxicity (Category 4; Oral); Chronic aquatic toxicity (Category 2); Serious
+    eye damage/eye irritation (Category 1); Skin corrosion/irritation (Category 1B)
+  synonyms:
+  - AMMONIUM HYDROXIDE
+  - AMMONIUM HYDROXIDE (28%)
+  - Ammonium Hydroxide
+  - NH4OH
+  - ammonium hydroxide
+  - ammonium-hydroxide
+  found_in:
+  - UW inventory 2026-12-17
+  - silica-solgel
+  matched_by:
+  - name
+  - pubchem
+ascorbic acid:
+  name: L-Ascorbic Acid
+  pubchem_cid: 54670067
+  formula: C6H8O6
+  inchikey: CIWBSHSKHKDKBQ-JLAZNSOCSA-N
+  cas:
+  - 50-81-7
+  catalog:
+  - A92902
+  ghs: Combustible dust (No Data Available)
+  synonyms:
+  - L-ASCORBIC ACID
+  - L-Ascorbic Acid
+  - ascorbic acid
+  - ascorbic-acid
+  found_in:
+  - UW inventory 2026-12-17
+  - agplate
+  - auphase
+  matched_by:
+  - cas and name
+  - pubchem
+brilliant blue FCF:
+  name: FD&C Blue No. 1
+  pubchem_cid: 19700
+  formula: C37H34N2Na2O9S3
+  inchikey: SGHZXLIDFTYFHQ-UHFFFAOYSA-L
+  cas:
+  - 3844-45-9
+  catalog:
+  - '80717'
+  synonyms:
+  - BB
+  - BRILLIANT BLUE FCF
+  - FD&C Blue No. 1
+  - brilliant blue FCF
+  - brilliant-blue-FCF
+  found_in:
+  - UW inventory 2026-12-17
+  - memdiff
+  matched_by:
+  - cas and name
+  - pubchem
+cadmium acetate:
+  name: Cadmium acetate
+  pubchem_cid: 10986
+  formula: C4H6CdO4
+  inchikey: LHQLJMJLROMYRN-UHFFFAOYSA-L
+  cas:
+  - 543-90-8
+  catalog:
+  - '755087'
+  ghs: Acute aquatic toxicity (Category 1); Acute toxicity (Category 4; Derm); Acute toxicity (Category 2; Inh); Acute toxicity
+    (Category 3; Oral); Carcinogenicity (Category 1B; Unspecified); Chronic aquatic toxicity (Category 1); Germ cell mutagenicity
+    (Category 1B); Specific target organ toxicity - repeated exposure (Category 1; Oral)
+  synonyms:
+  - CADMIUM(II) ACETATE
+  - Cadmium acetate
+  - Cd(OAc)2
+  - cadmium acetate
+  - cadmium-acetate
+  found_in:
+  - UW inventory 2026-12-17
+  - cdse-sonochem
+  matched_by:
+  - cas and name
+  - pubchem
+chloroform:
+  name: Chloroform
+  pubchem_cid: 6212
+  formula: CHCl3
+  inchikey: HEDRZPFGACZZDS-UHFFFAOYSA-N
+  cas:
+  - 67-66-3
+  catalog:
+  - C607-4
+  - Z6504
+  ghs: Acute aquatic toxicity (Category 3); Acute toxicity (Category 3; Inh); Acute toxicity (Category 4; Oral); Carcinogenicity
+    (Category 2; Unspecified); Serious eye damage/eye irritation (Category 2A); Reproductive toxicity (Category 2; Suspected
+    of damaging fertility or the unborn child.); Skin corrosion/irritation (Category 2); Specific target organ toxicity -
+    repeated exposure (Category 1; Unspecified); Specific target organ toxicity - single exposure (Category 3; Drowsiness/dizziness)
+  synonyms:
+  - CHLOROFORM
+  - Chloroform
+  - chloroform
+  found_in:
+  - UW inventory 2026-12-17
+  - p3ht-sis-preview
+  matched_by:
+  - cas and name
+  - name
+  - pubchem
+CTAB:
+  name: Hexadecyltrimethylammonium Bromide
+  pubchem_cid: 5974
+  formula: C19H42BrN
+  inchikey: LZZYPRNAOMGNLH-UHFFFAOYSA-M
+  cas:
+  - 57-09-0
+  catalog:
+  - AC227160000
+  - H0081
+  ghs: Acute aquatic toxicity (Category 1); Acute toxicity (Category 4; Oral); Serious eye damage/eye irritation (Category
+    2A); Germ cell mutagenicity (Category 2); Reproductive toxicity (Category 2; Suspected of damaging fertility or the unborn
+    child.); Skin corrosion/irritation (Category 2); Specific target organ toxicity - repeated exposure (Category 2; Oral);
+    Specific target organ toxicity - single exposure (Category 3; Respiratory irritation)
+  synonyms:
+  - CTAB
+  - HEXADECYLTRIMETHYLAMMONIUM BROMIDE
+  - Hexadecyltrimethylammonium Bromide
+  - cetyltrimethylammonium bromide
+  found_in:
+  - UW inventory 2026-12-17
+  - silica-solgel
+  - auphase
+  matched_by:
+  - cas and name
+  - pubchem
+decane:
+  name: Decane
+  pubchem_cid: 15600
+  formula: C10H22
+  inchikey: DIOQZVSQGTUSAI-UHFFFAOYSA-N
+  synonyms:
+  - Decane
+  - decane
+  - n-decane
+  found_in:
+  - cdse-sonochem
+  matched_by:
+  - pubchem
+ethanol:
+  name: Ethanol
+  pubchem_cid: 702
+  formula: C2H6O
+  inchikey: LFQSCWFLJHTTHZ-UHFFFAOYSA-N
+  cas:
+  - 64-17-5
+  catalog:
+  - '2701'
+  - '1.08543'
+  grades:
+  - FOR MOLECULAR BIOLOGY
+  ghs: Serious eye damage/eye irritation (Category 2A); Flammable liquids (Category 2)
+  synonyms:
+  - ETHANOL
+  - ETHANOL 200 PROOF
+  - ETHANOL FOR MOLECULAR BIOLOGY
+  - Ethanol
+  - ethanol
+  found_in:
+  - UW inventory 2026-12-17
+  - cdse-sonochem
+  - silica-solgel
+  matched_by:
+  - cas and name
+  - pubchem
+HAuCl4:
+  name: Gold acid chloride trihydrate
+  pubchem_cid: 44134746
+  formula: AuCl4H7O3
+  inchikey: XYYVDQWGDNRQDA-UHFFFAOYSA-K
+  cas:
+  - 16961-25-4
+  catalog:
+  - '244597'
+  - '0215252601'
+  grades:
+  - ACS REAGENT GRADE
+  ghs: Serious eye damage/eye irritation (Category 1); Skin corrosion/irritation (Category 1B); Skin sensitization (Category
+    1)
+  synonyms:
+  - GOLD CHLORIDE TRIHYDRATE
+  - GOLD CHLORIDE TRIHYDRATE ACS REAGENT GRADE
+  - GOLD(III) CHLORIDE TRIHYDRATE
+  - Gold acid chloride trihydrate
+  - Gold chloride trihydrate
+  - Gold(III) chloride trihydrate
+  - HAuCl4
+  - HAuCl4-trihydrate
+  - HAuCl4·3H2O
+  - chloroauric acid
+  - gold-chloride-trihydrate
+  found_in:
+  - UW inventory 2026-12-17
+  - aupep-peptide-au
+  - auphase
+  - autime
+  matched_by:
+  - cas and name
+  - pubchem
+  - same CAS
+HEPES:
+  name: 4-(2-Hydroxyethyl)-1-piperazineethanesulfonic acid
+  pubchem_cid: 23831
+  formula: C8H18N2O4S
+  inchikey: JKMHFZQWWAIEOD-UHFFFAOYSA-N
+  cas:
+  - 7365-45-9
+  catalog:
+  - H9136
+  synonyms:
+  - 4-(2-Hydroxyethyl)-1-piperazineethanesulfonic acid
+  - HEPES
+  found_in:
+  - UW inventory 2026-12-17
+  - aupep-peptide-au
+  - autime
+  matched_by:
+  - cas and name
+  - pubchem
+LAP:
+  name: Lithium phenyl-2,4,6-trimethylbenzoylphosphinate
+  pubchem_cid: 68384915
+  formula: C16H16LiO3P
+  inchikey: JUYQFRXNMVWASF-UHFFFAOYSA-M
+  catalog:
+  - OR48106
+  grades:
+  - Heat and Light sensitive. Store 2-8C
+  synonyms:
+  - LAP
+  - LITHIUM PHENYL-2,4,6-TRIMETHYLBENZOYLPHOSPHINATE
+  - Lithium phenyl-2,4,6-trimethylbenzoylphosphinate
+  - lithium phenyl(2,4,6-trimethylbenzoyl)phosphinate
+  found_in:
+  - UW inventory 2026-12-17
+  - memdiff
+  matched_by:
+  - name
+  - pubchem
+methyl cellulose:
+  name: methyl-cellulose
+  synonyms:
+  - methyl-cellulose
+  found_in:
+  - agplate
+  matched_by:
+  - project
+  review: true
+methylene blue:
+  name: Methylene Blue
+  pubchem_cid: 6099
+  formula: C16H18ClN3S
+  inchikey: CXKWCBBOMKCUKX-UHFFFAOYSA-M
+  synonyms:
+  - MB
+  - Methylene Blue
+  - methylene blue
+  - methylene-blue
+  found_in:
+  - memdiff
+  matched_by:
+  - pubchem
+MZ2:
+  name: peptide-MZ2
+  formula: C53H103N15O9S3
+  inchikey: CEZCESAMLRWGHJ-NKUVHBIJSA-N
+  synonyms:
+  - MZ2
+  - peptide-MZ2
+  found_in:
+  - aupep-peptide-au
+  sequence: RMRMKMK
+  sequence_type: peptide
+  matched_by:
+  - sequence
+MZ2R:
+  name: peptide MZ2R
+  formula: C53H103N15O9S3
+  synonyms:
+  - MZ2R
+  - peptide MZ2R
+  - peptide-MZ2R
+  found_in:
+  - aupep-peptide-au
+  sequence_type: peptide
+  matched_by:
+  - project
+  review: true
+oleic acid:
+  name: Oleic Acid
+  pubchem_cid: 445639
+  formula: C18H34O2
+  inchikey: ZQPPMHVWECSIRJ-KTKRTIGZSA-N
+  cas:
+  - 112-80-1
+  catalog:
+  - O0750
+  synonyms:
+  - OLEIC ACID
+  - Oleic Acid
+  - oleic acid
+  - oleic-acid
+  found_in:
+  - UW inventory 2026-12-17
+  - cdse-sonochem
+  matched_by:
+  - cas and name
+  - pubchem
+oleylamine:
+  name: Oleylamine
+  pubchem_cid: 5356789
+  formula: C18H37N
+  inchikey: QGLWBTPVKHMVHM-KTKRTIGZSA-N
+  grades:
+  - 95%
+  synonyms:
+  - OLEYLAMINE
+  - OLEYLAMINE 95%
+  - Oleylamine
+  - oleylamine
+  found_in:
+  - UW inventory 2026-12-17
+  - cdse-sonochem
+  matched_by:
+  - name
+  - pubchem
+PEGDA 700:
+  name: PEGDA-Mn700
+  synonyms:
+  - PEGDA
+  - PEGDA-Mn700
+  found_in:
+  - memdiff
+  bigsmiles: C=CC(=O)O{[>][<]CCO[>][<]}C(=O)C=C
+  number_average_molecular_weight: 700.0
+  matched_by:
+  - project
+PES membrane:
+  name: PES-membrane-1.2um
+  synonyms:
+  - PES
+  - PES-membrane-1.2um
+  found_in:
+  - memdiff
+  matched_by:
+  - project
+  review: true
+Pluronic F127:
+  name: Poly(oxy-1,2-ethanediyl) alpha,alpha-(1-methyl-1,2-ethanediyl)bis(omega-hydroxy-
+  pubchem_cid: 10154203
+  formula: C7H16O4
+  inchikey: OQNWUUGFAWNUME-UHFFFAOYSA-N
+  cas:
+  - 9003-11-6
+  catalog:
+  - CR1334
+  synonyms:
+  - PLURONIC F-127
+  - Pluronic-F127
+  - Poly(oxy-1,2-ethanediyl) alpha,alpha-(1-methyl-1,2-ethanediyl)bis(omega-hydroxy-
+  found_in:
+  - UW inventory 2026-12-17
+  - silica-solgel
+  bigsmiles: '{[][<]CCO[>][<]}{[>][<]CC(C)O[>][<]}{[>][<]CCO[>][]}'
+  matched_by:
+  - cas and name
+  - project
+PS-PI-PS:
+  name: PS-PI-PS
+  synonyms:
+  - PS-PI-PS
+  found_in:
+  - p3ht-sis-preview
+  bigsmiles: '{[][$]CC([$])c1ccccc1[$]}{[$][$]CC=C(C)C[$],[$]CC([$])C(C)=C,[$]CC(C)([$])C=C[$]}{[$][$]CC([$])c1ccccc1[]}'
+  number_average_molecular_weight: 150.204
+  matched_by:
+  - project
+PVP:
+  name: POLYVINYLPYRROLIDONE AV. MOL. WT. 40,000
+  cas:
+  - 9003-39-8
+  catalog:
+  - PVP40T
+  synonyms:
+  - POLYVINYLPYRROLIDONE AV. MOL. WT. 40,000
+  - PVP
+  - polyvinylpyrrolidone
+  found_in:
+  - UW inventory 2026-12-17
+  - agplate
+  bigsmiles: '{[][$]CC([$])N1CCCC1=O[]}'
+  matched_by:
+  - not found
+  - project
+PZ2:
+  name: peptide-PZ2
+  formula: C55H107N15O9S3
+  inchikey: HFTAOGMWIOHSHD-FXRUNAACSA-N
+  synonyms:
+  - PZ2
+  - peptide-PZ2
+  found_in:
+  - aupep-peptide-au
+  sequence: RMRMKMK
+  sequence_type: peptide
+  matched_by:
+  - sequence
+rhodamine B:
+  name: Rhodamine B
+  pubchem_cid: 6694
+  formula: C28H31ClN2O3
+  inchikey: PYWVYCXTNDRMGF-UHFFFAOYSA-N
+  cas:
+  - 81-88-9
+  catalog:
+  - A13572
+  ghs: Acute toxicity (Category 4; Oral); Serious eye damage/eye irritation (Category 1)
+  synonyms:
+  - RB
+  - RHODAMINE B
+  - Rhodamine B
+  - rhodamine B
+  - rhodamine-B
+  found_in:
+  - UW inventory 2026-12-17
+  - memdiff
+  matched_by:
+  - cas and name
+  - pubchem
+RRa-P3HT:
+  name: poly(3-hexylthiophene-2,5-diyl) repeat unit
+  formula: C10H14S
+  synonyms:
+  - RRa-P3HT
+  - poly(3-hexylthiophene-2,5-diyl) repeat unit
+  found_in:
+  - p3ht-sis-preview
+  bigsmiles: '{[][$]C1=C(CCCCCC)C=C([$])S1[]}'
+  number_average_molecular_weight: 63.0
+  matched_by:
+  - project
+selenium:
+  name: Selenium
+  pubchem_cid: 6326970
+  formula: Se
+  inchikey: BUGBHKTXTAQXES-UHFFFAOYSA-N
+  cas:
+  - 7782-49-2
+  catalog:
+  - '204307'
+  - '209651'
+  ghs: Acute toxicity (Category 3; Inh); Acute toxicity (Category 3; Oral); Chronic aquatic toxicity (Category 4); Specific
+    target organ toxicity - repeated exposure (Category 2; Unspecified)
+  synonyms:
+  - SELENIUM
+  - Selenium
+  - selenium
+  found_in:
+  - UW inventory 2026-12-17
+  - cdse-sonochem
+  matched_by:
+  - cas and name
+  - pubchem
+silver nitrate:
+  name: Silver Nitrate
+  pubchem_cid: 24470
+  formula: AgNO3
+  inchikey: SQGYOTSLMSWVJD-UHFFFAOYSA-N
+  cas:
+  - 7761-88-8
+  catalog:
+  - '209139'
+  ghs: Acute aquatic toxicity (Category 1); Chronic aquatic toxicity (Category 1); Corrosive to metals (Category 1); Oxidizing
+    solids (Category 2); Serious eye damage/eye irritation (Category 1); Skin corrosion/irritation (Category 1B)
+  synonyms:
+  - AgNO3
+  - SILVER NITRATE
+  - Silver Nitrate
+  - silver nitrate
+  - silver-nitrate
+  found_in:
+  - UW inventory 2026-12-17
+  - agplate
+  - auphase
+  matched_by:
+  - cas and name
+  - pubchem
+sodium borohydride:
+  name: Sodium borohydride
+  pubchem_cid: 4311764
+  formula: BH4Na
+  inchikey: YOQDYZUWIQVZSF-UHFFFAOYSA-N
+  cas:
+  - 16940-66-2
+  catalog:
+  - 18930-1000
+  - X129690
+  ghs: Acute toxicity (Category 3; Oral); Reproductive toxicity (Category 1B; May damage fertility or the unborn child.);
+    Serious eye damage/eye irritation (Category 1); Skin corrosion/irritation (Category 1B); Substances and mixtures, which
+    in contact with water, emit flammable gases (Category 1)
+  synonyms:
+  - NaBH4
+  - SODIUM BOROHYDRIDE
+  - Sodium borohydride
+  - sodium borohydride
+  - sodium-borohydride
+  found_in:
+  - UW inventory 2026-12-17
+  - agplate
+  - auphase
+  matched_by:
+  - cas and name
+  - name
+  - pubchem
+tannic acid:
+  name: Tannic Acid
+  pubchem_cid: 16129778
+  formula: C76H52O46
+  inchikey: LRBQNJMCXXYXIU-PPKXGCFTSA-N
+  cas:
+  - 1401-55-4
+  catalog:
+  - '16201'
+  ghs: Acute aquatic toxicity (Category 3); Chronic aquatic toxicity (Category 3)
+  synonyms:
+  - TANNIC ACID
+  - Tannic Acid
+  - tannic acid
+  - tannic-acid
+  found_in:
+  - UW inventory 2026-12-17
+  - agplate
+  matched_by:
+  - cas and name
+  - pubchem
+TEOS:
+  name: Tetraethoxysilane
+  pubchem_cid: 6517
+  formula: C8H20O4Si
+  inchikey: BOTDANWDWHJENH-UHFFFAOYSA-N
+  cas:
+  - 78-10-4
+  catalog:
+  - '86578'
+  - '131903'
+  grades:
+  - '>=99.0% (GC'
+  - REAGENT GRADE
+  - 98%
+  ghs: Acute toxicity (Category 4; Inh); Serious eye damage/eye irritation (Category 2A); Flammable liquids (Category 3);
+    Specific target organ toxicity - single exposure (Category 3; Respiratory irritation)
+  synonyms:
+  - TEOS
+  - TETRAETHYL ORTHOSILICATE
+  - TETRAETHYL ORTHOSILICATE >=99.0% (GC)
+  - TETRAETHYL ORTHOSILICATE REAGENT GRADE, 98%
+  - Tetraethoxysilane
+  - tetraethyl orthosilicate
+  found_in:
+  - UW inventory 2026-12-17
+  - silica-solgel
+  matched_by:
+  - cas and name
+  - pubchem
+trioctylphosphine:
+  name: Trioctylphosphine
+  pubchem_cid: 20851
+  formula: C24H51P
+  inchikey: RMZAYIKUYWXQPB-UHFFFAOYSA-N
+  cas:
+  - 4731-53-7
+  catalog:
+  - '117854'
+  ghs: Serious eye damage/eye irritation (Category 1); Skin corrosion/irritation (Category 1B)
+  synonyms:
+  - TRIOCTYLPHOSPHINE
+  - Trioctylphosphine
+  - trioctylphosphine
+  found_in:
+  - UW inventory 2026-12-17
+  - cdse-sonochem
+  matched_by:
+  - cas and name
+  - pubchem
+water:
+  name: Water
+  pubchem_cid: 962
+  formula: H2O
+  inchikey: XLYOFNOQVPJJNP-UHFFFAOYSA-N
+  synonyms:
+  - H2O
+  - Water
+  - water
+  found_in:
+  - aupep-peptide-au
+  - silica-solgel
+  - agplate
+  - auphase
+  - autime
+  - memdiff
+  matched_by:
+  - pubchem
+Z2:
+  name: peptide-Z2
+  formula: C39H77N15O8S3
+  inchikey: QGVFTMNQIFCPBY-FLMSMKGQSA-N
+  synonyms:
+  - Z2
+  - peptide-Z2
+  found_in:
+  - aupep-peptide-au
+  - autime
+  sequence: RMRMKMK
+  sequence_type: peptide
+  matched_by:
+  - sequence
+Z2M246I:
+  name: peptide-Z2M246I
+  formula: C42H83N15O8
+  inchikey: LIQCMKCZCRMNKQ-HMSHSPISSA-N
+  synonyms:
+  - Z2M246I
+  - peptide-Z2M246I
+  found_in:
+  - aupep-peptide-au
+  - autime
+  sequence: RIRIKIK
+  sequence_type: peptide
+  matched_by:
+  - sequence
+Z2M46I:
+  name: peptide-Z2M46I
+  formula: C41H81N15O8S
+  inchikey: AEGWDZOWPSOVLX-MQAKNACASA-N
+  synonyms:
+  - Z2M46I
+  - peptide-Z2M46I
+  found_in:
+  - autime
+  sequence: RMRIKIK
+  sequence_type: peptide
+  matched_by:
+  - sequence
+Z2M6I:
+  name: peptide-Z2M6I
+  formula: C40H79N15O8S2
+  inchikey: IUKMLFCAUCFAQZ-NLXVKQHPSA-N
+  synonyms:
+  - Z2M6I
+  - peptide-Z2M6I
+  found_in:
+  - aupep-peptide-au
+  - autime
+  sequence: RMRMKIK
+  sequence_type: peptide
+  matched_by:
+  - sequence

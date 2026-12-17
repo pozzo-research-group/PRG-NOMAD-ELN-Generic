@@ -43,7 +43,7 @@ Rules that follow from a decision are written once, in [docs/rules](../rules/REA
 | D7 | Standard formats next to originals (G4); each sample shows its own data (G5). |
 | D9 | One living upload per campaign, versioned (G8); no trial uploads; private until publication. |
 | D10 | NOMAD complements the laboratory notebook; each points to the other. |
-| D11 | One core schema for every project (G10), frozen between rare releases; project codes and parameter terms are registries beside it. |
+| D11 | One core schema for every project (G10), frozen between rare releases; project codes, parameter terms and chemical labels are registries beside it. |
 
 ## Open questions
 
