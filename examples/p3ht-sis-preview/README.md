@@ -43,8 +43,9 @@ Not yet included: the regioregular P3HT series, intentionally aligned films, SAN
 
 ## Rebuild and check
 
+Source data (not in git): the raw-data ESI file d4sm00495g1 from the [article page](https://doi.org/10.1039/d4sm00495g), unzipped into `source_data/`, giving `source_data/RSC-ESI-d4sm00495g1_RawData/`. From this folder:
+
 ```bash
-ESI="../../Background Docs/2024_SoftMatter_Scheiwiller_P3HT-SIS-Elastomer-Blends"
-python tools/build_upload.py "$ESI/data/RSC-ESI-d4sm00495g1_RawData" upload
+python tools/build_upload.py source_data/RSC-ESI-d4sm00495g1_RawData upload
 python ../../tools/validate_upload.py upload /tmp/p3ht-processed      # environment: docs/dev/STATUS.md
 ```

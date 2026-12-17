@@ -2,8 +2,14 @@
 .DS_Store
 .vscode/
 
-# Source papers, ESI and downloaded datasets: kept locally only (journal PDFs are not ours to redistribute).
-# Only the READMEs (our notes and source links) are tracked.
+# Source data of the example projects, downloaded from their public records (each example README says where)
+examples/*/source_data/
+
+# Background Docs: only our READMEs are tracked; papers, ESI, data and any other file stay local
+# (journal PDFs are not ours to redistribute)
+Background Docs/*
+!Background Docs/README.md
+!Background Docs/*/
 Background Docs/*/*
 !Background Docs/*/README.md
 
@@ -24,7 +30,7 @@ trials/
 examples/*/workbook/upload/
 outgoing/
 
-# Laboratory inventory exports (personal data) never enter git; cleaned inventories live in the private PRG-chemical-inventory repository
-Background Docs/*.csv
-Background Docs/*.xlsx
+# Laboratory inventory exports (personal data) never enter git; cleaned inventories live in the private
+# PRG-chemical-inventory repository
+CampusInvReport_*
 tools/prg_eln/.pubchem_lookup_cache.*

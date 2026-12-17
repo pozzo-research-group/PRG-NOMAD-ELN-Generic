@@ -1,0 +1,13 @@
+# PRG NOMAD ELN: building, validating and reading uploads. Python 3.12.
+# nomad-lab and pynxtools are pinned to the versions of central NOMAD (docs/dev/STATUS.md, Environment).
+nomad-lab==2.0.2
+pynxtools==0.16.0
+rdkit
+openpyxl
+pyyaml
+h5py
+numpy
+pandas
+matplotlib
+pillow
+pint

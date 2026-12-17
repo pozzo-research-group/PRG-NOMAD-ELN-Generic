@@ -17,7 +17,7 @@ sys.path.insert(0, str(HERE.parents[2] / 'tools'))
 from prg_eln import workbook as wbk  # noqa: E402
 
 UP = Path(sys.argv[1])
-ESI = '../../../Background Docs/2024_SoftMatter_Scheiwiller_P3HT-SIS-Elastomer-Blends/data/RSC-ESI-d4sm00495g1_RawData'
+ESI = '../source_data/RSC-ESI-d4sm00495g1_RawData'   # downloaded source data (example README)
 
 
 def load(p):

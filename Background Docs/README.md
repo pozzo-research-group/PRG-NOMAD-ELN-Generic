@@ -1,8 +1,8 @@
 # Background Docs: recent Pozzo group publications and their data
 
-Eleven recent papers, each with its main text, available supplementary information, and the experimental data and code its authors deposited publicly (Zenodo first, then GitHub where no Zenodo data record exists). This collection is an example of recent group data that would have benefited from a generic electronic laboratory notebook (ELN).
+Notes on eleven recent group papers that served as requirements and test cases for the ELN: citation, a short summary, methods, where the data were deposited, and what each paper needs from an ELN. **Only these READMEs are in the repository:** papers and supplementary files are publishers' copyright and stay local, and data are downloaded from their public records. The source data of the eight projects now on NOMAD live with their translators, in `examples/<project>/source_data/` or `trials/<code>/source_data/` (git-ignored; each example README says where to download them).
 
-## Folder layout
+## Folder layout (local copies)
 
 ```
 <YEAR>_<Journal>_<FirstAuthor>_<Topic>/
